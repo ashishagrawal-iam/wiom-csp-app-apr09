@@ -14,7 +14,12 @@ import com.wiom.csp.feature.home.ui.HomeScreen
 import com.wiom.csp.feature.home.ui.HomeUiState
 import com.wiom.csp.feature.home.ui.TaskDrilldownScreen
 import com.wiom.csp.feature.home.viewmodel.HomeViewModel
+import com.wiom.csp.feature.myteam.navigation.myTeamNavGraph
 import com.wiom.csp.feature.netbox.navigation.netBoxNavGraph
+import com.wiom.csp.feature.policies.navigation.policiesNavGraph
+import com.wiom.csp.feature.settings.navigation.settingsNavGraph
+import com.wiom.csp.feature.sla.navigation.slaNavGraph
+import com.wiom.csp.feature.support.navigation.supportNavGraph
 import com.wiom.csp.feature.wallet.navigation.walletNavGraph
 
 @Composable
@@ -67,5 +72,12 @@ fun AppNavGraph(navController: NavHostController) {
 
         // NetBox module (10 surfaces) — drawer entry
         netBoxNavGraph(navController)
+
+        // Stub modules — awaiting specs
+        myTeamNavGraph(navController)
+        slaNavGraph(navController)
+        settingsNavGraph(navController)
+        policiesNavGraph(navController)
+        supportNavGraph(navController)
     }
 }

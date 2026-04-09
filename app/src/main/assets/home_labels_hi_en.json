@@ -3,6 +3,46 @@
     "hi": "देखें ›",
     "en": "View ›"
   },
+  "myteam.title": {
+    "hi": "मेरी टीम",
+    "en": "My Team"
+  },
+  "myteam.comingSoon": {
+    "hi": "जल्द आ रहा है",
+    "en": "Coming soon"
+  },
+  "sla.title": {
+    "hi": "सेवा स्तर",
+    "en": "SLA Details"
+  },
+  "sla.comingSoon": {
+    "hi": "जल्द आ रहा है",
+    "en": "Coming soon"
+  },
+  "settings.title": {
+    "hi": "सेटिंग्स",
+    "en": "Settings"
+  },
+  "settings.comingSoon": {
+    "hi": "जल्द आ रहा है",
+    "en": "Coming soon"
+  },
+  "policies.title": {
+    "hi": "नियम व शर्तें",
+    "en": "Policies"
+  },
+  "policies.comingSoon": {
+    "hi": "जल्द आ रहा है",
+    "en": "Coming soon"
+  },
+  "support.title": {
+    "hi": "मदद",
+    "en": "Support"
+  },
+  "support.comingSoon": {
+    "hi": "जल्द आ रहा है",
+    "en": "Coming soon"
+  },
   "drilldown.title.install": {
     "hi": "इंस्टॉल",
     "en": "Install"
