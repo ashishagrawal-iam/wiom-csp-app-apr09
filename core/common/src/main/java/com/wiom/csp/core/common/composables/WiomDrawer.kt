@@ -50,11 +50,11 @@ fun WiomDrawerContent(
     onItemClick: (DrawerItem) -> Unit,
 ) {
     val group1 = listOf(
-        DrawerItem(Icons.Filled.AccountBalanceWallet, "वॉलेट", "Wallet", enabled = false),
+        DrawerItem(Icons.Filled.AccountBalanceWallet, "वॉलेट", "Wallet", enabled = true, route = "wallet_graph"),
         DrawerItem(Icons.Filled.Group, "मेरी टीम", "My team", enabled = false),
     )
     val group2 = listOf(
-        DrawerItem(Icons.Filled.Router, "नेटबॉक्स", "NetBox", enabled = false),
+        DrawerItem(Icons.Filled.Router, "नेटबॉक्स", "NetBox", enabled = true, route = "netbox_graph"),
         DrawerItem(Icons.Filled.Shield, "सेवा स्तर", "SLA details", enabled = false),
     )
     val group3 = listOf(

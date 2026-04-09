@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Healing
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Router
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -35,7 +36,7 @@ import com.wiom.csp.core.common.theme.WiomRadius
 import com.wiom.csp.core.common.theme.WiomSpacing
 import com.wiom.csp.core.common.theme.WiomTextStyle
 
-import com.wiom.csp.core.model.TaskCardData
+import com.wiom.csp.core.model.TaskDetail
 import com.wiom.csp.core.model.TimerState
 
 /**
@@ -44,9 +45,9 @@ import com.wiom.csp.core.model.TimerState
  */
 @Composable
 fun TaskCard(
-    card: TaskCardData,
-    onCtaClick: (TaskCardData) -> Unit,
-    onCardBodyClick: (TaskCardData) -> Unit,
+    card: TaskDetail,
+    onCtaClick: (TaskDetail) -> Unit,
+    onCardBodyClick: (TaskDetail) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     // Accent driven by timer_state (urgency), not task type — per Component Registry §4
@@ -82,17 +83,14 @@ fun TaskCard(
             ) {
                 // Row 1: [icon] TYPE · #ID · Locality              देखें ›
                 val typeIcon = when (card.typeIconName) {
+                    "home" -> Icons.Filled.Home
                     "build" -> Icons.Filled.Build
                     "healing" -> Icons.Filled.Healing
                     "router" -> Icons.Filled.Router
                     else -> Icons.Filled.Build
                 }
-                // Icon color tied to task type (§2.8), not urgency
-                val iconColor = if (card.taskType == "RESTORE") {
-                    WiomColors.stateNegative
-                } else {
-                    WiomColors.textSecondary
-                }
+                // All icons use text.secondary per §2.8. Urgency = accent border, not icon.
+                val iconColor = WiomColors.textSecondary
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -101,7 +99,7 @@ fun TaskCard(
                         imageVector = typeIcon,
                         contentDescription = null,
                         tint = iconColor,
-                        modifier = Modifier.size(16.dp),
+                        modifier = Modifier.size(18.dp),
                     )
                     Text(
                         text = " ${card.typeLabelHi} · #${card.id}",
@@ -124,7 +122,7 @@ fun TaskCard(
                         Text(
                             text = "देखें ›",
                             style = WiomTextStyle.bodySmall,
-                            color = WiomColors.brandPrimary,
+                            color = WiomColors.textSecondary,
                             modifier = Modifier.clickable { onCardBodyClick(card) },
                         )
                     }

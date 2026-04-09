@@ -21,4 +21,6 @@ include(
     ":core:network",
     ":core:database",
     ":feature:home",
+    ":feature:netbox",
+    ":feature:wallet",
 )

@@ -8,8 +8,12 @@ import com.wiom.csp.core.model.BatchBlockData
 import com.wiom.csp.core.model.BatchItemData
 import com.wiom.csp.core.model.ChipValueType
 import com.wiom.csp.core.model.ExecutionMode
+import com.wiom.csp.core.model.ExecutorInfo
 import com.wiom.csp.core.model.IncidentBlockData
-import com.wiom.csp.core.model.TaskCardData
+import com.wiom.csp.core.model.ProofStepInfo
+import com.wiom.csp.core.model.SlotInfo
+import com.wiom.csp.core.model.TaskDetail
+import com.wiom.csp.core.model.TimelineEventInfo
 import com.wiom.csp.core.model.TimerState
 
 /** Mock data for Phase 1 visual verification. Replaced by API in later phases. */
@@ -48,58 +52,190 @@ object MockData {
     )
 
     val tasks = listOf(
-        TaskCardData(
+        // Install: AWAITING_SLOT_PROPOSAL
+        TaskDetail(
+            id = "INS-1041",
+            taskType = "INSTALL",
+            currentState = "AWAITING_SLOT_PROPOSAL",
+            typeIconName = "home",
+            typeLabelHi = "इंस्टॉल",
+            locality = "Sector 8",
+            reasonTimerDisplay = "समय भेजें · 3 दिन बाकी",
+            timerState = TimerState.URGENT,
+            ctaLabelKey = "cta.schedule",
+            executionMode = ExecutionMode.ACTION_SHEET,
+            serviceAddress = "H.No. 101, Sector 8, Gurugram, 122001",
+            nearestConnection = "Sector 8, ~250m",
+            assignmentSource = "NEW",
+            deadlineDisplay = "3 दिन बाकी",
+            exitAvailable = true,
+            timeline = listOf(
+                TimelineEventInfo("9 Apr, 9:00 AM", "नया अनुरोध मिला"),
+                TimelineEventInfo("9 Apr, 9:01 AM", "CSP को दिया गया"),
+            ),
+        ),
+        // Install: SLOT_CONFIRMED
+        TaskDetail(
             id = "INS-1042",
             taskType = "INSTALL",
-            currentState = "SCHEDULED",
-            typeIconName = "build",
+            currentState = "SLOT_CONFIRMED",
+            typeIconName = "home",
             typeLabelHi = "इंस्टॉल",
             locality = "Sector 12",
-            reasonTimerDisplay = "45 मिनट में करना है",
+            reasonTimerDisplay = "कल 3-5 PM · व्यक्ति चुनें",
+            timerState = TimerState.NORMAL,
+            ctaLabelKey = "cta.assign",
+            executionMode = ExecutionMode.ACTION_SHEET,
+            serviceAddress = "H.No. 55, Sector 12, Gurugram, 122002",
+            nearestConnection = "Sector 12, ~150m",
+            assignmentSource = "NEW",
+            slot1 = SlotInfo("शनिवार, 12 Apr", "3-5 PM", "CONFIRMED"),
+            slot2 = SlotInfo("रविवार, 13 Apr", "10-12 PM", "EXPIRED"),
+            deadlineDisplay = "4 दिन बाकी",
+            exitAvailable = true,
+        ),
+        // Install: SCHEDULED (slot day)
+        TaskDetail(
+            id = "INS-1043",
+            taskType = "INSTALL",
+            currentState = "SCHEDULED",
+            typeIconName = "home",
+            typeLabelHi = "इंस्टॉल",
+            locality = "Sector 15",
+            reasonTimerDisplay = "आज 3-5 PM · शुरू करें",
             timerState = TimerState.NORMAL,
             ctaLabelKey = "cta.start_work",
             executionMode = ExecutionMode.DIRECT,
+            serviceAddress = "H.No. 12, Sector 15, Gurugram, 122003",
+            nearestConnection = "Sector 15, ~100m",
+            assignmentSource = "NEW",
+            slot1 = SlotInfo("आज", "3-5 PM", "CONFIRMED"),
+            executor = ExecutorInfo("self", "अन्नू (स्वयं)", isSelf = true),
+            deadlineDisplay = "आज तक",
+            maskedCallAvailable = true,
+            isSlotDay = true,
+            exitAvailable = true,
         ),
-        TaskCardData(
+        // Install: AWAITING_CUSTOMER_SELECTION — passive
+        TaskDetail(
+            id = "INS-1044",
+            taskType = "INSTALL",
+            currentState = "AWAITING_CUSTOMER_SELECTION",
+            typeIconName = "home",
+            typeLabelHi = "इंस्टॉल",
+            locality = "Sector 5",
+            reasonTimerDisplay = "ग्राहक चुन रहा है",
+            timerState = TimerState.NORMAL,
+            isPassive = true,
+            serviceAddress = "H.No. 77, Sector 5, Gurugram, 122004",
+            assignmentSource = "NEW",
+            deadlineDisplay = "5 दिन बाकी",
+        ),
+        // Restore: RESPOND_NOW
+        TaskDetail(
             id = "RST-2087",
             taskType = "RESTORE",
             currentState = "RESPOND_NOW",
-            typeIconName = "healing",
+            typeIconName = "build",
             typeLabelHi = "रिस्टोर",
             locality = "Sector 5",
             reasonTimerDisplay = "ग्राहक का नेट बंद · 12 मि. देरी",
             timerState = TimerState.OVERDUE,
             ctaLabelKey = "cta.start_work",
             executionMode = ExecutionMode.DIRECT,
-
+            serviceAddress = "H.No. 89, Sector 5, Gurugram, 122002",
+            issueType = "SERVICE_ISSUE",
+            statusLabel = "जवाब बाकी",
+            deadlineDisplay = "18 मिनट बाकी",
         ),
-        TaskCardData(
-            id = "INS-1043",
-            taskType = "INSTALL",
-            currentState = "AWAITING_SLOT",
-            typeIconName = "build",
-            typeLabelHi = "इंस्टॉल",
-            locality = "Sector 8",
-            reasonTimerDisplay = "समय तय करें",
-            timerState = TimerState.URGENT,
-            ctaLabelKey = "cta.schedule",
-            executionMode = ExecutionMode.ACTION_SHEET,
-        ),
-        TaskCardData(
+        // Restore: WORKING
+        TaskDetail(
             id = "RST-2088",
             taskType = "RESTORE",
-            currentState = "RESOLVED",
-            typeIconName = "healing",
+            currentState = "WORKING",
+            typeIconName = "build",
             typeLabelHi = "रिस्टोर",
             locality = "Sector 3",
-            reasonTimerDisplay = "ठीक हो गया",
+            reasonTimerDisplay = "3 घंटे 20 मिनट बाकी",
+            timerState = TimerState.URGENT,
+            ctaLabelKey = "cta.resolve",
+            executionMode = ExecutionMode.DRILLDOWN_REQUIRED,
+            serviceAddress = "H.No. 45, Sector 3, Gurugram, 122003",
+            issueType = "SERVICE_ISSUE",
+            statusLabel = "काम चल रहा है",
+            deadlineDisplay = "3 घंटे 20 मिनट बाकी",
+            maskedCallAvailable = true,
+            proofSteps = listOf(
+                ProofStepInfo(id = "device_event", labelKey = "proof.device_event", result = "PENDING", isAutomatic = true),
+                ProofStepInfo(id = "system_check", labelKey = "proof.system_check", result = "PENDING", actionLabelKey = "proof.run_check"),
+            ),
+            resolveEnabled = false,
+            executor = ExecutorInfo("self", "अन्नू (स्वयं)", isSelf = true),
+            diagnoseAvailable = true,
+            timeline = listOf(
+                TimelineEventInfo("10 Apr, 2:00 PM", "नया restore task मिला"),
+                TimelineEventInfo("10 Apr, 2:05 PM", "शुरू किया"),
+            ),
+        ),
+        // Restore: ESCALATED_CSP_ACTIVE
+        TaskDetail(
+            id = "RST-2089",
+            taskType = "RESTORE",
+            currentState = "ESCALATED_CSP_ACTIVE",
+            typeIconName = "build",
+            typeLabelHi = "रिस्टोर",
+            locality = "Sector 11",
+            reasonTimerDisplay = "⚠ ग्राहक का नेट बंद · 45 मि. बाकी",
+            timerState = TimerState.URGENT,
+            ctaLabelKey = "cta.resolve",
+            executionMode = ExecutionMode.DRILLDOWN_REQUIRED,
+            serviceAddress = "H.No. 12, Sector 11, Gurugram, 122004",
+            issueType = "INSTALLATION_DEFECT",
+            statusLabel = "Escalated",
+            escalationTier = 1,
+            deadlineDisplay = "45 मिनट बाकी",
+            maskedCallAvailable = true,
+            proofSteps = listOf(
+                ProofStepInfo(id = "device_event", labelKey = "proof.device_event", result = "PENDING", isAutomatic = true),
+                ProofStepInfo(id = "system_check", labelKey = "proof.system_check", result = "FAIL", actionLabelKey = "proof.run_check"),
+                ProofStepInfo(id = "customer_confirm", labelKey = "proof.customer_confirm", result = "PENDING", actionLabelKey = "proof.request_confirm"),
+            ),
+            resolveEnabled = false,
+            executor = ExecutorInfo("self", "अन्नू (स्वयं)", isSelf = true),
+            diagnoseAvailable = true,
+        ),
+        // Restore: VERIFICATION_PENDING — passive
+        TaskDetail(
+            id = "RST-2090",
+            taskType = "RESTORE",
+            currentState = "VERIFICATION_PENDING",
+            typeIconName = "build",
+            typeLabelHi = "रिस्टोर",
+            locality = "Sector 9",
+            reasonTimerDisplay = "जाँच हो रही है",
+            timerState = TimerState.NORMAL,
+            isPassive = true,
+            serviceAddress = "H.No. 33, Sector 9, Gurugram, 122005",
+            statusLabel = "जाँच हो रही है",
+        ),
+        // Restore: RESOLVED — auto-dismiss
+        TaskDetail(
+            id = "RST-2091",
+            taskType = "RESTORE",
+            currentState = "RESOLVED",
+            typeIconName = "build",
+            typeLabelHi = "रिस्टोर",
+            locality = "Sector 5",
+            reasonTimerDisplay = "✓ ठीक हो गया",
             timerState = TimerState.NORMAL,
             isPassive = true,
             autoDismiss = true,
             dismissAfterSeconds = 5,
+            serviceAddress = "H.No. 89, Sector 5, Gurugram, 122002",
+            statusLabel = "ठीक हो गया",
         ),
-        // NetBox individual task card — overdue pickup
-        TaskCardData(
+        // NetBox: PICKUP_OVERDUE
+        TaskDetail(
             id = "NBX-301",
             taskType = "NETBOX",
             currentState = "PICKUP_OVERDUE",
@@ -111,6 +247,19 @@ object MockData {
             ctaLabelKey = "cta.details",
             executionMode = ExecutionMode.DRILLDOWN_REQUIRED,
         ),
+    )
+
+    /** Mock executors for Install action sheets */
+    val mockInstallExecutors = listOf(
+        ExecutorInfo("self", "अन्नू (स्वयं)", isSelf = true),
+        ExecutorInfo("tech1", "राजेश"),
+        ExecutorInfo("tech2", "सुनील"),
+    )
+
+    /** Mock executors for Restore action sheets */
+    val mockRestoreExecutors = listOf(
+        ExecutorInfo("self", "अन्नू (स्वयं)", isSelf = true),
+        ExecutorInfo("tech1", "राजेश"),
     )
 
     val batches = listOf(

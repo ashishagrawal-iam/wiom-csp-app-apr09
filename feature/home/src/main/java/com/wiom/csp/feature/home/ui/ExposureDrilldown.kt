@@ -133,7 +133,7 @@ fun ExposureDrilldown(
         // "How cap works" — Layer 3, always collapsed
         Spacer(Modifier.height(WiomSpacing.md))
         DrilldownBlock(
-            title = "Cap कैसे बढ़ता है?",
+            title = WiomLabels.get("exposure.howCapWorks"),
             expanded = howCapExpanded.value,
             onToggle = { howCapExpanded.value = !howCapExpanded.value },
         ) {

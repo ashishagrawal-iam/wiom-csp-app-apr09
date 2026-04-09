@@ -1,4 +1,76 @@
 {
+  "drilldown.title.install": {
+    "hi": "इंस्टॉल",
+    "en": "Install"
+  },
+  "drilldown.title.restore": {
+    "hi": "रिस्टोर",
+    "en": "Restore"
+  },
+  "drilldown.title.netbox": {
+    "hi": "नेटबॉक्स",
+    "en": "NetBox"
+  },
+  "toast.call_connecting": {
+    "hi": "कॉल जोड़ रहे हैं...",
+    "en": "Connecting call..."
+  },
+  "toast.dispatching": {
+    "hi": "भेजा जा रहा है...",
+    "en": "Dispatching..."
+  },
+  "quality.insufficient.label": {
+    "hi": "— रुका",
+    "en": "— Paused"
+  },
+  "quality.insufficient.noData": {
+    "hi": "Data कम — evaluate नहीं हुआ",
+    "en": "Insufficient data — not evaluated"
+  },
+  "quality.insufficient.noImpact": {
+    "hi": "Bonus/SLA पर कोई असर नहीं",
+    "en": "No impact on Bonus/SLA"
+  },
+  "exposure.howCapWorks": {
+    "hi": "Cap कैसे बढ़ता है?",
+    "en": "How does cap grow?"
+  },
+  "executor.not_assigned": {
+    "hi": "अभी तय नहीं",
+    "en": "Not assigned yet"
+  },
+  "executor.change": {
+    "hi": "बदलें",
+    "en": "Change"
+  },
+  "contact.not_available": {
+    "hi": "कॉल उपलब्ध नहीं",
+    "en": "Call not available"
+  },
+  "slots.date_placeholder": {
+    "hi": "दिन चुनें",
+    "en": "Select date"
+  },
+  "slots.time_placeholder": {
+    "hi": "समय चुनें",
+    "en": "Select time"
+  },
+  "diagnose.device_placeholder": {
+    "hi": "Device ID दर्ज करें",
+    "en": "Enter Device ID"
+  },
+  "netbox.more": {
+    "hi": "और",
+    "en": "More"
+  },
+  "drilldown.issue_type": {
+    "hi": "समस्या: {type}",
+    "en": "Issue: {type}"
+  },
+  "drilldown.escalation_tier": {
+    "hi": "स्तर {tier}",
+    "en": "Tier {tier}"
+  },
   "header.permissionAdmin": {
     "hi": "एडमिन",
     "en": "Admin"

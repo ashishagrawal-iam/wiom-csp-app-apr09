@@ -1,20 +1,67 @@
 package com.wiom.csp.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
 import com.wiom.csp.core.common.navigation.AppRoutes
 import com.wiom.csp.feature.home.ui.HomeScreen
+import com.wiom.csp.feature.home.ui.TaskDrilldownScreen
+import com.wiom.csp.feature.home.viewmodel.HomeViewModel
+import com.wiom.csp.feature.netbox.navigation.netBoxNavGraph
+import com.wiom.csp.feature.wallet.navigation.walletNavGraph
 
 @Composable
 fun AppNavGraph(navController: NavHostController) {
+    // Shared HomeViewModel scoped to nav graph so drilldown can call state machine
+    val homeViewModel: HomeViewModel = hiltViewModel()
+
     NavHost(
         navController = navController,
         startDestination = AppRoutes.HOME,
     ) {
         composable(AppRoutes.HOME) {
-            HomeScreen()
+            HomeScreen(
+                navController = navController,
+                viewModel = homeViewModel,
+            )
         }
+
+        // Task drilldown — full screen (§2.11: action drilldown)
+        // Route kept for deep linking; actual data comes from shared ViewModel
+        composable(
+            route = AppRoutes.TASK_DRILLDOWN,
+            arguments = listOf(
+                navArgument("taskId") { type = NavType.StringType },
+                navArgument("taskType") { type = NavType.StringType },
+                navArgument("currentState") { type = NavType.StringType },
+            ),
+        ) {
+            val selectedTask by homeViewModel.selectedTask.collectAsStateWithLifecycle()
+            val task = selectedTask
+            if (task != null) {
+                TaskDrilldownScreen(
+                    task = task,
+                    onBack = {
+                        homeViewModel.onDismissTaskDrilldown()
+                        navController.popBackStack()
+                    },
+                    onSlotSubmitted = { id -> homeViewModel.onSlotSubmitted(id) },
+                    onExecutorAssigned = { id -> homeViewModel.onExecutorAssigned(id) },
+                    onExitConfirmed = { id -> homeViewModel.onExitConfirmed(id) },
+                )
+            }
+        }
+
+        // Wallet module (8 screens) — drawer entry
+        walletNavGraph(navController)
+
+        // NetBox module (10 surfaces) — drawer entry
+        netBoxNavGraph(navController)
     }
 }

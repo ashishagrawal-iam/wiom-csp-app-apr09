@@ -4,7 +4,7 @@ import com.wiom.csp.core.model.AssuranceChipData
 import com.wiom.csp.core.model.BannerData
 import com.wiom.csp.core.model.BatchBlockData
 import com.wiom.csp.core.model.IncidentBlockData
-import com.wiom.csp.core.model.TaskCardData
+import com.wiom.csp.core.model.TaskDetail
 
 sealed interface HomeUiState {
     data object Loading : HomeUiState
@@ -13,7 +13,7 @@ sealed interface HomeUiState {
         val roleLabel: String,
         val cspId: String,
         val chips: List<AssuranceChipData>,
-        val tasks: List<TaskCardData>,
+        val tasks: List<TaskDetail>,
         val batches: List<BatchBlockData> = emptyList(),
         val incidents: List<IncidentBlockData> = emptyList(),
         val banner: BannerData?,

@@ -5,7 +5,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Healing
+import androidx.compose.material.icons.filled.Router
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
@@ -24,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.material3.Text
 import com.wiom.csp.core.common.composables.AssuranceStrip
 import com.wiom.csp.core.common.composables.BatchBlockCard
 import com.wiom.csp.core.common.composables.EmptyNoTasks
@@ -38,16 +47,22 @@ import com.wiom.csp.core.common.composables.EmptyError
 import com.wiom.csp.core.common.theme.WiomColors
 import com.wiom.csp.core.common.theme.WiomElevation
 import com.wiom.csp.core.model.AssuranceChipData
+import com.wiom.csp.core.model.TaskDetail
+import com.wiom.csp.feature.home.mock.MockData
 import com.wiom.csp.feature.home.mock.MockDrilldownData
 import com.wiom.csp.feature.home.viewmodel.HomeViewModel
 import kotlinx.coroutines.launch
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
+    navController: androidx.navigation.NavController? = null,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val selectedChip by viewModel.selectedChip.collectAsStateWithLifecycle()
+    val selectedTask by viewModel.selectedTask.collectAsStateWithLifecycle()
+    val actionSheetTask by viewModel.actionSheetTask.collectAsStateWithLifecycle()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
 
@@ -63,7 +78,13 @@ fun HomeScreen(
                             cspName = state.cspName,
                             cspId = state.cspId,
                             roleLabel = state.roleLabel,
-                            onItemClick = { /* Connected in later phases */ },
+                            onItemClick = { item ->
+                                scope.launch { drawerState.close() }
+                                val route = item.route
+                                if (route != null && navController != null) {
+                                    navController.navigate(route)
+                                }
+                            },
                         )
                     }
                 },
@@ -196,7 +217,58 @@ fun HomeScreen(
                     )
                 }
             }
+
+            // Task drilldowns — navigate to full screen (§2.11: action drilldown = full screen)
+            val task = selectedTask
+            if (task != null && navController != null) {
+                androidx.compose.runtime.LaunchedEffect(task.id) {
+                    navController.navigate(
+                        com.wiom.csp.core.common.navigation.AppRoutes.taskDrilldown(task.id, task.taskType, task.currentState)
+                    )
+                }
             }
+
+            // Action sheets — opened when CTA with ACTION_SHEET mode is tapped
+            val sheetTask = actionSheetTask
+            if (sheetTask != null) {
+                ActionSheetRouter(
+                    taskDetail = sheetTask,
+                    onDismiss = viewModel::onDismissActionSheet,
+                    onSlotSubmitted = { viewModel.onSlotSubmitted(sheetTask.id) },
+                    onExecutorAssigned = { viewModel.onExecutorAssigned(sheetTask.id) },
+                )
+            }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ActionSheetRouter(
+    taskDetail: TaskDetail,
+    onDismiss: () -> Unit,
+    onSlotSubmitted: () -> Unit = {},
+    onExecutorAssigned: () -> Unit = {},
+) {
+    when {
+        // Install: Slot Proposal — AWAITING_SLOT_PROPOSAL, NEEDS_RESCHEDULING (spec §4.1)
+        taskDetail.taskType == "INSTALL" && taskDetail.currentState in listOf("AWAITING_SLOT_PROPOSAL", "NEEDS_RESCHEDULING") -> {
+            com.wiom.csp.feature.home.ui.drilldowns.install.SlotProposalSheet(
+                onDismiss = onDismiss,
+                onSubmit = { _, _, _, _ -> onSlotSubmitted() },
+            )
+        }
+        // Install: Executor Assignment — SLOT_CONFIRMED (spec §4.3)
+        taskDetail.taskType == "INSTALL" && taskDetail.currentState == "SLOT_CONFIRMED" -> {
+            com.wiom.csp.feature.home.ui.drilldowns.install.ExecutorAssignmentSheet(
+                executors = MockData.mockInstallExecutors.map { com.wiom.csp.feature.home.ui.drilldowns.install.ExecutorData(it.id, it.name, it.isSelf) },
+                onDismiss = onDismiss,
+                onAssign = { _ -> onExecutorAssigned() },
+            )
+        }
+        // Fallback — dismiss (no matching sheet)
+        else -> {
+            androidx.compose.runtime.LaunchedEffect(Unit) { onDismiss() }
         }
     }
 }

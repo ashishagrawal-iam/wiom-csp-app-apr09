@@ -1,0 +1,126 @@
+package com.wiom.csp.feature.home.ui
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import com.wiom.csp.core.common.composables.ModuleHeader
+import com.wiom.csp.core.common.composables.WiomToast
+import com.wiom.csp.core.common.labels.WiomLabels
+import com.wiom.csp.core.common.theme.WiomColors
+import com.wiom.csp.core.common.theme.WiomSpacing
+import com.wiom.csp.core.common.theme.WiomTextStyle
+import com.wiom.csp.core.model.TaskDetail
+import com.wiom.csp.feature.home.mock.MockData
+import com.wiom.csp.feature.home.ui.drilldowns.install.ExitReasonSheet
+import com.wiom.csp.feature.home.ui.drilldowns.install.ExecutorAssignmentSheet
+import com.wiom.csp.feature.home.ui.drilldowns.install.ExecutorData
+import com.wiom.csp.feature.home.ui.drilldowns.install.InstallDrilldownContent
+import com.wiom.csp.feature.home.ui.drilldowns.install.SlotProposalSheet
+import com.wiom.csp.feature.home.ui.drilldowns.restore.DiagnoseFaultSheet
+import com.wiom.csp.feature.home.ui.drilldowns.restore.RestoreDrilldownContent
+
+@Composable
+fun TaskDrilldownScreen(
+    task: TaskDetail,
+    onBack: () -> Unit,
+    onSlotSubmitted: (String) -> Unit = {},
+    onExecutorAssigned: (String) -> Unit = {},
+    onExitConfirmed: (String) -> Unit = {},
+) {
+    val typeLabel = when (task.taskType) {
+        "INSTALL" -> WiomLabels.get("drilldown.title.install")
+        "RESTORE" -> WiomLabels.get("drilldown.title.restore")
+        "NETBOX" -> WiomLabels.get("drilldown.title.netbox")
+        else -> task.taskType
+    }
+    val title = "$typeLabel · #${task.id}"
+
+    var showSlotSheet by remember { mutableStateOf(false) }
+    var showExecutorSheet by remember { mutableStateOf(false) }
+    var showExitSheet by remember { mutableStateOf(false) }
+    var showDiagnoseSheet by remember { mutableStateOf(false) }
+    var toastMessage by remember { mutableStateOf<String?>(null) }
+
+    Scaffold(
+        topBar = { ModuleHeader(title = title, onBackClick = onBack) },
+        containerColor = WiomColors.bgScreen,
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues),
+        ) {
+            when (task.taskType) {
+                "INSTALL" -> {
+                    InstallDrilldownContent(
+                        task = task,
+                        onBackClick = onBack,
+                        onCtaClick = {
+                            when (task.currentState) {
+                                "AWAITING_SLOT_PROPOSAL", "NEEDS_RESCHEDULING" -> showSlotSheet = true
+                                "SLOT_CONFIRMED" -> showExecutorSheet = true
+                                "SCHEDULED" -> toastMessage = WiomLabels.get("toast.dispatching")
+                                else -> showSlotSheet = true
+                            }
+                        },
+                        onCallClick = { toastMessage = WiomLabels.get("toast.call_connecting") },
+                        onExitClick = { showExitSheet = true },
+                    )
+                }
+                "RESTORE" -> {
+                    RestoreDrilldownContent(
+                        task = task,
+                        onBackClick = onBack,
+                        onCtaClick = { toastMessage = WiomLabels.get("toast.dispatching") },
+                        onCallClick = { toastMessage = WiomLabels.get("toast.call_connecting") },
+                        onDiagnoseClick = { showDiagnoseSheet = true },
+                        onProofStepAction = { toastMessage = WiomLabels.get("toast.dispatching") },
+                        onAssignClick = { showExecutorSheet = true },
+                    )
+                }
+                else -> {
+                    Column(modifier = Modifier.padding(WiomSpacing.lg)) {
+                        Text(text = "Task #${task.id}", style = WiomTextStyle.batchCount, color = WiomColors.textPrimary)
+                        Text(text = "State: ${task.currentState}", style = WiomTextStyle.body, color = WiomColors.textSecondary)
+                    }
+                }
+            }
+        }
+    }
+
+    WiomToast(message = toastMessage, onDismiss = { toastMessage = null })
+
+    if (showSlotSheet) {
+        SlotProposalSheet(
+            onDismiss = { showSlotSheet = false },
+            onSubmit = { _, _, _, _ -> showSlotSheet = false; onSlotSubmitted(task.id); onBack() },
+        )
+    }
+    if (showExecutorSheet) {
+        ExecutorAssignmentSheet(
+            executors = MockData.mockInstallExecutors.map { ExecutorData(it.id, it.name, it.isSelf) },
+            onDismiss = { showExecutorSheet = false },
+            onAssign = { showExecutorSheet = false; onExecutorAssigned(task.id); onBack() },
+        )
+    }
+    if (showExitSheet) {
+        ExitReasonSheet(
+            onDismiss = { showExitSheet = false },
+            onConfirm = { showExitSheet = false; onExitConfirmed(task.id); onBack() },
+        )
+    }
+    if (showDiagnoseSheet) {
+        DiagnoseFaultSheet(
+            onDismiss = { showDiagnoseSheet = false },
+            onSubmit = { _, _ -> showDiagnoseSheet = false; onBack() },
+        )
+    }
+}

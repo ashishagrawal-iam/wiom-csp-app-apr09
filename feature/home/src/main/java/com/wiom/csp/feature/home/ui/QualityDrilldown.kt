@@ -115,7 +115,7 @@ fun QualityDrilldown(
                 stateIcon = if (!isInsufficient) {
                     { StateIcon(stateType = domain.state, size = 20.dp) }
                 } else null,
-                trailingText = if (isInsufficient) "— रुका" else domain.stateLabelHi,
+                trailingText = if (isInsufficient) WiomLabels.get("quality.insufficient.label") else domain.stateLabelHi,
                 expanded = if (isInsufficient) true else expandedDomain.value == domain.name,
                 onToggle = {
                     if (!isInsufficient) {
@@ -126,12 +126,12 @@ fun QualityDrilldown(
                 if (isInsufficient) {
                     // INSUFFICIENT_DATA — always expanded, muted, not hidden
                     Text(
-                        text = "Data कम — evaluate नहीं हुआ",
+                        text = WiomLabels.get("quality.insufficient.noData"),
                         style = WiomTextStyle.bodySmall,
                         color = WiomColors.textHint,
                     )
                     Text(
-                        text = "Bonus/SLA पर कोई असर नहीं",
+                        text = WiomLabels.get("quality.insufficient.noImpact"),
                         style = WiomTextStyle.bodySmall,
                         color = WiomColors.textHint,
                     )
