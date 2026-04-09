@@ -51,17 +51,17 @@ fun WiomDrawerContent(
 ) {
     val group1 = listOf(
         DrawerItem(Icons.Filled.AccountBalanceWallet, "वॉलेट", "Wallet", enabled = true, route = "wallet_graph"),
-        DrawerItem(Icons.Filled.Group, "मेरी टीम", "My team", enabled = false),
+        DrawerItem(Icons.Filled.Group, "मेरी टीम", "My team", enabled = true, route = "myteam_graph"),
     )
     val group2 = listOf(
         DrawerItem(Icons.Filled.Router, "नेटबॉक्स", "NetBox", enabled = true, route = "netbox_graph"),
-        DrawerItem(Icons.Filled.Shield, "सेवा स्तर", "SLA details", enabled = false),
+        DrawerItem(Icons.Filled.Shield, "सेवा स्तर", "SLA details", enabled = true, route = "sla_graph"),
     )
     val group3 = listOf(
-        DrawerItem(Icons.Filled.Person, "सेटिंग्स", "Settings", enabled = false),
-        DrawerItem(Icons.Filled.Policy, "नियम व शर्तें", "Policies", enabled = false),
+        DrawerItem(Icons.Filled.Person, "सेटिंग्स", "Settings", enabled = true, route = "settings_graph"),
+        DrawerItem(Icons.Filled.Policy, "नियम व शर्तें", "Policies", enabled = true, route = "policies_graph"),
     )
-    val support = DrawerItem(Icons.AutoMirrored.Filled.HelpOutline, "मदद", "Support", enabled = false)
+    val support = DrawerItem(Icons.AutoMirrored.Filled.HelpOutline, "मदद", "Support", enabled = true, route = "support_graph")
 
     Column(
         modifier = Modifier

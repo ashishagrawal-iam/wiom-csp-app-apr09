@@ -1,12 +1,14 @@
 ---
-feature: PLACEHOLDER
-current_version: not started
-status: Awaiting spec
+feature: Support
+current_version: v0 (stub)
+status: Awaiting spec — placeholder screen active
 next_version: v1
-code_path: TBD
+code_path: feature/support/
 spec_path: TBD
 dependencies: [Foundation, Home Shell]
-repository: TBD
+repository: TBD (create when spec arrives)
 ---
 
-## Not yet started — spec required before build
+## Stub module scaffolded — spec required before build
+
+Drawer item enabled → navigates to placeholder "Coming soon" screen.

@@ -62,6 +62,11 @@ dependencies {
     implementation(project(":feature:home"))
     implementation(project(":feature:netbox"))
     implementation(project(":feature:wallet"))
+    implementation(project(":feature:my-team"))
+    implementation(project(":feature:sla"))
+    implementation(project(":feature:settings"))
+    implementation(project(":feature:policies"))
+    implementation(project(":feature:support"))
 
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
