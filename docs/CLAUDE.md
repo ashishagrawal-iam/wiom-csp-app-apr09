@@ -42,20 +42,21 @@ feature/<name>/  ← Feature UI + ViewModel (one per independent screen entry po
 | No — action sheet from Home | Slot Proposal, Exit Reason | `feature/home/ui/sheets/install/`, `feature/home/ui/sheets/restore/` |
 
 ## Read Order for Any Task
-1. `skills/ARCHITECTURE_CONTEXT.md` — understand 3 tiers before writing any code
-2. The relevant skill in `skills/` for what you're building
-3. The relevant spec in `docs/` for what you're rendering
-4. `phase-0-foundation/CSP_App_Component_Registry_v1_0.md` — shared patterns (tokens, components, drilldowns, blocks, ▸/▾, exception links, progressive disclosure)
+1. `docs/features/<feature>/FEATURE_STATUS.md` — current state, what's next
+2. `docs/skills/ARCHITECTURE_CONTEXT.md` — understand 3 tiers before writing any code
+3. The relevant skill in `docs/skills/` for what you're building
+4. The feature's visual spec in `docs/features/<feature>/`
+5. `docs/features/foundation/CSP_App_Component_Registry_v1_0.md` — shared patterns (tokens, components, drilldowns, blocks, ▸/▾, exception links, progressive disclosure)
 
-## Pre-Build Extraction Gate (MANDATORY — every phase)
+## Pre-Build Extraction Gate (MANDATORY — every feature version)
 
-Before writing ANY code for a phase:
+Before writing ANY code for a feature version:
 
-1. Read the phase instruction AND every spec file it references — every § section, not just the summary
+1. Read the feature's FEATURE_STATUS.md AND every spec file it references — every § section, not just the summary
 2. List EVERY § section that defines a renderable component, surface, card type, or data model
 3. Post this list to the user as a numbered checklist BEFORE starting code
 4. User confirms or corrects the list
-5. Build everything on the confirmed list — phase is NOT done until every item is checked off
+5. Build everything on the confirmed list — feature version is NOT done until every item is checked off
 6. After building, verify: for every § section on the list, grep codebase for the corresponding composable/model. If missing → build it before declaring done.
 
 **Why this exists:** Agent read §4 (Batch Block Card) and §5 (Incident Block Card) from Home Visual Spec but only built §3 (Task Card). Three distinct card types were in the spec — only one was built. This gate makes scope visible to the user before code starts, so missing sections are caught in 5 seconds instead of after APK install.
@@ -64,7 +65,7 @@ Before writing ANY code for a phase:
 
 ## Post-Build Verification Gate (MANDATORY — every build)
 
-After every `./gradlew assembleDebug` + install, BEFORE declaring a task/phase done:
+After every `./gradlew assembleDebug` + install, BEFORE declaring a task/feature version done:
 
 1. **List every user-facing interaction** this build adds or changes (tap CTA, tap card body, tap drawer item, tap chip, swipe sheet, expand block)
 2. **For each interaction, trace the full chain:** tap → click handler → ViewModel method → state change → UI response
@@ -147,14 +148,14 @@ The Visual Spec is the source of truth for every component's layout, colors, dim
 3. No local sorting of task lists (server owns order)
 4. No client-side business logic computation
 5. All tokens via named constants from WiomTokens (never raw hex/sp/dp)
-6. Every phase must produce a working debug APK
+6. Every feature version must produce a working debug APK
 
-## Build Phase Pattern
-Each phase has a `PHASE_X_INSTRUCTION.md` in its folder (e.g., `phase-0-foundation/`, `phase-1-home-shell/`, `phase-2-assurance-strip/`, etc.). Read it. Build what it says. Run acceptance checks. Build debug APK. Done.
+## Build Pattern
+Each feature has a `docs/features/<feature>/FEATURE_STATUS.md`. Read it → read the visual spec → build the next version → run pre-flight + acceptance checks → build debug APK → install on device → update FEATURE_STATUS.md.
 
 ## APK Output
-After each phase: `./gradlew assembleDebug`
+After each feature version: `./gradlew assembleDebug`
 APK at: `app/build/outputs/apk/debug/app-debug.apk`
 
 ## Context Window Recovery
-If context window fills up and agent starts forgetting earlier phases — this is normal. The codebase is already on disk. Agent reads code from the project directory, not from memory. Just say: "Re-read CLAUDE.md and phase-X-module/PHASE_X_INSTRUCTION.md, then continue building." Agent will pick up from the codebase state, not from conversation history.
+If context window fills up — this is normal. The codebase is already on disk. Agent reads code from the project directory, not from memory. Just say: "Re-read docs/CLAUDE.md and docs/features/<feature>/FEATURE_STATUS.md, then continue building." Agent will pick up from the codebase state, not from conversation history.

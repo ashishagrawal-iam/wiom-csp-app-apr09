@@ -4,7 +4,7 @@ current_version: v2
 status: 4 chips + 4 drilldowns built with mock data
 next_version: v3 (API integration)
 code_path: feature/home/ui/ (AssuranceStrip, AssuranceChip, StateIcon + drilldowns in feature/home/ui/)
-spec_path: docs/features/assurance-strip/ (spec to be moved here)
+spec_path: docs/features/assurance-strip/
 labels: assurance_strip_labels_v1.0_hi_en.json
 dependencies: [Foundation, Home Shell]
 repository: N/A (uses HomeViewModel — part of Home screen)
