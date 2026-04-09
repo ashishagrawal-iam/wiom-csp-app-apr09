@@ -17,8 +17,8 @@ import com.wiom.csp.core.common.labels.WiomLabels
 import com.wiom.csp.core.common.theme.WiomColors
 import com.wiom.csp.core.common.theme.WiomSpacing
 import com.wiom.csp.core.common.theme.WiomTextStyle
+import com.wiom.csp.core.model.ExecutorInfo
 import com.wiom.csp.core.model.TaskDetail
-import com.wiom.csp.feature.home.mock.MockData
 import com.wiom.csp.feature.home.ui.drilldowns.install.ExitReasonSheet
 import com.wiom.csp.feature.home.ui.drilldowns.install.ExecutorAssignmentSheet
 import com.wiom.csp.feature.home.ui.drilldowns.install.ExecutorData
@@ -30,6 +30,7 @@ import com.wiom.csp.feature.home.ui.drilldowns.restore.RestoreDrilldownContent
 @Composable
 fun TaskDrilldownScreen(
     task: TaskDetail,
+    installExecutors: List<ExecutorInfo> = emptyList(),
     onBack: () -> Unit,
     onSlotSubmitted: (String) -> Unit = {},
     onExecutorAssigned: (String) -> Unit = {},
@@ -106,7 +107,7 @@ fun TaskDrilldownScreen(
     }
     if (showExecutorSheet) {
         ExecutorAssignmentSheet(
-            executors = MockData.mockInstallExecutors.map { ExecutorData(it.id, it.name, it.isSelf) },
+            executors = installExecutors.map { ExecutorData(it.id, it.name, it.isSelf) },
             onDismiss = { showExecutorSheet = false },
             onAssign = { showExecutorSheet = false; onExecutorAssigned(task.id); onBack() },
         )

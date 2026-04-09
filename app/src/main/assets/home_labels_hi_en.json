@@ -1,4 +1,8 @@
 {
+  "card.viewHint": {
+    "hi": "देखें ›",
+    "en": "View ›"
+  },
   "drilldown.title.install": {
     "hi": "इंस्टॉल",
     "en": "Install"

@@ -1,4 +1,4 @@
-package com.wiom.csp.core.common.composables
+package com.wiom.csp.feature.home.ui.feed
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -117,10 +117,10 @@ fun TaskCard(
                         )
                     }
                     Spacer(Modifier.weight(1f))
-                    // "देखें ›" on active + non-terminal cards
+                    // View hint on active + non-terminal cards
                     if (!card.isPassive || !card.autoDismiss) {
                         Text(
-                            text = "देखें ›",
+                            text = WiomLabels.get("card.viewHint"),
                             style = WiomTextStyle.bodySmall,
                             color = WiomColors.textSecondary,
                             modifier = Modifier.clickable { onCardBodyClick(card) },

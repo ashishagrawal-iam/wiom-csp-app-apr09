@@ -1,4 +1,4 @@
-package com.wiom.csp.core.common.composables
+package com.wiom.csp.feature.home.ui.strip
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement

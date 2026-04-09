@@ -167,7 +167,7 @@ fun BatchSelectScreen(
                                         Text(
                                             text = WiomLabels.format(
                                                 "device.carryFee.daily",
-                                                mapOf("rate" to device.dailyRate),
+                                                mapOf("rate" to device.dailyRate!!),
                                             ),
                                             style = WiomTextStyle.bodySmall,
                                             color = WiomColors.stateWarning,

@@ -1,5 +1,6 @@
 package com.wiom.csp.feature.netbox.ui
 
+import com.wiom.csp.core.model.netbox.BucketColorType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll

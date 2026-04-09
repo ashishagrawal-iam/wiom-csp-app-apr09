@@ -33,23 +33,25 @@ import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material3.Text
-import com.wiom.csp.core.common.composables.AssuranceStrip
-import com.wiom.csp.core.common.composables.BatchBlockCard
 import com.wiom.csp.core.common.composables.EmptyNoTasks
-import com.wiom.csp.core.common.composables.IncidentBlockCard
 import com.wiom.csp.core.common.composables.ShimmerLoading
-import com.wiom.csp.core.common.composables.TaskCard
 import com.wiom.csp.core.common.composables.WiomBanner
 import com.wiom.csp.core.common.composables.WiomDrawerContent
 import com.wiom.csp.core.common.composables.WiomHeader
 import com.wiom.csp.core.common.composables.WiomToast
 import com.wiom.csp.core.common.composables.EmptyError
+import com.wiom.csp.feature.home.ui.feed.BatchBlockCard
+import com.wiom.csp.feature.home.ui.feed.IncidentBlockCard
+import com.wiom.csp.feature.home.ui.feed.TaskCard
+import com.wiom.csp.feature.home.ui.strip.AssuranceStrip
+import com.wiom.csp.feature.home.ui.strip.drilldowns.ConnectionsDrilldown
+import com.wiom.csp.feature.home.ui.strip.drilldowns.EarningsDrilldown
+import com.wiom.csp.feature.home.ui.strip.drilldowns.ExposureDrilldown
+import com.wiom.csp.feature.home.ui.strip.drilldowns.QualityDrilldown
 import com.wiom.csp.core.common.theme.WiomColors
 import com.wiom.csp.core.common.theme.WiomElevation
 import com.wiom.csp.core.model.AssuranceChipData
 import com.wiom.csp.core.model.TaskDetail
-import com.wiom.csp.feature.home.mock.MockData
-import com.wiom.csp.feature.home.mock.MockDrilldownData
 import com.wiom.csp.feature.home.viewmodel.HomeViewModel
 import kotlinx.coroutines.launch
 
@@ -198,21 +200,21 @@ fun HomeScreen(
             if (chip != null) {
                 when (chip.id) {
                     "connections" -> ConnectionsDrilldown(
-                        groups = MockDrilldownData.connectionGroups,
+                        groups = state.connectionGroups,
                         activeCount = 45,
                         totalCount = 51,
                         onDismiss = viewModel::onDismissDrilldown,
                     )
-                    "earnings" -> EarningsDrilldown(
-                        data = MockDrilldownData.earningsData,
+                    "earnings" -> if (state.earningsData != null) EarningsDrilldown(
+                        data = state.earningsData!!,
                         onDismiss = viewModel::onDismissDrilldown,
                     )
-                    "quality" -> QualityDrilldown(
-                        data = MockDrilldownData.qualityData,
+                    "quality" -> if (state.qualityData != null) QualityDrilldown(
+                        data = state.qualityData!!,
                         onDismiss = viewModel::onDismissDrilldown,
                     )
-                    "exposure" -> ExposureDrilldown(
-                        data = MockDrilldownData.exposureData,
+                    "exposure" -> if (state.exposureData != null) ExposureDrilldown(
+                        data = state.exposureData!!,
                         onDismiss = viewModel::onDismissDrilldown,
                     )
                 }
@@ -233,6 +235,7 @@ fun HomeScreen(
             if (sheetTask != null) {
                 ActionSheetRouter(
                     taskDetail = sheetTask,
+                    installExecutors = state.installExecutors,
                     onDismiss = viewModel::onDismissActionSheet,
                     onSlotSubmitted = { viewModel.onSlotSubmitted(sheetTask.id) },
                     onExecutorAssigned = { viewModel.onExecutorAssigned(sheetTask.id) },
@@ -246,6 +249,7 @@ fun HomeScreen(
 @Composable
 private fun ActionSheetRouter(
     taskDetail: TaskDetail,
+    installExecutors: List<com.wiom.csp.core.model.ExecutorInfo> = emptyList(),
     onDismiss: () -> Unit,
     onSlotSubmitted: () -> Unit = {},
     onExecutorAssigned: () -> Unit = {},
@@ -261,7 +265,7 @@ private fun ActionSheetRouter(
         // Install: Executor Assignment — SLOT_CONFIRMED (spec §4.3)
         taskDetail.taskType == "INSTALL" && taskDetail.currentState == "SLOT_CONFIRMED" -> {
             com.wiom.csp.feature.home.ui.drilldowns.install.ExecutorAssignmentSheet(
-                executors = MockData.mockInstallExecutors.map { com.wiom.csp.feature.home.ui.drilldowns.install.ExecutorData(it.id, it.name, it.isSelf) },
+                executors = installExecutors.map { com.wiom.csp.feature.home.ui.drilldowns.install.ExecutorData(it.id, it.name, it.isSelf) },
                 onDismiss = onDismiss,
                 onAssign = { _ -> onExecutorAssigned() },
             )
