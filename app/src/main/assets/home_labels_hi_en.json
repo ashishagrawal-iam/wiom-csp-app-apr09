@@ -1,0 +1,322 @@
+{
+  "header.permissionAdmin": {
+    "hi": "एडमिन",
+    "en": "Admin"
+  },
+  "header.permissionOwner": {
+    "hi": "मालिक",
+    "en": "Owner"
+  },
+  "menu.wallet": {
+    "hi": "वॉलेट",
+    "en": "Wallet"
+  },
+  "menu.myTeam": {
+    "hi": "मेरी टीम",
+    "en": "My team"
+  },
+  "menu.support": {
+    "hi": "मदद",
+    "en": "Support"
+  },
+  "menu.netbox": {
+    "hi": "नेटबॉक्स",
+    "en": "NetBox"
+  },
+  "menu.slaDetails": {
+    "hi": "सेवा स्तर",
+    "en": "SLA details"
+  },
+  "menu.profile": {
+    "hi": "सेटिंग्स",
+    "en": "Settings"
+  },
+  "menu.policies": {
+    "hi": "नियम व शर्तें",
+    "en": "Policies"
+  },
+  "chip.connections.label": {
+    "hi": "कनेक्शन",
+    "en": "Connections"
+  },
+  "chip.earnings.label": {
+    "hi": "इस बार की कमाई",
+    "en": "Earning this cycle"
+  },
+  "chip.earnings.provisional": {
+    "hi": "हिसाब हो रहा है",
+    "en": "Updating"
+  },
+  "chip.sla.label": {
+    "hi": "सेवा स्थिति",
+    "en": "SLA standing"
+  },
+  "chip.sla.compliant": {
+    "hi": "ठीक है",
+    "en": "Compliant"
+  },
+  "chip.sla.atRisk": {
+    "hi": "ध्यान दें",
+    "en": "At risk"
+  },
+  "chip.sla.nonCompliant": {
+    "hi": "सुधार ज़रूरी",
+    "en": "Needs improvement"
+  },
+  "chip.exposure.label": {
+    "hi": "नया काम",
+    "en": "New work"
+  },
+  "chip.exposure.suppressed": {
+    "hi": "रुका हुआ",
+    "en": "Paused"
+  },
+  "chip.exposure.suppressedReason": {
+    "hi": "पहले ज़रूरी काम पूरा करें",
+    "en": "Urgent work first"
+  },
+  "reason.CUSTOMER_OUTAGE_HIGH": {
+    "hi": "ग्राहक का नेट बंद",
+    "en": "Customer internet down"
+  },
+  "reason.OUTAGE_INCIDENT_ACTIVE": {
+    "hi": "इलाके में नेटवर्क समस्या",
+    "en": "Area network issue"
+  },
+  "reason.RESTORE_RETRY_CHAIN": {
+    "hi": "दोबारा ठीक करना है",
+    "en": "Restore retry needed"
+  },
+  "reason.INSTALL_CLAIM_EXPIRING": {
+    "hi": "क्लेम का समय खत्म",
+    "en": "Claim time expiring"
+  },
+  "reason.INSTALL_DUE_SOON": {
+    "hi": "इंस्टॉल जल्द करना है",
+    "en": "Install due soon"
+  },
+  "reason.INSTALL_OVERDUE": {
+    "hi": "इंस्टॉल में देरी",
+    "en": "Install overdue"
+  },
+  "reason.RENEWAL_DUE": {
+    "hi": "रिचार्ज बाकी है",
+    "en": "Recharge due"
+  },
+  "reason.RENEWAL_OVERDUE": {
+    "hi": "रिचार्ज में देरी",
+    "en": "Recharge overdue"
+  },
+  "reason.NETBOX_PICKUP_OVERDUE": {
+    "hi": "नेटबॉक्स पिकअप बाकी",
+    "en": "NetBox pickup pending"
+  },
+  "reason.NETBOX_RETURN_OVERDUE": {
+    "hi": "नेटबॉक्स वापसी बाकी",
+    "en": "NetBox return pending"
+  },
+  "reason.TASK_BLOCKED_STALE": {
+    "hi": "काम अटका है",
+    "en": "Task blocked"
+  },
+  "reason.OUTAGE_NEEDS_VERIFICATION": {
+    "hi": "बहाली की जांच बाकी",
+    "en": "Restore verification needed"
+  },
+  "reason.TASK_PENDING": {
+    "hi": "काम बाकी है",
+    "en": "Task pending"
+  },
+  "cta.claim": {
+    "hi": "लें",
+    "en": "Claim"
+  },
+  "cta.accept": {
+    "hi": "स्वीकार करें",
+    "en": "Accept"
+  },
+  "cta.schedule": {
+    "hi": "समय तय करें",
+    "en": "Schedule"
+  },
+  "cta.start_work": {
+    "hi": "शुरू करें",
+    "en": "Start work"
+  },
+  "cta.verify": {
+    "hi": "जांच करें",
+    "en": "Verify"
+  },
+  "cta.resolve": {
+    "hi": "ठीक करें",
+    "en": "Resolve"
+  },
+  "cta.reassign": {
+    "hi": "दूसरे को दें",
+    "en": "Reassign"
+  },
+  "cta.details": {
+    "hi": "विवरण देखें",
+    "en": "View details"
+  },
+  "cta.collect": {
+    "hi": "वसूल करें",
+    "en": "Collect"
+  },
+  "cta.confirm_return": {
+    "hi": "वापसी पक्की करें",
+    "en": "Confirm return"
+  },
+  "cta.resolve_blocked": {
+    "hi": "अटका काम ठीक करें",
+    "en": "Unblock task"
+  },
+  "timer.late": {
+    "hi": "{X} मि. देरी",
+    "en": "{X} min late"
+  },
+  "timer.remaining": {
+    "hi": "{X} मि. बाकी",
+    "en": "{X} min left"
+  },
+  "banner.capabilityReset": {
+    "hi": "सेवा गुणवत्ता समीक्षा में — काम कम हो सकता है",
+    "en": "Quality under review — work may reduce"
+  },
+  "banner.offline": {
+    "hi": "ऑफ़लाइन — पिछला डेटा दिख रहा है",
+    "en": "Offline — showing last data"
+  },
+  "banner.moreCount": {
+    "hi": "और {n} सूचना",
+    "en": "{n} more"
+  },
+  "batch.recharge.title": {
+    "hi": "{n} रिचार्ज बाकी",
+    "en": "{n} recharges due"
+  },
+  "batch.netbox.pickup.title": {
+    "hi": "{n} नेटबॉक्स पिकअप",
+    "en": "{n} pickups pending"
+  },
+  "batch.netbox.return.title": {
+    "hi": "{n} नेटबॉक्स वापसी",
+    "en": "{n} returns pending"
+  },
+  "batch.earliest": {
+    "hi": "पहला: {time} तक",
+    "en": "Earliest: {time}"
+  },
+  "batch.expand": {
+    "hi": "देखें",
+    "en": "View list"
+  },
+  "batch.collapse": {
+    "hi": "बंद करें",
+    "en": "Close"
+  },
+  "batch.moreRows": {
+    "hi": "और {n} बाकी",
+    "en": "{n} more"
+  },
+  "incident.networkIssue": {
+    "hi": "इलाके में नेटवर्क समस्या",
+    "en": "Network issue in area"
+  },
+  "incident.affected": {
+    "hi": "{n} कनेक्शन प्रभावित",
+    "en": "{n} connections affected"
+  },
+  "incident.status.open": {
+    "hi": "चालू",
+    "en": "Open"
+  },
+  "incident.status.monitoring": {
+    "hi": "निगरानी में",
+    "en": "Monitoring"
+  },
+  "incident.viewStatus": {
+    "hi": "स्थिति देखें",
+    "en": "View status"
+  },
+  "empty.noTasks.title": {
+    "hi": "अभी कोई काम नहीं है",
+    "en": "No tasks right now"
+  },
+  "empty.noTasks.subtitle": {
+    "hi": "काम आने पर यहाँ दिखेगा",
+    "en": "Tasks will appear here"
+  },
+  "empty.firstTime.title": {
+    "hi": "स्वागत है",
+    "en": "Welcome"
+  },
+  "empty.firstTime.subtitle": {
+    "hi": "काम आने पर यहाँ दिखेगा",
+    "en": "Tasks will appear here"
+  },
+  "empty.error.title": {
+    "hi": "अपडेट नहीं हो सका",
+    "en": "Could not update"
+  },
+  "empty.error.subtitle": {
+    "hi": "पिछला डेटा दिख रहा है",
+    "en": "Showing last data"
+  },
+  "empty.error.retry": {
+    "hi": "फिर से करें",
+    "en": "Retry"
+  },
+  "a11y.menuOpen": {
+    "hi": "मेनू खोलें",
+    "en": "Open menu"
+  },
+  "a11y.notifications": {
+    "hi": "सूचनाएं, {n} नई",
+    "en": "Notifications, {n} new"
+  },
+  "a11y.chipTapHint": {
+    "hi": "जानकारी के लिए दबाएं",
+    "en": "Tap for details"
+  },
+  "a11y.proofNeeded": {
+    "hi": "इस काम में सबूत देना है",
+    "en": "Proof needed for this task"
+  },
+  "batch.remaining": {
+    "hi": "+ {n} बाकी",
+    "en": "+ {n} remaining"
+  },
+  "sync.pulling": {
+    "hi": "खींचें",
+    "en": "Pull to refresh"
+  },
+  "sync.refreshing": {
+    "hi": "अपडेट हो रहा है",
+    "en": "Updating"
+  },
+  "sync.done": {
+    "hi": "अभी अपडेट हुआ",
+    "en": "Just updated"
+  },
+  "sync.failed": {
+    "hi": "अपडेट नहीं हो सका",
+    "en": "Could not update"
+  },
+  "sync.ago": {
+    "hi": "{n} मिनट पहले",
+    "en": "{n} min ago"
+  },
+  "sync.offline": {
+    "hi": "ऑफ़लाइन",
+    "en": "Offline"
+  },
+  "task.queued": {
+    "hi": "भेजा जा रहा है",
+    "en": "Sending"
+  },
+  "task.queueFailed": {
+    "hi": "नहीं भेजा गया — दोबारा दबाएं",
+    "en": "Failed — tap to retry"
+  }
+}

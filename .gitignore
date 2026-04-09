@@ -1,0 +1,14 @@
+*.apk
+*.aab
+build/
+**/build/
+.gradle/
+local.properties
+*.keystore
+.idea/
+*.iml
+.DS_Store
+
+# Claude Code
+.claude/settings.local.json
+.claude/worktrees/
