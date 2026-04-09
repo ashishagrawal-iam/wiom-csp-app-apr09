@@ -33,32 +33,39 @@ fun NavGraphBuilder.walletNavGraph(navController: NavController) {
             )
         }
 
-        composable(route = WalletRoutes.LEDGER) {
-            WalletLedgerScreen(navController = navController)
+        composable(route = WalletRoutes.LEDGER) { backStackEntry ->
+            val parentEntry = navController.getBackStackEntry(WALLET_GRAPH_ROUTE)
+            WalletLedgerScreen(navController = navController, viewModel = androidx.hilt.navigation.compose.hiltViewModel(parentEntry))
         }
 
-        composable(route = WalletRoutes.DEPOSIT) {
-            DepositDetailScreen(navController = navController)
+        composable(route = WalletRoutes.DEPOSIT) { backStackEntry ->
+            val parentEntry = navController.getBackStackEntry(WALLET_GRAPH_ROUTE)
+            DepositDetailScreen(navController = navController, viewModel = androidx.hilt.navigation.compose.hiltViewModel(parentEntry))
         }
 
-        composable(route = WalletRoutes.BANK_ACCOUNT) {
-            BankAccountScreen(navController = navController)
+        composable(route = WalletRoutes.BANK_ACCOUNT) { backStackEntry ->
+            val parentEntry = navController.getBackStackEntry(WALLET_GRAPH_ROUTE)
+            BankAccountScreen(navController = navController, viewModel = androidx.hilt.navigation.compose.hiltViewModel(parentEntry))
         }
 
-        composable(route = WalletRoutes.WITHDRAW) {
-            WithdrawFlowScreen(navController = navController)
+        composable(route = WalletRoutes.WITHDRAW) { backStackEntry ->
+            val parentEntry = navController.getBackStackEntry(WALLET_GRAPH_ROUTE)
+            WithdrawFlowScreen(navController = navController, viewModel = androidx.hilt.navigation.compose.hiltViewModel(parentEntry))
         }
 
-        composable(route = WalletRoutes.ADD_BANK) {
-            AddBankFlowScreen(navController = navController)
+        composable(route = WalletRoutes.ADD_BANK) { backStackEntry ->
+            val parentEntry = navController.getBackStackEntry(WALLET_GRAPH_ROUTE)
+            AddBankFlowScreen(navController = navController, viewModel = androidx.hilt.navigation.compose.hiltViewModel(parentEntry))
         }
 
-        composable(route = WalletRoutes.DEACTIVATE_BANK) {
-            DeactivateBankSheet(navController = navController)
+        composable(route = WalletRoutes.DEACTIVATE_BANK) { backStackEntry ->
+            val parentEntry = navController.getBackStackEntry(WALLET_GRAPH_ROUTE)
+            DeactivateBankSheet(navController = navController, viewModel = androidx.hilt.navigation.compose.hiltViewModel(parentEntry))
         }
 
-        composable(route = WalletRoutes.TRANSFER) {
-            TransferFlowScreen(navController = navController)
+        composable(route = WalletRoutes.TRANSFER) { backStackEntry ->
+            val parentEntry = navController.getBackStackEntry(WALLET_GRAPH_ROUTE)
+            TransferFlowScreen(navController = navController, viewModel = androidx.hilt.navigation.compose.hiltViewModel(parentEntry))
         }
 
         // Debug panel — shares ViewModel with wallet graph

@@ -1,0 +1,160 @@
+# CSP App — Claude Code Project Instructions
+
+## What This App Is
+A state-driven renderer for Wiom's Channel Service Partners (CSPs). The app never decides what comes next — it reads schema + data from the server, resolves `schema[task_type][current_state]` into labels, colors, actions, and renders them.
+
+## Feature-Based Development
+
+This app is built feature-by-feature, not phase-by-phase. Each feature is a vertical slice (spec → code → test) that can be deepened over iterations (v1, v2, v3...).
+
+**Start any session by reading:** `docs/features/<feature>/FEATURE_STATUS.md` — it tells you current version, what's built, what's next, and where the code lives.
+
+**Feature classification:**
+- Feature = a group of UI that shares ONE data source AND ONE interaction pattern
+- NOT a feature: individual chip, individual card type, individual wallet screen
+- IS a feature: the strip (4 chips + drilldowns), a task flow (drilldown + sheets), a drawer module
+
+**Feature versions:**
+- v1: Core render — minimum viable with mock data
+- v2: Deepen — add interactions, sheets, flows
+- v3: Complete — wire everything, state machine
+- v4: API integration — swap mock repository for real
+
+## Project Structure
+```
+skills/          ← READ THESE FIRST. Architecture + rendering + UI + testing governance.
+docs/features/   ← Per-feature: FEATURE_STATUS.md + visual-spec + labels. One folder per feature.
+app/             ← Main app module
+core/common/     ← Theme, shared composables, routes, utils
+core/model/      ← Pure Kotlin DTOs and domain models
+core/data/       ← Repositories, SessionManager, DataStores, DI
+core/network/    ← Retrofit services, interceptors
+feature/<name>/  ← Feature UI + ViewModel (one per independent screen entry point)
+```
+
+**Feature module rule:** A feature module is only created for screens with an independent navigation entry point (drawer item, tab, deep link). Drilldowns, action sheets, and bottom sheet content that are invoked from within a feature screen belong to that feature's module — they are sub-packages, not separate modules.
+
+| Has own entry point? | Example | Where it lives |
+|---|---|---|
+| Yes — drawer item | Wallet, NetBox | `feature/wallet/`, `feature/netbox/` |
+| Yes — tab/route | Home | `feature/home/` |
+| No — drilldown from Home | Install drilldown, Restore drilldown | `feature/home/ui/drilldowns/install/`, `feature/home/ui/drilldowns/restore/` |
+| No — action sheet from Home | Slot Proposal, Exit Reason | `feature/home/ui/sheets/install/`, `feature/home/ui/sheets/restore/` |
+
+## Read Order for Any Task
+1. `skills/ARCHITECTURE_CONTEXT.md` — understand 3 tiers before writing any code
+2. The relevant skill in `skills/` for what you're building
+3. The relevant spec in `docs/` for what you're rendering
+4. `phase-0-foundation/CSP_App_Component_Registry_v1_0.md` — shared patterns (tokens, components, drilldowns, blocks, ▸/▾, exception links, progressive disclosure)
+
+## Pre-Build Extraction Gate (MANDATORY — every phase)
+
+Before writing ANY code for a phase:
+
+1. Read the phase instruction AND every spec file it references — every § section, not just the summary
+2. List EVERY § section that defines a renderable component, surface, card type, or data model
+3. Post this list to the user as a numbered checklist BEFORE starting code
+4. User confirms or corrects the list
+5. Build everything on the confirmed list — phase is NOT done until every item is checked off
+6. After building, verify: for every § section on the list, grep codebase for the corresponding composable/model. If missing → build it before declaring done.
+
+**Why this exists:** Agent read §4 (Batch Block Card) and §5 (Incident Block Card) from Home Visual Spec but only built §3 (Task Card). Three distinct card types were in the spec — only one was built. This gate makes scope visible to the user before code starts, so missing sections are caught in 5 seconds instead of after APK install.
+
+---
+
+## Post-Build Verification Gate (MANDATORY — every build)
+
+After every `./gradlew assembleDebug` + install, BEFORE declaring a task/phase done:
+
+1. **List every user-facing interaction** this build adds or changes (tap CTA, tap card body, tap drawer item, tap chip, swipe sheet, expand block)
+2. **For each interaction, trace the full chain:** tap → click handler → ViewModel method → state change → UI response
+3. **Flag placeholders:** If any handler contains a toast placeholder, no-op comment, empty lambda `{}`, or TODO → it is NOT done. Replace with real behavior.
+4. **Verify ViewModels are instantiated:** If drilldown content has its own ViewModel, confirm it is actually created and used by the composable that renders it. Files existing ≠ files connected.
+5. **Compilation ≠ completion.** Build succeeding means syntax is correct. It does NOT mean tapping a button does the right thing. Behavior must be traced, not assumed.
+
+```bash
+# Quick placeholder scan — run before declaring done
+grep -rn 'TODO\|no-op\|placeholder\|Connected in later\|will be wired' feature/ --include="*.kt" && echo "PLACEHOLDERS FOUND — not done" || echo "No placeholders"
+grep -rn 'onCtaClick.*toast\|toastMessage.*action sent' feature/ --include="*.kt" && echo "CTA STILL PLACEHOLDER" || echo "CTAs wired"
+```
+
+**Why this exists:** Agent repeatedly declared tasks done based on "build succeeds" while click handlers were still Phase 1 placeholders. Moved files during restructure but never connected ViewModels or replaced placeholder logic. Pattern: verify compilation, not behavior.
+
+---
+
+## Pre-Build Label Verification (MANDATORY)
+
+After writing code and before running `./gradlew assembleDebug`, run this check:
+```bash
+grep -roh 'WiomLabels\.\(get\|format\)("[^"]*"' feature/ app/src/main/ | \
+  sed 's/WiomLabels\.\(get\|format\)("//;s/"//' | sort -u | \
+  while read key; do
+    grep -q "\"$key\"" app/src/main/assets/*.json || echo "MISSING: $key"
+  done
+```
+If any key is MISSING → add it to the correct JSON with Hindi + English values, or use the correct existing key. Zero tolerance for raw keys in production.
+
+## Agent Spawn Checklist (MANDATORY — include in every agent prompt)
+
+When spawning sub-agents, the prompt MUST include these verification commands for the agent to run before declaring done. "Read the skills" is not enforceable. "Run this command and fix if it fails" is.
+
+Include verbatim in every agent prompt:
+```
+Before declaring done, run ALL of these checks:
+
+# 1. No hardcoded Hindi in UI code (Rule 2)
+grep -rn 'Text(".*[अ-ह]' feature/ --include="*.kt" && echo "FAIL: Hardcoded Hindi found" || echo "PASS"
+
+# 2. No empty action lambdas
+grep -rn '= {}' feature/ --include="*.kt" | grep -i 'onClick\|onCta\|onCall\|onExit\|onDiagnose\|onAssign\|onSubmit' && echo "FAIL: Empty action lambdas" || echo "PASS"
+
+# 3. All label keys exist in JSON
+grep -roh 'WiomLabels\.get("[^"]*")' feature/ | sed 's/WiomLabels\.get("//;s/")//' | sort -u | while read key; do
+  grep -q "\"$key\"" app/src/main/assets/*.json || echo "MISSING: $key"
+done
+
+# 4. No raw hex colors in screen files
+grep -rn 'Color(0x' feature/ --include="*Screen.kt" --include="*Content.kt" && echo "FAIL: Raw colors" || echo "PASS"
+
+# 5. ASCII layout row count verification
+For every component with an ASCII diagram in the spec: count rows in diagram, count Row/composable children in code. Report mismatches.
+```
+
+**Why this exists:** Agent prompts said "follow rules" and "read skills" but agents didn't run verification. Hardcoded Hindi, empty lambdas, and layout mismatches went undetected because checks were described in skills but never executed.
+
+---
+
+## Parallel Agent Rules
+
+1. Before spawning parallel agents, ensure ALL shared component patterns are committed to Component Registry and skills. Agents cannot read patterns added after their launch.
+2. When merging parallel agent output, verify every drawer module uses the shared ModuleHeader (§2.1.2). If an agent built its own header, replace it with the shared one.
+
+## Design Decision Rule
+
+Never add design choices (colors, layout patterns, new component styles) to specs without user confirmation. If a pattern doesn't exist in the spec, ask the user — don't invent. Spec additions that involve visual choices require explicit approval.
+
+---
+
+## Source of Truth
+
+The Visual Spec is the source of truth for every component's layout, colors, dimensions, and behavior. If the spec says it, build it exactly — don't second-guess. If the spec doesn't say it, don't add it. When in doubt, re-read the spec section, not your assumptions.
+
+---
+
+## Non-Negotiable Rules
+1. No hardcoded labels, colors, state strings, or thresholds in UI code
+2. No per-task-type screens (Rule 3 of `skills/android-rendering/SKILL.md`)
+3. No local sorting of task lists (server owns order)
+4. No client-side business logic computation
+5. All tokens via named constants from WiomTokens (never raw hex/sp/dp)
+6. Every phase must produce a working debug APK
+
+## Build Phase Pattern
+Each phase has a `PHASE_X_INSTRUCTION.md` in its folder (e.g., `phase-0-foundation/`, `phase-1-home-shell/`, `phase-2-assurance-strip/`, etc.). Read it. Build what it says. Run acceptance checks. Build debug APK. Done.
+
+## APK Output
+After each phase: `./gradlew assembleDebug`
+APK at: `app/build/outputs/apk/debug/app-debug.apk`
+
+## Context Window Recovery
+If context window fills up and agent starts forgetting earlier phases — this is normal. The codebase is already on disk. Agent reads code from the project directory, not from memory. Just say: "Re-read CLAUDE.md and phase-X-module/PHASE_X_INSTRUCTION.md, then continue building." Agent will pick up from the codebase state, not from conversation history.

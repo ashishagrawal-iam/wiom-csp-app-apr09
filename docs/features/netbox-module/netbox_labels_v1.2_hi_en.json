@@ -1,0 +1,294 @@
+{
+  "device.state.custodied": {
+    "hi": "इंस्टॉल बाकी",
+    "en": "Install pending"
+  },
+  "device.state.deployed": {
+    "hi": "एक्टिव",
+    "en": "Active"
+  },
+  "device.state.idle": {
+    "hi": "खाली",
+    "en": "Idle"
+  },
+  "device.state.retrievalPending": {
+    "hi": "वापसी हो रही",
+    "en": "Return pending"
+  },
+  "device.state.returned": {
+    "hi": "वापस आया",
+    "en": "Returned"
+  },
+  "device.state.damaged": {
+    "hi": "खराब",
+    "en": "Damaged"
+  },
+  "device.state.lost": {
+    "hi": "गुम",
+    "en": "Lost"
+  },
+  "device.state.writtenOff": {
+    "hi": "राइट-ऑफ़",
+    "en": "Written off"
+  },
+  "order.state.requested": {
+    "hi": "अनुरोध भेजा गया",
+    "en": "Requested"
+  },
+  "order.state.approved": {
+    "hi": "मंज़ूर — भेजा जाएगा",
+    "en": "Approved — dispatching"
+  },
+  "order.state.dispatched": {
+    "hi": "भेज दिया गया — पुष्टि करें",
+    "en": "Dispatched — confirm"
+  },
+  "order.state.rejected": {
+    "hi": "अनुरोध अस्वीकार",
+    "en": "Rejected"
+  },
+  "device.carryFee.daily": {
+    "hi": "₹{rate}/दिन",
+    "en": "₹{rate}/day"
+  },
+  "device.carryFee.accumulated": {
+    "hi": "अब तक",
+    "en": "So far"
+  },
+  "device.carryFee.cap": {
+    "hi": "अधिकतम ₹{cap}",
+    "en": "Max ₹{cap}"
+  },
+  "device.carryFee.capReached": {
+    "hi": "कैप पूरा",
+    "en": "Cap reached"
+  },
+  "device.carryFee.preThreshold": {
+    "hi": "शुल्क {days} दिन में शुरू",
+    "en": "Fee in {days} days"
+  },
+  "device.carryFee.remaining": {
+    "hi": "₹{amt} और लगेगा",
+    "en": "₹{amt} more"
+  },
+  "device.costBlock.title": {
+    "hi": "कैरी शुल्क",
+    "en": "Carry fee"
+  },
+  "device.consequence.carryFeeActive": {
+    "hi": "हर दिन ₹{rate} लग रहा है",
+    "en": "₹{rate}/day accruing"
+  },
+  "device.consequence.nearCap": {
+    "hi": "₹{amt} और लगेगा, फिर रुकेगा",
+    "en": "₹{amt} more then stops"
+  },
+  "device.consequence.capReached": {
+    "hi": "कैप पूरा — शुल्क रुक गया",
+    "en": "Cap — fee stopped"
+  },
+  "device.consequence.preThreshold": {
+    "hi": "शुल्क {days} दिन में शुरू होगा",
+    "en": "Fee starts in {days} days"
+  },
+  "device.consequence.pendingResolution": {
+    "hi": "{days} दिन में फ़ैसला होगा",
+    "en": "Decision in {days} days"
+  },
+  "device.outcome.carryFee": {
+    "hi": "कैरी शुल्क: ₹{amt}",
+    "en": "Carry fee: ₹{amt}"
+  },
+  "device.outcome.damageClaim": {
+    "hi": "डैमेज क्लेम: ₹{amt}",
+    "en": "Damage: ₹{amt}"
+  },
+  "device.outcome.lossRecovery": {
+    "hi": "नुकसान वसूली: ₹{amt}",
+    "en": "Loss: ₹{amt}"
+  },
+  "device.outcome.writeOff": {
+    "hi": "राइट-ऑफ़: ₹{amt}",
+    "en": "Write-off: ₹{amt}"
+  },
+  "device.outcome.returnCredit": {
+    "hi": "वापसी क्रेडिट: +₹{amt}",
+    "en": "Return credit: +₹{amt}"
+  },
+  "device.action.return": {
+    "hi": "वापस करें",
+    "en": "Return"
+  },
+  "device.action.reportCondition": {
+    "hi": "स्थिति बताएं",
+    "en": "Report condition"
+  },
+  "device.action.confirmReceipt": {
+    "hi": "प्राप्ति पक्की करें",
+    "en": "Confirm receipt"
+  },
+  "device.action.acceptReturn": {
+    "hi": "ग्राहक वापसी लें",
+    "en": "Accept return"
+  },
+  "device.action.requestNew": {
+    "hi": "नया NetBox अनुरोध करें",
+    "en": "Request new"
+  },
+  "device.summary.total": {
+    "hi": "{n} NetBox",
+    "en": "{n} NetBox"
+  },
+  "device.summary.dailyBleed": {
+    "hi": "₹{n}/दिन कट रहा है",
+    "en": "₹{n}/day bleeding"
+  },
+  "device.empty": {
+    "hi": "कोई NetBox नहीं है",
+    "en": "No devices"
+  },
+  "device.emptySubtitle": {
+    "hi": "नया NetBox अनुरोध करें",
+    "en": "Request new"
+  },
+  "device.orderInProgress": {
+    "hi": "अनुरोध पहले से चल रहा है",
+    "en": "Order in progress"
+  },
+  "device.outcomeBlock.title": {
+    "hi": "इस NetBox से जुड़ी राशि",
+    "en": "Related amounts"
+  },
+  "device.timeline.title": {
+    "hi": "स्थिति इतिहास",
+    "en": "State history"
+  },
+  "device.stateChange.since": {
+    "hi": "{date} से",
+    "en": "Since {date}"
+  },
+  "return.confirm.title": {
+    "hi": "वापसी की पुष्टि",
+    "en": "Confirm return"
+  },
+  "return.result.success": {
+    "hi": "वापसी शुरू हो गई",
+    "en": "Return initiated"
+  },
+  "return.result.failure": {
+    "hi": "वापसी नहीं हो सकी",
+    "en": "Return failed"
+  },
+  "return.batch.title": {
+    "hi": "{n} NetBox वापस करें",
+    "en": "Return {n} NetBox"
+  },
+  "return.batch.success": {
+    "hi": "{n} NetBox की वापसी शुरू",
+    "en": "{n} returns started"
+  },
+  "return.batch.partialSuccess": {
+    "hi": "{n} NetBox की वापसी शुरू",
+    "en": "{n} returns started"
+  },
+  "return.batch.partialFailure": {
+    "hi": "{n} में समस्या — विवरण देखें",
+    "en": "{n} failed — details"
+  },
+  "return.batch.selectTitle": {
+    "hi": "वापसी के लिए NetBox चुनें",
+    "en": "Select to return"
+  },
+  "device.action.batchSelect": {
+    "hi": "कई वापस करें",
+    "en": "Return multiple"
+  },
+  "device.action.batchReturn": {
+    "hi": "चुने हुए वापस करें",
+    "en": "Return selected"
+  },
+  "device.batch.selected": {
+    "hi": "{n} चुने हुए",
+    "en": "{n} selected"
+  },
+  "condition.title": {
+    "hi": "स्थिति बताएं",
+    "en": "Report condition"
+  },
+  "condition.damaged": {
+    "hi": "खराब (Damaged)",
+    "en": "Damaged"
+  },
+  "condition.lost": {
+    "hi": "गुम (Lost)",
+    "en": "Lost"
+  },
+  "condition.confirm.template": {
+    "hi": "{device} को {condition} बताया जा रहा है",
+    "en": "Reporting as {condition}"
+  },
+  "condition.result.success": {
+    "hi": "रिपोर्ट दर्ज हो गई",
+    "en": "Report submitted"
+  },
+  "request.title": {
+    "hi": "आप और NetBox ले सकते हैं",
+    "en": "You can get more"
+  },
+  "request.maxCap": {
+    "hi": "(अधिकतम {n})",
+    "en": "(Max {n})"
+  },
+  "request.error.exceedsCap": {
+    "hi": "अधिकतम से ज़्यादा",
+    "en": "Exceeds maximum"
+  },
+  "request.result.approved": {
+    "hi": "अनुरोध स्वीकार",
+    "en": "Approved"
+  },
+  "request.result.rejected": {
+    "hi": "अनुरोध अस्वीकार",
+    "en": "Rejected"
+  },
+  "request.payDeposit": {
+    "hi": "सिक्योरिटी जमा करें →",
+    "en": "Pay deposit"
+  },
+  "acceptReturn.title": {
+    "hi": "वापस आया NetBox चुनें",
+    "en": "Select returned NetBox"
+  },
+  "acceptReturn.confirm": {
+    "hi": "{device} वापस लिया जा रहा है",
+    "en": "Accepting {device}"
+  },
+  "acceptReturn.result.success": {
+    "hi": "वापसी दर्ज",
+    "en": "Return recorded"
+  },
+  "order.title": {
+    "hi": "NetBox अनुरोध",
+    "en": "NetBox request"
+  },
+  "order.quantity": {
+    "hi": "संख्या",
+    "en": "Quantity"
+  },
+  "order.date": {
+    "hi": "तारीख",
+    "en": "Date"
+  },
+  "order.confirmReceipt": {
+    "hi": "प्राप्ति पक्की करें",
+    "en": "Confirm receipt"
+  },
+  "device.action.confirm": {
+    "hi": "पुष्टि करें",
+    "en": "Confirm"
+  },
+  "device.action.cancel": {
+    "hi": "रद्द करें",
+    "en": "Cancel"
+  }
+}

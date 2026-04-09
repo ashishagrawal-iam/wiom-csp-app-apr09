@@ -1,0 +1,306 @@
+{
+  "chip.connections": {
+    "hi": "कनेक्शन",
+    "en": "Connections"
+  },
+  "chip.connections.active": {
+    "hi": "active",
+    "en": "active"
+  },
+  "chip.earnings": {
+    "hi": "कमाई",
+    "en": "Earnings"
+  },
+  "chip.earnings.earned": {
+    "hi": "earned",
+    "en": "earned"
+  },
+  "chip.quality": {
+    "hi": "क्वालिटी",
+    "en": "Quality"
+  },
+  "status.pending_install": {
+    "hi": "Install बाकी",
+    "en": "Install pending"
+  },
+  "status.active": {
+    "hi": "चालू",
+    "en": "Active"
+  },
+  "status.active_expiring": {
+    "hi": "⚠ Recharge expiring",
+    "en": "Recharge expiring"
+  },
+  "status.active_expires_today": {
+    "hi": "⚠ आज expire होगा",
+    "en": "Expires today"
+  },
+  "status.paused": {
+    "hi": "रुका हुआ",
+    "en": "Paused"
+  },
+  "status.pending_deactivation": {
+    "hi": "बंद हो रहा है",
+    "en": "Deactivation in progress"
+  },
+  "recharge.pending": {
+    "hi": "⚡ Recharge pending",
+    "en": "Recharge pending — system instruction"
+  },
+  "recharge.awaiting_customer": {
+    "hi": "Expired — ग्राहक का इंतज़ार",
+    "en": "Expired — awaiting customer"
+  },
+  "indicator.restore_active": {
+    "hi": "Restore चल रहा",
+    "en": "Restore in progress"
+  },
+  "indicator.install_active": {
+    "hi": "Install चल रहा",
+    "en": "Install in progress"
+  },
+  "indicator.recharge_active": {
+    "hi": "⚡ Recharge pending",
+    "en": "Recharge pending"
+  },
+  "empty.no_connections": {
+    "hi": "अभी कोई कनेक्शन नहीं",
+    "en": "No connections yet"
+  },
+  "freshness.label": {
+    "hi": "अपडेट: X पहले",
+    "en": "Last updated: X"
+  },
+  "comp.full": {
+    "hi": "सामान्य",
+    "en": "Normal — base + bonus active"
+  },
+  "comp.bonus_suspended": {
+    "hi": "Bonus रुका",
+    "en": "Bonus paused"
+  },
+  "comp.financial_hold": {
+    "hi": "Hold",
+    "en": "Hold on balance"
+  },
+  "comp.payout_frozen": {
+    "hi": "Payout रुका",
+    "en": "Payout frozen"
+  },
+  "tier.good": {
+    "hi": "Good",
+    "en": "Good"
+  },
+  "tier.very_good": {
+    "hi": "Very Good",
+    "en": "Very Good"
+  },
+  "tier.excellent": {
+    "hi": "Excellent",
+    "en": "Excellent"
+  },
+  "tier.not_eligible": {
+    "hi": "Not Eligible",
+    "en": "Not Eligible"
+  },
+  "earnings.base_section": {
+    "hi": "कमाई (पक्की)",
+    "en": "Earned (final)"
+  },
+  "earnings.bonus_section": {
+    "hi": "Bonus (month-end)",
+    "en": "Bonus (month-end evaluation)"
+  },
+  "earnings.adjustments_section": {
+    "hi": "कटौती",
+    "en": "Adjustments"
+  },
+  "earnings.till_date_section": {
+    "hi": "अब तक कुल",
+    "en": "Till Date"
+  },
+  "earnings.evaluated_at_month_end": {
+    "hi": "Month end पर final quality से evaluate होगा",
+    "en": "Evaluated at month end based on final quality"
+  },
+  "earnings.tier_may_change": {
+    "hi": "Tier और rate final evaluation पर ही लागू",
+    "en": "Tier and rate apply only if eligible at final evaluation"
+  },
+  "base_freshness": {
+    "hi": "Last recharge: [timestamp]",
+    "en": "Last recharge: [timestamp]"
+  },
+  "bonus_freshness": {
+    "hi": "Last evaluated: [date]. Next: [date].",
+    "en": "Last evaluated: [date]. Next evaluation: [date]."
+  },
+  "carry_freshness": {
+    "hi": "रोज़ अपडेट",
+    "en": "Updated daily"
+  },
+  "sla.compliant": {
+    "hi": "✓ सही",
+    "en": "Compliant"
+  },
+  "sla.at_risk": {
+    "hi": "⚠ ध्यान दें",
+    "en": "At Risk"
+  },
+  "sla.non_compliant": {
+    "hi": "✗ कमज़ोर",
+    "en": "Non-Compliant"
+  },
+  "sla.recovery": {
+    "hi": "↑ सुधर रहा",
+    "en": "Recovery"
+  },
+  "domain.ii": {
+    "hi": "Installation Integrity",
+    "en": "Installation Integrity"
+  },
+  "domain.ss": {
+    "hi": "Service Stability",
+    "en": "Service Stability"
+  },
+  "domain.sr": {
+    "hi": "Service Resolution",
+    "en": "Service Resolution"
+  },
+  "domain.ce": {
+    "hi": "Complaint Experience",
+    "en": "Complaint Experience"
+  },
+  "domain.insufficient_data": {
+    "hi": "— Evaluation रुका — data कम",
+    "en": "Evaluation suspended — not enough data"
+  },
+  "domain.insufficient_no_impact": {
+    "hi": "Bonus या SLA पर कोई असर नहीं",
+    "en": "No impact on bonus or SLA while suspended"
+  },
+  "domain.gap": {
+    "hi": "X% कम threshold से",
+    "en": "X% below threshold"
+  },
+  "recovery.progress": {
+    "hi": "X of Y compliant windows पूरे",
+    "en": "X of Y compliant windows completed"
+  },
+  "recovery.resets": {
+    "hi": "कोई domain गिरा तो recovery reset",
+    "en": "Recovery resets if any domain degrades"
+  },
+  "p15.state_changed": {
+    "hi": "State बदला",
+    "en": "State changed"
+  },
+  "p15.consequences_in": {
+    "hi": "इस window के बाद system behavior बदल सकता",
+    "en": "State may affect system behavior after this window"
+  },
+  "p15.self_correct": {
+    "hi": "अभी सुधारें",
+    "en": "Self-correct now"
+  },
+  "quality.eligibility_only": {
+    "hi": "यहाँ eligibility दिखती है। Amount Earnings में।",
+    "en": "Eligibility shown here. Amounts in Earnings."
+  },
+  "quality.freshness": {
+    "hi": "Last evaluated: [date]. Next: [date].",
+    "en": "Last evaluated: [date]. Next: [date]."
+  },
+  "capacity.room": {
+    "hi": "जगह है — नया काम आ सकता",
+    "en": "Room available"
+  },
+  "capacity.filling": {
+    "hi": "भर रहा है",
+    "en": "Filling up"
+  },
+  "capacity.near_full": {
+    "hi": "लगभग भरा",
+    "en": "Near full"
+  },
+  "capacity.at_cap": {
+    "hi": "भर गया — अभी नया नहीं",
+    "en": "At cap — no new allocations"
+  },
+  "elig.authorized": {
+    "hi": "✓ Eligible",
+    "en": "Eligible"
+  },
+  "elig.suspended": {
+    "hi": "⚠ Suspended",
+    "en": "Suspended"
+  },
+  "elig.revoked": {
+    "hi": "✗ Revoked",
+    "en": "Revoked"
+  },
+  "cap.expanded": {
+    "hi": "↑ Cap बढ़ा +X",
+    "en": "Cap increased by +X"
+  },
+  "cap.contracted": {
+    "hi": "↓ Cap घटा -X",
+    "en": "Cap reduced by -X"
+  },
+  "cap.floor": {
+    "hi": "Cap floor",
+    "en": "Cap floor"
+  },
+  "cap.calibrated": {
+    "hi": "Cap last calibrated: [date]",
+    "en": "Cap last calibrated: [date]"
+  },
+  "cap.how_it_works": {
+    "hi": "Quality अच्छी + load ज़्यादा = cap बढ़ता। Quality गिरी = cap घटता। Floor से नीचे नहीं। Quality ही gate है।",
+    "en": "Cap grows with sustained quality under load. Contracts if quality degrades. Never below floor. Quality is the gate."
+  },
+  "zone.classification_note": {
+    "hi": "System classification — performance rating नहीं",
+    "en": "System classification for routing, not performance rating"
+  },
+  "load.pending_note": {
+    "hi": "Pending installs भी capacity में गिनते हैं",
+    "en": "Pending installs count toward capacity"
+  },
+  "chip.kaam_sthiti": {
+    "hi": "काम की स्थिति",
+    "en": "Work Status"
+  },
+  "chip.connections.total": {
+    "hi": "total",
+    "en": "total"
+  },
+  "header.kaam_sthiti.good": {
+    "hi": "अच्छा",
+    "en": "Good"
+  },
+  "header.kaam_sthiti.limited": {
+    "hi": "सीमित",
+    "en": "Limited"
+  },
+  "header.kaam_sthiti.stopped": {
+    "hi": "रुका",
+    "en": "Stopped"
+  },
+  "header.quality.good": {
+    "hi": "अच्छी",
+    "en": "Good"
+  },
+  "header.quality.attention": {
+    "hi": "ध्यान दें",
+    "en": "Attention needed"
+  },
+  "header.quality.weak": {
+    "hi": "कमज़ोर",
+    "en": "Weak"
+  },
+  "header.quality.recovering": {
+    "hi": "सुधर रही",
+    "en": "Recovering"
+  }
+}
