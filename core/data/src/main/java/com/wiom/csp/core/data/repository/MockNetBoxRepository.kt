@@ -1,20 +1,67 @@
-package com.wiom.csp.feature.netbox.mock
+package com.wiom.csp.core.data.repository
 
-import com.wiom.csp.feature.netbox.ui.AccentType
-import com.wiom.csp.feature.netbox.ui.BucketColorType
-import com.wiom.csp.feature.netbox.ui.InventoryBucket
-import com.wiom.csp.feature.netbox.ui.NetBoxDevice
-import com.wiom.csp.feature.netbox.ui.NetBoxOrder
-import com.wiom.csp.feature.netbox.ui.OutcomeItem
-import com.wiom.csp.feature.netbox.ui.TimelineEntry
+import com.wiom.csp.core.model.netbox.AccentType
+import com.wiom.csp.core.model.netbox.BucketColorType
+import com.wiom.csp.core.model.netbox.CarryFeeData
+import com.wiom.csp.core.model.netbox.InventoryBucket
+import com.wiom.csp.core.model.netbox.InventoryData
+import com.wiom.csp.core.model.netbox.NetBoxDevice
+import com.wiom.csp.core.model.netbox.NetBoxHomeData
+import com.wiom.csp.core.model.netbox.NetBoxOrder
+import com.wiom.csp.core.model.netbox.OutcomeItem
+import com.wiom.csp.core.model.netbox.TimelineEntry
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
- * Mock data for all 10 NetBox surfaces. Replaced by repository in production.
- * Server computes all values — app renders.
+ * Mock implementation of NetBoxRepository.
+ * Returns hardcoded data simulating server responses (Hindi strings = server-sent).
+ * Will be replaced by RealNetBoxRepository when backend is ready.
  */
-object NetBoxMockData {
+@Singleton
+class MockNetBoxRepository @Inject constructor() : NetBoxRepository {
 
-    val primaryFocusDevice = NetBoxDevice(
+    override fun getNetBoxHome(): Flow<Result<NetBoxHomeData>> = flow {
+        emit(Result.success(buildHomeData()))
+    }
+
+    override fun getCarryFeeDetail(): Flow<Result<CarryFeeData>> = flow {
+        emit(Result.success(buildCarryFeeData()))
+    }
+
+    override fun getInventory(): Flow<Result<InventoryData>> = flow {
+        emit(Result.success(buildInventoryData()))
+    }
+
+    override fun getDeviceDetail(deviceId: String): Flow<Result<NetBoxDevice>> = flow {
+        val device = allDevices.find { it.id == deviceId }
+            ?: actionableDevices.find { it.id == deviceId }
+        if (device != null) {
+            emit(Result.success(device))
+        } else {
+            emit(Result.failure(NoSuchElementException("Device $deviceId not found")))
+        }
+    }
+
+    override fun getDeployedDevices(): Flow<Result<List<NetBoxDevice>>> = flow {
+        emit(Result.success(deployedDevices.take(20)))
+    }
+
+    override suspend fun initiateReturn(deviceId: String): Result<Unit> = Result.success(Unit)
+
+    override suspend fun submitConditionReport(deviceId: String, condition: String): Result<Unit> = Result.success(Unit)
+
+    override suspend fun submitRequest(quantity: Int): Result<Unit> = Result.success(Unit)
+
+    override suspend fun acceptReturn(deviceId: String): Result<Unit> = Result.success(Unit)
+
+    override suspend fun confirmOrderReceipt(orderId: String): Result<Unit> = Result.success(Unit)
+
+    // ── Mock data ──
+
+    private val primaryFocusDevice = NetBoxDevice(
         id = "NB#201",
         stateLabelKey = "device.state.idle",
         stateRaw = "IDLE",
@@ -35,7 +82,7 @@ object NetBoxMockData {
         ),
     )
 
-    val actionableDevices = listOf(
+    private val actionableDevices = listOf(
         primaryFocusDevice,
         NetBoxDevice(
             id = "NB#305",
@@ -82,7 +129,7 @@ object NetBoxMockData {
         ),
     )
 
-    val carryFeeDevices = listOf(
+    private val carryFeeDevices = listOf(
         NetBoxDevice(
             id = "NB#410",
             stateLabelKey = "device.state.custodied",
@@ -117,7 +164,7 @@ object NetBoxMockData {
         ),
     )
 
-    val deployedDevices = List(870) { index ->
+    private val deployedDevices = List(870) { index ->
         NetBoxDevice(
             id = "NB#${1000 + index}",
             stateLabelKey = "device.state.deployed",
@@ -127,7 +174,7 @@ object NetBoxMockData {
         )
     }
 
-    val allDevices: List<NetBoxDevice> = actionableDevices + deployedDevices.take(10) + listOf(
+    private val allDevices: List<NetBoxDevice> = actionableDevices + deployedDevices.take(10) + listOf(
         NetBoxDevice(
             id = "NB#900",
             stateLabelKey = "device.state.returned",
@@ -144,7 +191,7 @@ object NetBoxMockData {
         ),
     )
 
-    val inventoryBuckets = listOf(
+    private val inventoryBuckets = listOf(
         InventoryBucket("inventory.bucket.deployed", 870, BucketColorType.POSITIVE, "DEPLOYED"),
         InventoryBucket("inventory.bucket.withMe", 45, BucketColorType.WARNING, "WITH_ME"),
         InventoryBucket("inventory.bucket.onOrder", 5, BucketColorType.INFO, "ON_ORDER"),
@@ -153,20 +200,36 @@ object NetBoxMockData {
         InventoryBucket("inventory.bucket.problem", 8, BucketColorType.NEGATIVE, "PROBLEM"),
     )
 
-    val activeOrder = NetBoxOrder(
+    private val activeOrder = NetBoxOrder(
         id = "ORD#501",
         stateLabelKey = "order.state.dispatched",
         stateRaw = "DISPATCHED",
         quantity = 5,
         date = "5 Apr 2026",
-        bannerTextHi = "5 NetBox भेज दिए — पुष्टि करें",
+        bannerTextHi = "5 NetBox \u092D\u0947\u091C \u0926\u093F\u090F \u2014 \u092A\u0941\u0937\u094D\u091F\u093F \u0915\u0930\u0947\u0902",
     )
 
-    const val TOTAL_DEVICE_COUNT = 1000
-    const val TOTAL_DAILY_CARRY_FEE = "340"
-    const val ACTIONABLE_COUNT_TOTAL = 17
-    const val CARRY_FEE_DEVICE_COUNT = 4
-    const val RETURNABLE_COUNT = 3
-    const val DEPLOYED_COUNT = 870
-    const val MAX_REQUEST_CAP = 50
+    // ── Data builders ──
+
+    private fun buildHomeData() = NetBoxHomeData(
+        totalDeviceCount = 1000,
+        totalDailyCarryFee = "340",
+        actionableCountTotal = 17,
+        actionableDevices = actionableDevices,
+        activeOrder = activeOrder,
+        returnableCount = 3,
+        deployedCount = 870,
+        maxRequestCap = 50,
+    )
+
+    private fun buildCarryFeeData() = CarryFeeData(
+        totalDailyRate = "340",
+        deviceCount = 4,
+        devices = carryFeeDevices,
+    )
+
+    private fun buildInventoryData() = InventoryData(
+        buckets = inventoryBuckets,
+        allDevices = allDevices,
+    )
 }

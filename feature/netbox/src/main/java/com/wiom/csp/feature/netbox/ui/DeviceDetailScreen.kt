@@ -132,7 +132,7 @@ fun DeviceDetailScreen(
                                 if (device.consequenceLabelKey != null) {
                                     Spacer(Modifier.height(WiomSpacing.sm))
                                     Text(
-                                        text = WiomLabels.format(device.consequenceLabelKey, device.consequenceParams),
+                                        text = WiomLabels.format(device.consequenceLabelKey!!, device.consequenceParams),
                                         style = WiomTextStyle.body,
                                         color = WiomColors.textSecondary,
                                     )

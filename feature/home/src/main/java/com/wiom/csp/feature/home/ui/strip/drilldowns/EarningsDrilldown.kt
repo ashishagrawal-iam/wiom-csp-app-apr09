@@ -1,4 +1,4 @@
-package com.wiom.csp.feature.home.ui
+package com.wiom.csp.feature.home.ui.strip.drilldowns
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column

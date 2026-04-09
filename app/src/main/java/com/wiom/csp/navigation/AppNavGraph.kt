@@ -11,6 +11,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.wiom.csp.core.common.navigation.AppRoutes
 import com.wiom.csp.feature.home.ui.HomeScreen
+import com.wiom.csp.feature.home.ui.HomeUiState
 import com.wiom.csp.feature.home.ui.TaskDrilldownScreen
 import com.wiom.csp.feature.home.viewmodel.HomeViewModel
 import com.wiom.csp.feature.netbox.navigation.netBoxNavGraph
@@ -43,10 +44,13 @@ fun AppNavGraph(navController: NavHostController) {
             ),
         ) {
             val selectedTask by homeViewModel.selectedTask.collectAsStateWithLifecycle()
+            val uiState by homeViewModel.uiState.collectAsStateWithLifecycle()
+            val installExecutors = (uiState as? HomeUiState.Success)?.installExecutors ?: emptyList()
             val task = selectedTask
             if (task != null) {
                 TaskDrilldownScreen(
                     task = task,
+                    installExecutors = installExecutors,
                     onBack = {
                         homeViewModel.onDismissTaskDrilldown()
                         navController.popBackStack()

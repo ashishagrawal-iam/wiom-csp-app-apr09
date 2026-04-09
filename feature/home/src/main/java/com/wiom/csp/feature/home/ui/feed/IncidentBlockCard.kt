@@ -1,4 +1,4 @@
-package com.wiom.csp.core.common.composables
+package com.wiom.csp.feature.home.ui.feed
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background

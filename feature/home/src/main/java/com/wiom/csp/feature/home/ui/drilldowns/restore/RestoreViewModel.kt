@@ -2,10 +2,10 @@ package com.wiom.csp.feature.home.ui.drilldowns.restore
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.wiom.csp.core.data.repository.TaskRepository
 import com.wiom.csp.core.model.ExecutionMode
 import com.wiom.csp.core.model.ProofStepInfo
 import com.wiom.csp.core.model.TaskDetail
-import com.wiom.csp.feature.home.mock.MockData
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -21,9 +21,11 @@ import javax.inject.Inject
  * Restore ViewModel — manages card list, drilldown, proof flow, action sheets.
  */
 @HiltViewModel
-class RestoreViewModel @Inject constructor() : ViewModel() {
+class RestoreViewModel @Inject constructor(
+    private val repository: TaskRepository,
+) : ViewModel() {
 
-    private val _cards = MutableStateFlow(MockData.tasks.filter { it.taskType == "RESTORE" })
+    private val _cards = MutableStateFlow<List<TaskDetail>>(emptyList())
     val cards: StateFlow<List<TaskDetail>> = _cards.asStateFlow()
 
     private val _activeDrilldown = MutableStateFlow<TaskDetail?>(null)
@@ -38,12 +40,26 @@ class RestoreViewModel @Inject constructor() : ViewModel() {
     private val _toastMessage = MutableSharedFlow<String>()
     val toastMessage: SharedFlow<String> = _toastMessage.asSharedFlow()
 
-    val executors: List<RestoreExecutorData> = MockData.mockRestoreExecutors.map {
-        RestoreExecutorData(it.id, it.name, it.isSelf)
-    }
+    private val _executors = MutableStateFlow<List<RestoreExecutorData>>(emptyList())
+    val executorList: StateFlow<List<RestoreExecutorData>> = _executors.asStateFlow()
+
+    val executors: List<RestoreExecutorData> get() = _executors.value
 
     init {
-        scheduleTerminalDismissals()
+        viewModelScope.launch {
+            repository.getTaskFeed().collect { result ->
+                result.fold(
+                    onSuccess = { feed ->
+                        _cards.value = feed.tasks.filter { it.taskType == "RESTORE" }
+                        _executors.value = feed.restoreExecutors.map {
+                            RestoreExecutorData(it.id, it.name, it.isSelf)
+                        }
+                        scheduleTerminalDismissals()
+                    },
+                    onFailure = { /* empty stays */ },
+                )
+            }
+        }
     }
 
     private fun scheduleTerminalDismissals() {

@@ -161,7 +161,7 @@ fun AcceptReturnScreen(
                                     )
                                     if (device.customerName != null) {
                                         Text(
-                                            text = device.customerName,
+                                            text = device.customerName!!,
                                             style = WiomTextStyle.bodySmall,
                                             color = WiomColors.textSecondary,
                                         )

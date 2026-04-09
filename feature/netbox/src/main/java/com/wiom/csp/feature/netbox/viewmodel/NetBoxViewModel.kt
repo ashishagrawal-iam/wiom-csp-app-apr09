@@ -1,7 +1,9 @@
 package com.wiom.csp.feature.netbox.viewmodel
 
 import androidx.lifecycle.ViewModel
-import com.wiom.csp.feature.netbox.mock.NetBoxMockData
+import androidx.lifecycle.viewModelScope
+import com.wiom.csp.core.data.repository.NetBoxRepository
+import com.wiom.csp.core.model.netbox.NetBoxDevice
 import com.wiom.csp.feature.netbox.ui.AcceptReturnState
 import com.wiom.csp.feature.netbox.ui.ActionResultState
 import com.wiom.csp.feature.netbox.ui.BatchSelectionState
@@ -9,7 +11,6 @@ import com.wiom.csp.feature.netbox.ui.CarryFeeDetailUiState
 import com.wiom.csp.feature.netbox.ui.ConditionReportState
 import com.wiom.csp.feature.netbox.ui.DeviceDetailUiState
 import com.wiom.csp.feature.netbox.ui.InventoryUiState
-import com.wiom.csp.feature.netbox.ui.NetBoxDevice
 import com.wiom.csp.feature.netbox.ui.NetBoxHomeUiState
 import com.wiom.csp.feature.netbox.ui.OrderDetailState
 import com.wiom.csp.feature.netbox.ui.RequestNewState
@@ -18,15 +19,18 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
  * NetBox module ViewModel. Manages state for all 10 surfaces.
  * No business logic — server sends states, app renders.
- * Mock data for Phase 4; replaced by repository in production.
+ * Data loaded from repository; actions stay local until API integration.
  */
 @HiltViewModel
-class NetBoxViewModel @Inject constructor() : ViewModel() {
+class NetBoxViewModel @Inject constructor(
+    private val repository: NetBoxRepository,
+) : ViewModel() {
 
     // Surface 1: NetBox Home (Action Window)
     private val _homeState = MutableStateFlow<NetBoxHomeUiState>(NetBoxHomeUiState.Loading)
@@ -69,53 +73,81 @@ class NetBoxViewModel @Inject constructor() : ViewModel() {
     val orderDetailState: StateFlow<OrderDetailState> = _orderDetailState.asStateFlow()
 
     init {
-        loadMockData()
+        loadData()
     }
 
-    private fun loadMockData() {
-        _homeState.value = NetBoxHomeUiState.Success(
-            totalDeviceCount = NetBoxMockData.TOTAL_DEVICE_COUNT,
-            totalDailyCarryFee = NetBoxMockData.TOTAL_DAILY_CARRY_FEE,
-            actionableCountTotal = NetBoxMockData.ACTIONABLE_COUNT_TOTAL,
-            actionableDevices = NetBoxMockData.actionableDevices,
-            activeOrder = NetBoxMockData.activeOrder,
-            returnableCount = NetBoxMockData.RETURNABLE_COUNT,
-            deployedCount = NetBoxMockData.DEPLOYED_COUNT,
-            hasActiveOrder = true,
-            isOwner = true,
-        )
-
-        _carryFeeState.value = CarryFeeDetailUiState.Success(
-            totalDailyRate = NetBoxMockData.TOTAL_DAILY_CARRY_FEE,
-            deviceCount = NetBoxMockData.CARRY_FEE_DEVICE_COUNT,
-            devices = NetBoxMockData.carryFeeDevices,
-        )
-
-        val allDevs = NetBoxMockData.allDevices
-        _inventoryState.value = InventoryUiState.Success(
-            buckets = NetBoxMockData.inventoryBuckets,
-            allDevices = allDevs,
-            filteredDevices = allDevs,
-        )
-
-        _batchState.value = BatchSelectionState(
-            availableDevices = NetBoxMockData.actionableDevices.filter {
-                "INITIATE_RETURN" in it.allowedActions
-            },
-        )
-
-        _acceptReturnState.value = AcceptReturnState(
-            deployedDevices = NetBoxMockData.deployedDevices.take(20),
-        )
-
-        _requestState.value = RequestNewState(
-            maxCap = NetBoxMockData.MAX_REQUEST_CAP,
-            currentCount = NetBoxMockData.TOTAL_DEVICE_COUNT,
-        )
-
-        _orderDetailState.value = OrderDetailState(
-            order = NetBoxMockData.activeOrder,
-        )
+    private fun loadData() {
+        viewModelScope.launch {
+            repository.getNetBoxHome().collect { result ->
+                result.fold(
+                    onSuccess = { data ->
+                        _homeState.value = NetBoxHomeUiState.Success(
+                            totalDeviceCount = data.totalDeviceCount,
+                            totalDailyCarryFee = data.totalDailyCarryFee,
+                            actionableCountTotal = data.actionableCountTotal,
+                            actionableDevices = data.actionableDevices,
+                            activeOrder = data.activeOrder,
+                            returnableCount = data.returnableCount,
+                            deployedCount = data.deployedCount,
+                            hasActiveOrder = data.activeOrder != null,
+                            isOwner = true,
+                        )
+                        // Derived states from home data
+                        _batchState.value = BatchSelectionState(
+                            availableDevices = data.actionableDevices.filter {
+                                "INITIATE_RETURN" in it.allowedActions
+                            },
+                        )
+                        _requestState.value = RequestNewState(
+                            maxCap = data.maxRequestCap,
+                            currentCount = data.totalDeviceCount,
+                        )
+                        _orderDetailState.value = OrderDetailState(
+                            order = data.activeOrder,
+                        )
+                    },
+                    onFailure = { _homeState.value = NetBoxHomeUiState.Error(it.message ?: "Unknown error") },
+                )
+            }
+        }
+        viewModelScope.launch {
+            repository.getCarryFeeDetail().collect { result ->
+                result.fold(
+                    onSuccess = { data ->
+                        _carryFeeState.value = CarryFeeDetailUiState.Success(
+                            totalDailyRate = data.totalDailyRate,
+                            deviceCount = data.deviceCount,
+                            devices = data.devices,
+                        )
+                    },
+                    onFailure = { /* Loading stays */ },
+                )
+            }
+        }
+        viewModelScope.launch {
+            repository.getInventory().collect { result ->
+                result.fold(
+                    onSuccess = { data ->
+                        _inventoryState.value = InventoryUiState.Success(
+                            buckets = data.buckets,
+                            allDevices = data.allDevices,
+                            filteredDevices = data.allDevices,
+                        )
+                    },
+                    onFailure = { /* Loading stays */ },
+                )
+            }
+        }
+        viewModelScope.launch {
+            repository.getDeployedDevices().collect { result ->
+                result.fold(
+                    onSuccess = { devices ->
+                        _acceptReturnState.value = AcceptReturnState(deployedDevices = devices)
+                    },
+                    onFailure = { /* Default stays */ },
+                )
+            }
+        }
     }
 
     // --- Actions ---
@@ -129,23 +161,30 @@ class NetBoxViewModel @Inject constructor() : ViewModel() {
     }
 
     fun loadDeviceDetail(deviceId: String) {
-        val device = NetBoxMockData.allDevices.find { it.id == deviceId }
-            ?: NetBoxMockData.actionableDevices.find { it.id == deviceId }
-        if (device != null) {
-            _deviceDetailState.value = DeviceDetailUiState.Success(device)
+        viewModelScope.launch {
+            repository.getDeviceDetail(deviceId).collect { result ->
+                result.fold(
+                    onSuccess = { device -> _deviceDetailState.value = DeviceDetailUiState.Success(device) },
+                    onFailure = { /* Loading stays */ },
+                )
+            }
         }
     }
 
     fun loadConditionReport(deviceId: String) {
-        val device = NetBoxMockData.allDevices.find { it.id == deviceId }
-            ?: NetBoxMockData.actionableDevices.find { it.id == deviceId }
-        _conditionState.value = ConditionReportState(device = device)
+        viewModelScope.launch {
+            repository.getDeviceDetail(deviceId).collect { result ->
+                result.fold(
+                    onSuccess = { device -> _conditionState.value = ConditionReportState(device = device) },
+                    onFailure = { /* Default stays */ },
+                )
+            }
+        }
     }
 
     // Return flow
     fun initiateReturn(deviceId: String) {
         _returnState.value = ActionResultState.InProgress
-        // Mock: simulate success
         _returnState.value = ActionResultState.Success("return.result.success")
     }
 
@@ -167,7 +206,6 @@ class NetBoxViewModel @Inject constructor() : ViewModel() {
 
     fun executeBatchReturn() {
         _batchState.update { it.copy(actionResult = ActionResultState.InProgress) }
-        val count = _batchState.value.selectedIds.size
         _batchState.update {
             it.copy(actionResult = ActionResultState.Success("return.batch.success"))
         }
@@ -275,8 +313,7 @@ class NetBoxViewModel @Inject constructor() : ViewModel() {
 
     fun refreshHome() {
         updateHomeSuccess { it.copy(isRefreshing = true) }
-        // Mock: simulate refresh
-        loadMockData()
+        loadData()
     }
 
     // --- Helpers ---

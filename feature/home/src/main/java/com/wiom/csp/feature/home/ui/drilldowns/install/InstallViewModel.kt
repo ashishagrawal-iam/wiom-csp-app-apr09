@@ -2,10 +2,10 @@ package com.wiom.csp.feature.home.ui.drilldowns.install
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.wiom.csp.core.data.repository.TaskRepository
 import com.wiom.csp.core.model.ExecutionMode
 import com.wiom.csp.core.model.ExecutorInfo
 import com.wiom.csp.core.model.TaskDetail
-import com.wiom.csp.feature.home.mock.MockData
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -23,9 +23,11 @@ import javax.inject.Inject
  * No business logic — server sends states, app renders.
  */
 @HiltViewModel
-class InstallViewModel @Inject constructor() : ViewModel() {
+class InstallViewModel @Inject constructor(
+    private val repository: TaskRepository,
+) : ViewModel() {
 
-    private val _cards = MutableStateFlow(MockData.tasks.filter { it.taskType == "INSTALL" })
+    private val _cards = MutableStateFlow<List<TaskDetail>>(emptyList())
     val cards: StateFlow<List<TaskDetail>> = _cards.asStateFlow()
 
     private val _activeDrilldown = MutableStateFlow<TaskDetail?>(null)
@@ -43,8 +45,26 @@ class InstallViewModel @Inject constructor() : ViewModel() {
     private val _toastMessage = MutableSharedFlow<String>()
     val toastMessage: SharedFlow<String> = _toastMessage.asSharedFlow()
 
-    val executors: List<ExecutorData> = MockData.mockInstallExecutors.map {
-        ExecutorData(it.id, it.name, it.isSelf)
+    private val _executors = MutableStateFlow<List<ExecutorData>>(emptyList())
+    val executorList: StateFlow<List<ExecutorData>> = _executors.asStateFlow()
+
+    // Keep property for backward compatibility with existing composable refs
+    val executors: List<ExecutorData> get() = _executors.value
+
+    init {
+        viewModelScope.launch {
+            repository.getTaskFeed().collect { result ->
+                result.fold(
+                    onSuccess = { feed ->
+                        _cards.value = feed.tasks.filter { it.taskType == "INSTALL" }
+                        _executors.value = feed.installExecutors.map {
+                            ExecutorData(it.id, it.name, it.isSelf)
+                        }
+                    },
+                    onFailure = { /* empty stays */ },
+                )
+            }
+        }
     }
 
     /**

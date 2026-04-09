@@ -1,4 +1,4 @@
-package com.wiom.csp.feature.home.ui
+package com.wiom.csp.feature.home.ui.strip.drilldowns
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row

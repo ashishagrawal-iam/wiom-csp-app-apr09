@@ -1,5 +1,9 @@
 package com.wiom.csp.feature.netbox.ui
 
+import com.wiom.csp.core.model.netbox.InventoryBucket
+import com.wiom.csp.core.model.netbox.NetBoxDevice
+import com.wiom.csp.core.model.netbox.NetBoxOrder
+
 /**
  * UI state for all NetBox surfaces. Sealed hierarchy for Loading/Error/Success.
  */

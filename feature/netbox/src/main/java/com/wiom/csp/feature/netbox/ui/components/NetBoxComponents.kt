@@ -35,8 +35,8 @@ import com.wiom.csp.core.common.theme.WiomElevation
 import com.wiom.csp.core.common.theme.WiomRadius
 import com.wiom.csp.core.common.theme.WiomSpacing
 import com.wiom.csp.core.common.theme.WiomTextStyle
-import com.wiom.csp.feature.netbox.ui.AccentType
-import com.wiom.csp.feature.netbox.ui.NetBoxDevice
+import com.wiom.csp.core.model.netbox.AccentType
+import com.wiom.csp.core.model.netbox.NetBoxDevice
 
 /**
  * DeviceCard for action window — renders one actionable device.
@@ -115,20 +115,20 @@ fun DeviceActionCard(
                         horizontalArrangement = Arrangement.spacedBy(WiomSpacing.sm),
                     ) {
                         Text(
-                            text = WiomLabels.format("device.carryFee.daily", mapOf("rate" to device.dailyRate)),
+                            text = WiomLabels.format("device.carryFee.daily", mapOf("rate" to device.dailyRate!!)),
                             style = WiomTextStyle.bodySmall,
                             color = WiomColors.stateWarning,
                         )
                         if (device.accumulated != null) {
                             Text(
-                                text = "${WiomLabels.get("device.carryFee.accumulated")} ₹${device.accumulated}",
+                                text = "${WiomLabels.get("device.carryFee.accumulated")} ₹${device.accumulated!!}",
                                 style = WiomTextStyle.bodySmall,
                                 color = WiomColors.stateWarning,
                             )
                         }
                         if (device.idleDays != null) {
                             Text(
-                                text = "${device.idleDays} days",
+                                text = "${device.idleDays!!} days",
                                 style = WiomTextStyle.bodySmall,
                                 color = WiomColors.textSecondary,
                             )
@@ -140,7 +140,7 @@ fun DeviceActionCard(
                 if (device.consequenceLabelKey != null) {
                     Spacer(Modifier.height(WiomSpacing.xs))
                     Text(
-                        text = WiomLabels.format(device.consequenceLabelKey, device.consequenceParams),
+                        text = WiomLabels.format(device.consequenceLabelKey!!, device.consequenceParams),
                         style = WiomTextStyle.bodySmall,
                         color = WiomColors.textSecondary,
                     )
@@ -284,7 +284,7 @@ fun CarryFeeDeviceRow(
             } else {
                 if (device.dailyRate != null) {
                     Text(
-                        text = WiomLabels.format("device.carryFee.daily", mapOf("rate" to device.dailyRate)),
+                        text = WiomLabels.format("device.carryFee.daily", mapOf("rate" to device.dailyRate!!)),
                         style = WiomTextStyle.bodySmall,
                         color = WiomColors.stateWarning,
                     )
@@ -366,7 +366,7 @@ fun CompactDeviceRow(
 
         if (device.dailyRate != null && !device.capReached) {
             Text(
-                text = WiomLabels.format("device.carryFee.daily", mapOf("rate" to device.dailyRate)),
+                text = WiomLabels.format("device.carryFee.daily", mapOf("rate" to device.dailyRate!!)),
                 style = WiomTextStyle.bodySmall,
                 color = WiomColors.stateWarning,
             )
