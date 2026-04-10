@@ -2,9 +2,14 @@ package com.wiom.csp.feature.home.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.wiom.csp.core.common.connectivity.ConnectivityObserver
+import com.wiom.csp.core.common.connectivity.OfflineGuard
+import com.wiom.csp.core.common.labels.WiomLabels
 import com.wiom.csp.core.data.repository.CachingTaskRepository
 import com.wiom.csp.core.data.repository.TaskRepository
 import com.wiom.csp.core.model.AssuranceChipData
+import com.wiom.csp.core.model.BannerData
+import com.wiom.csp.core.model.BannerSeverity
 import com.wiom.csp.core.model.TaskDetail
 import com.wiom.csp.feature.home.ui.HomeUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -12,6 +17,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import android.util.Log
@@ -20,6 +27,8 @@ import javax.inject.Inject
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val repository: TaskRepository,
+    private val connectivity: ConnectivityObserver,
+    private val offlineGuard: OfflineGuard,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<HomeUiState>(HomeUiState.Loading)
@@ -42,8 +51,47 @@ class HomeViewModel @Inject constructor(
     init {
         loadAssuranceData()
         observeCache()
+        observeConnectivity()
+        observeOfflineToasts()
         refreshOnOpen()
         // startPeriodicPoll() — activate when real API replaces mock (see TODO.md #8)
+    }
+
+    /**
+     * Observe connectivity. When offline, inject synthetic banner.
+     * When online, clear offline banner (other banners stay).
+     */
+    private fun observeConnectivity() {
+        connectivity.isOnline.onEach { online ->
+            updateSuccess { state ->
+                if (!online) {
+                    state.copy(
+                        banner = BannerData(
+                            type = "offline",
+                            severity = BannerSeverity.WARNING,
+                            textHi = WiomLabels.get("banner.offline"),
+                            textEn = "Offline — showing last data",
+                            dismissible = false,
+                        ),
+                        showBanner = true,
+                    )
+                } else {
+                    // Clear offline banner if it was the current one. Leave other banners intact.
+                    if (state.banner?.type == "offline") {
+                        state.copy(banner = null)
+                    } else state
+                }
+            }
+        }.launchIn(viewModelScope)
+    }
+
+    /**
+     * Observe offline guard toasts — forward to UI as toastMessage.
+     */
+    private fun observeOfflineToasts() {
+        offlineGuard.toastEvents.onEach { msg ->
+            updateSuccess { it.copy(toastMessage = msg) }
+        }.launchIn(viewModelScope)
     }
 
     /**
@@ -194,6 +242,7 @@ class HomeViewModel @Inject constructor(
     // --- Action sheet completion callbacks ---
 
     fun onSlotSubmitted(cardId: String) {
+        if (!offlineGuard.checkOrToast()) return
         _actionSheetTask.value = null
 
         morphCard(cardId) { it.copy(
@@ -215,6 +264,7 @@ class HomeViewModel @Inject constructor(
     }
 
     fun onExecutorAssigned(cardId: String, executorName: String, isSelf: Boolean) {
+        if (!offlineGuard.checkOrToast()) return
         _actionSheetTask.value = null
 
         val displayName = if (isSelf) "\u0906\u091C \u0932\u0917\u093E\u0928\u093E \u0939\u0948 \u00B7 3-5 PM" else "$executorName \u0915\u094B \u0926\u093F\u092F\u093E \u00B7 \u0906\u091C 3-5 PM"
@@ -234,6 +284,7 @@ class HomeViewModel @Inject constructor(
     }
 
     fun onExitConfirmed(cardId: String) {
+        if (!offlineGuard.checkOrToast()) return
         removeCard(cardId)
         updateSuccess { it.copy(toastMessage = "\u0915\u093E\u092E \u0935\u093E\u092A\u0938 \u0915\u0930 \u0926\u093F\u092F\u093E") }
     }

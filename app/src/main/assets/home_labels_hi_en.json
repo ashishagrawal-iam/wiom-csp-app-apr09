@@ -263,6 +263,10 @@
     "hi": "ऑफ़लाइन — पिछला डेटा दिख रहा है",
     "en": "Offline — showing last data"
   },
+  "toast.offline.blocked": {
+    "hi": "ऑफ़लाइन — यह काम नेट आने पर होगा",
+    "en": "Offline — this will work when connected"
+  },
   "banner.moreCount": {
     "hi": "और {n} सूचना",
     "en": "{n} more"

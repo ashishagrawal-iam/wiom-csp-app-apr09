@@ -2,6 +2,7 @@ package com.wiom.csp.feature.netbox.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.wiom.csp.core.common.connectivity.OfflineGuard
 import com.wiom.csp.core.data.repository.NetBoxRepository
 import com.wiom.csp.core.model.netbox.NetBoxDevice
 import com.wiom.csp.feature.netbox.ui.AcceptReturnState
@@ -30,6 +31,7 @@ import javax.inject.Inject
 @HiltViewModel
 class NetBoxViewModel @Inject constructor(
     private val repository: NetBoxRepository,
+    private val offlineGuard: OfflineGuard,
 ) : ViewModel() {
 
     // Surface 1: NetBox Home (Action Window)
@@ -184,6 +186,7 @@ class NetBoxViewModel @Inject constructor(
 
     // Return flow — through repository
     fun initiateReturn(deviceId: String) {
+        if (!offlineGuard.checkOrToast()) return
         viewModelScope.launch {
             _returnState.value = ActionResultState.InProgress
             repository.initiateReturn(deviceId).fold(
@@ -213,6 +216,7 @@ class NetBoxViewModel @Inject constructor(
     }
 
     fun executeBatchReturn() {
+        if (!offlineGuard.checkOrToast()) return
         viewModelScope.launch {
             _batchState.update { it.copy(actionResult = ActionResultState.InProgress) }
             // Return each selected device through repository
@@ -241,6 +245,7 @@ class NetBoxViewModel @Inject constructor(
     }
 
     fun submitConditionReport() {
+        if (!offlineGuard.checkOrToast()) return
         val device = _conditionState.value.device ?: return
         val condition = _conditionState.value.selectedCondition ?: return
         viewModelScope.launch {
@@ -267,6 +272,7 @@ class NetBoxViewModel @Inject constructor(
     }
 
     fun submitRequest() {
+        if (!offlineGuard.checkOrToast()) return
         val qty = _requestState.value.requestedQuantity
         viewModelScope.launch {
             _requestState.update { it.copy(actionResult = ActionResultState.InProgress) }
@@ -292,6 +298,7 @@ class NetBoxViewModel @Inject constructor(
     }
 
     fun confirmAcceptReturn() {
+        if (!offlineGuard.checkOrToast()) return
         val deviceId = _acceptReturnState.value.selectedDeviceId ?: return
         viewModelScope.launch {
             _acceptReturnState.update { it.copy(actionResult = ActionResultState.InProgress) }
@@ -313,6 +320,7 @@ class NetBoxViewModel @Inject constructor(
 
     // Order detail
     fun confirmOrderReceipt() {
+        if (!offlineGuard.checkOrToast()) return
         val orderId = _orderDetailState.value.order?.id ?: return
         viewModelScope.launch {
             _orderDetailState.update { it.copy(actionResult = ActionResultState.InProgress) }

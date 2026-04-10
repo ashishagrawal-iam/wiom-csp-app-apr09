@@ -1,10 +1,14 @@
 package com.wiom.csp.feature.home.viewmodel
 
+import com.wiom.csp.core.common.connectivity.ConnectivityObserver
+import com.wiom.csp.core.common.connectivity.OfflineGuard
 import com.wiom.csp.core.data.repository.CachingTaskRepository
 import com.wiom.csp.core.data.repository.MockTaskRepository
 import com.wiom.csp.core.database.dao.TaskDao
 import com.wiom.csp.core.database.entity.TaskEntity
 import com.wiom.csp.feature.home.ui.HomeUiState
+import io.mockk.every
+import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -34,7 +38,15 @@ class HomeViewModelTest {
         val fakeDao = FakeTaskDao()
         val mockSource = MockTaskRepository()
         repo = CachingTaskRepository(fakeDao, mockSource)
-        viewModel = HomeViewModel(repo)
+        // Mock connectivity as online — write actions allowed in tests
+        val connectivity = mockk<ConnectivityObserver>(relaxed = true).apply {
+            every { isOnline } returns kotlinx.coroutines.flow.MutableStateFlow(true)
+        }
+        val offlineGuard = mockk<OfflineGuard>(relaxed = true).apply {
+            every { checkOrToast() } returns true
+            every { toastEvents } returns kotlinx.coroutines.flow.emptyFlow()
+        }
+        viewModel = HomeViewModel(repo, connectivity, offlineGuard)
     }
 
     @After

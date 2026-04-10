@@ -2,6 +2,7 @@ package com.wiom.csp.feature.wallet.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.wiom.csp.core.common.connectivity.OfflineGuard
 import com.wiom.csp.core.data.repository.WalletRepository
 import com.wiom.csp.core.model.wallet.ActorRole
 import com.wiom.csp.core.model.wallet.BankAccountResponse
@@ -31,6 +32,7 @@ import javax.inject.Inject
 @HiltViewModel
 class WalletViewModel @Inject constructor(
     private val repository: WalletRepository,
+    private val offlineGuard: OfflineGuard,
 ) : ViewModel() {
 
     // ── Wallet Home ──
@@ -226,6 +228,7 @@ class WalletViewModel @Inject constructor(
     }
 
     fun confirmWithdraw() {
+        if (!offlineGuard.checkOrToast()) return
         _withdrawState.update { it.copy(step = WithdrawStep.PROCESSING) }
         viewModelScope.launch {
             val result = repository.withdraw(_withdrawState.value.amountPaise)
@@ -296,6 +299,7 @@ class WalletViewModel @Inject constructor(
     }
 
     fun confirmAddBank() {
+        if (!offlineGuard.checkOrToast()) return
         val state = _addBankState.value
         _addBankState.update { it.copy(step = AddBankStep.PROCESSING) }
         viewModelScope.launch {
@@ -341,6 +345,7 @@ class WalletViewModel @Inject constructor(
     }
 
     fun confirmDeactivate() {
+        if (!offlineGuard.checkOrToast()) return
         _deactivateState.update { it.copy(isProcessing = true) }
         viewModelScope.launch {
             val result = repository.deactivateBankAccount()
@@ -394,6 +399,7 @@ class WalletViewModel @Inject constructor(
     }
 
     fun confirmTransfer() {
+        if (!offlineGuard.checkOrToast()) return
         _transferState.update { it.copy(step = TransferStep.PROCESSING) }
         viewModelScope.launch {
             val result = repository.transferToDeposit(_transferState.value.amountPaise)
