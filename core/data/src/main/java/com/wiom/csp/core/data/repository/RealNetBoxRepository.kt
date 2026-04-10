@@ -39,13 +39,13 @@ class RealNetBoxRepository @Inject constructor(
                 totalDeviceCount = r.summary.totalDeviceCount,
                 totalDailyCarryFee = r.summary.totalDailyCarryFeeDisplay ?: "0",
                 actionableCountTotal = r.actionWindow.actionableCountTotal,
-                actionableDevices = r.actionWindow.devices.map { it.toDomain() },
+                actionableDevices = r.actionWindow.devices.mapNotNull { it.toDomain() },
                 activeOrder = r.orderBanner?.takeIf { it.visible }?.let { banner ->
                     NetBoxOrder(
                         id = banner.requestId ?: "",
                         stateLabelKey = orderStateLabelKey(banner.orderState ?: ""),
                         stateRaw = banner.orderState ?: "",
-                        quantity = banner.quantity,
+                        quantity = banner.quantity ?: 0,
                         date = "",
                         bannerTextHi = "",
                     )
@@ -53,6 +53,7 @@ class RealNetBoxRepository @Inject constructor(
                 returnableCount = r.eligibility.returnableCount,
                 deployedCount = r.eligibility.deployedCount,
                 maxRequestCap = 50,
+                isOwner = r.eligibility.isOwner,
             )
         }.onFailure { Timber.e(it, "getNetBoxHome failed") })
     }
@@ -63,7 +64,7 @@ class RealNetBoxRepository @Inject constructor(
             CarryFeeData(
                 totalDailyRate = r.costHeader.totalDailyCarryFeeDisplay ?: "0",
                 deviceCount = r.costHeader.carryFeeDeviceCount,
-                devices = r.devices.map { it.toDomain() },
+                devices = r.devices.mapNotNull { it.toDomain() },
             )
         }.onFailure { Timber.e(it, "getCarryFeeDetail failed") })
     }
@@ -72,8 +73,8 @@ class RealNetBoxRepository @Inject constructor(
         emit(runCatching {
             val r = api.getInventory(limit = 100)
             InventoryData(
-                buckets = r.distribution.buckets.map { it.toDomain() },
-                allDevices = r.devices.items.map { it.toDomain() },
+                buckets = r.distribution.map { it.toDomain() },
+                allDevices = r.devices.items.mapNotNull { it.toDomain() },
             )
         }.onFailure { Timber.e(it, "getInventory failed") })
     }
@@ -100,7 +101,7 @@ class RealNetBoxRepository @Inject constructor(
     override fun getDeployedDevices(): Flow<Result<List<NetBoxDevice>>> = flow {
         emit(runCatching {
             val r = api.getInventory(bucket = "DEPLOYED", limit = 100)
-            r.devices.items.map { it.toDomain() }
+            r.devices.items.mapNotNull { it.toDomain() }
         }.onFailure { Timber.e(it, "getDeployedDevices failed") })
     }
 
@@ -159,22 +160,26 @@ class RealNetBoxRepository @Inject constructor(
 
     // ── DTO → Domain mappers ──────────────────────────────────────────────────
 
-    private fun NetBoxDeviceDto.toDomain(): NetBoxDevice = NetBoxDevice(
-        id = netboxId,
-        stateLabelKey = stateLabelKey(state),
-        stateRaw = state,
-        isPrimaryFocus = isPrimaryFocus,
-        dailyRate = dailyCarryFeeDisplay,
-        accumulated = accumulatedCarryFeeDisplay,
-        idleDays = idleDays,
-        capReached = carryFeeCapped,
-        allowedActions = allowedActions,
-        consequenceLabelKey = consequence?.let { consequenceLabelKey(it.type) },
-        consequenceParams = consequence?.params ?: emptyMap(),
-        outcomes = outcomes.map { it.toDomain() },
-        accentType = accentTypeFromString(accentType),
-        customerName = customerName,
-    )
+    // Returns null for devices where server sent null netbox_id (incomplete records — skip them)
+    private fun NetBoxDeviceDto.toDomain(): NetBoxDevice? {
+        val id = netboxId ?: return null
+        return NetBoxDevice(
+            id = id,
+            stateLabelKey = stateLabelKey(state),
+            stateRaw = state,
+            isPrimaryFocus = isPrimaryFocus,
+            dailyRate = dailyCarryFeeDisplay,
+            accumulated = accumulatedCarryFeeDisplay,
+            idleDays = idleDays,
+            capReached = carryFeeCapped,
+            allowedActions = allowedActions,
+            consequenceLabelKey = consequence?.let { consequenceLabelKey(it.type) },
+            consequenceParams = consequence?.params ?: emptyMap(),
+            outcomes = outcomes.map { it.toDomain() },
+            accentType = accentTypeFromString(accentType),
+            customerName = customerName,
+        )
+    }
 
     private fun OutcomeDto.toDomain(): OutcomeItem = OutcomeItem(
         labelKey = outcomeLabelKey(type),
