@@ -26,6 +26,7 @@ dependencies {
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
     implementation(libs.okhttp)
+    implementation(libs.clevertap.android.sdk)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.timber)
 
