@@ -262,4 +262,30 @@ These are fully wired in the UI. The code runs. They're neutered only because mo
 
 ---
 
+---
+
+## INTEGRATIONS & PLATFORM
+
+### 33. 3rd party integrations
+- Payment gateway, maps, identity verification — not yet identified or scoped.
+- **Action:** List required integrations, confirm SDK choices, add to `libs.versions.toml`.
+
+### 34. 3rd party SDK integration
+- SDKs requiring native setup (e.g. Juspay, Clevertap, Branch) need `Application.onCreate` init, manifest entries, and ProGuard rules.
+- **Action:** Add per-SDK init in `WiomCspApplication.kt`. Do not init in any other class.
+
+### 35. NetBox scan library
+- NetBox device intake/return flows require barcode or QR scanning.
+- **Action:** Evaluate ML Kit Barcode Scanning (`com.google.mlkit:barcode-scanning`) vs ZXing. Add to `feature/netbox` build.gradle only — no other module needs it.
+
+### 36. Permission flow parity
+- `POST_NOTIFICATIONS` is requested on LoginScreen (added). `ACCESS_NETWORK_STATE` is declared but no runtime check exists. Camera permission needed for NetBox scan (#35) has no request flow.
+- **Action:** Audit all `<uses-permission>` entries in `AndroidManifest.xml`. For each, confirm there is a matching runtime request flow with rationale UI.
+
+### 37. Structured logging
+- `Timber` is wired but only used ad-hoc. No consistent log levels, no tag convention, no redaction of PII (phone numbers, tokens) in logs.
+- **Action:** Define a log wrapper in `core/common` that: enforces tag format (`[Module/Class]`), strips PII in release builds, and maps to `Timber.d/e/w` by severity. One-line swap for all existing `Timber.*` calls.
+
+---
+
 *This file is the single source of truth for all pending items. Update status here as items are completed.*

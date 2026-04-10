@@ -327,7 +327,7 @@ Full decision log: Home Visual Spec v3.1 §8 (decisions 1-56).
 
 ## 11. TODO
 
-See `TODO.md` at repo root for the full list (24 items). Key categories:
+See `TODO.md` at repo root for the full list (37 items). Key categories:
 
 | Category | Count | Summary |
 |---|---|---|
@@ -335,7 +335,8 @@ See `TODO.md` at repo root for the full list (24 items). Key categories:
 | Backend blocked | 3 | Real Task/NetBox/Wallet repos |
 | Ready for real API (one-line changes) | 4 | Poll, pull-refresh, back-nav refresh, updateCount |
 | Orphaned components | 3 | SessionManager, AnalyticsTracker, PendingAction |
-| Not yet built | 7 | Build variants (done), Crashlytics (done), FCM (done), Tests (partial) |
+| Not yet built | 7 | Deep links, background sync, error states, ProGuard, tests |
+| Integrations & platform | 5 | 3rd party SDKs, NetBox scan, permission parity, logging |
 
 ---
 
