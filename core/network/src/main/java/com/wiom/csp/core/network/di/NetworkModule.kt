@@ -11,6 +11,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.serialization.json.Json
 import com.chuckerteam.chucker.api.ChuckerInterceptor
+import com.wiom.csp.core.network.interceptor.IdempotencyInterceptor
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -56,6 +57,7 @@ object NetworkModule {
         .readTimeout(30, TimeUnit.SECONDS)
         .writeTimeout(30, TimeUnit.SECONDS)
         .addInterceptor(authInterceptor)
+        .addInterceptor(IdempotencyInterceptor())
         .apply {
             if (BuildConfig.DEBUG) {
                 addInterceptor(ChuckerInterceptor.Builder(context).build())
