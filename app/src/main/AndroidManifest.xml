@@ -22,6 +22,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- CleverTap — replace placeholder values with real credentials from CleverTap dashboard -->
+        <meta-data android:name="CLEVERTAP_ACCOUNT_ID" android:value="PLACEHOLDER_ACCOUNT_ID"/>
+        <meta-data android:name="CLEVERTAP_TOKEN" android:value="PLACEHOLDER_TOKEN"/>
+        <!-- India region — change to "eu1" / "us1" / "sg1" if needed -->
+        <meta-data android:name="CLEVERTAP_REGION" android:value="in1"/>
+
         <!-- FCM push notification service -->
         <service
             android:name=".WiomFirebaseMessagingService"

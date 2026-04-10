@@ -131,6 +131,9 @@ done
 # 8. No hidden object construction inside @Provides methods (must be injected as parameters)
 grep -rn 'getSharedPreferences\|getSystemService\|context\.get' core/ --include="*.kt" | grep -v '@Provides' | grep -v 'fun provide' && echo "WARN: review — possible hidden construction inside provider" || true
 grep -A5 'fun provide' core/ -rn --include="*.kt" | grep 'getSharedPreferences\|getSystemService\|File(context' && echo "FAIL: object constructed inside @Provides — extract to its own provider" || echo "PASS"
+
+# 9. No direct analytics/logging SDK imports in feature modules (must use AnalyticsTracker + Timber)
+grep -rn 'import com.clevertap\|import com.google.firebase.analytics\|import com.google.firebase.crashlytics\|import android.util.Log' feature/ --include="*.kt" && echo "FAIL: direct SDK import in feature — use AnalyticsTracker or Timber" || echo "PASS"
 ```
 
 **Why this exists:** Agent prompts said "follow rules" and "read skills" but agents didn't run verification. Hardcoded Hindi, empty lambdas, and layout mismatches went undetected because checks were described in skills but never executed.
