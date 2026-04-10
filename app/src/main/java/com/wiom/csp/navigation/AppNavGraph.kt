@@ -46,17 +46,20 @@ fun AppNavGraph(navController: NavHostController) {
             val selectedTask by homeViewModel.selectedTask.collectAsStateWithLifecycle()
             val uiState by homeViewModel.uiState.collectAsStateWithLifecycle()
             val installExecutors = (uiState as? HomeUiState.Success)?.installExecutors ?: emptyList()
-            val task = selectedTask
-            if (task != null) {
+            // Observe live task from the list — not the snapshot.
+            // After morph, the task in the list is updated; drilldown re-renders.
+            val taskId = selectedTask?.id
+            val liveTask = (uiState as? HomeUiState.Success)?.tasks?.find { it.id == taskId } ?: selectedTask
+            if (liveTask != null) {
                 TaskDrilldownScreen(
-                    task = task,
+                    task = liveTask,
                     installExecutors = installExecutors,
                     onBack = {
                         homeViewModel.onDismissTaskDrilldown()
                         navController.popBackStack()
                     },
                     onSlotSubmitted = { id -> homeViewModel.onSlotSubmitted(id) },
-                    onExecutorAssigned = { id -> homeViewModel.onExecutorAssigned(id) },
+                    onExecutorAssigned = { id, name, isSelf -> homeViewModel.onExecutorAssigned(id, name, isSelf) },
                     onExitConfirmed = { id -> homeViewModel.onExitConfirmed(id) },
                 )
             }

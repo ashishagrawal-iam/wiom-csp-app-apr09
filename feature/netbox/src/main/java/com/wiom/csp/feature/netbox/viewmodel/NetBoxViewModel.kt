@@ -182,10 +182,18 @@ class NetBoxViewModel @Inject constructor(
         }
     }
 
-    // Return flow
+    // Return flow — through repository
     fun initiateReturn(deviceId: String) {
-        _returnState.value = ActionResultState.InProgress
-        _returnState.value = ActionResultState.Success("return.result.success")
+        viewModelScope.launch {
+            _returnState.value = ActionResultState.InProgress
+            repository.initiateReturn(deviceId).fold(
+                onSuccess = {
+                    _returnState.value = ActionResultState.Success("return.result.success")
+                    refreshHome()
+                },
+                onFailure = { _returnState.value = ActionResultState.Failure(it.message ?: "return.error") },
+            )
+        }
     }
 
     fun resetReturnState() {
@@ -205,9 +213,21 @@ class NetBoxViewModel @Inject constructor(
     }
 
     fun executeBatchReturn() {
-        _batchState.update { it.copy(actionResult = ActionResultState.InProgress) }
-        _batchState.update {
-            it.copy(actionResult = ActionResultState.Success("return.batch.success"))
+        viewModelScope.launch {
+            _batchState.update { it.copy(actionResult = ActionResultState.InProgress) }
+            // Return each selected device through repository
+            val selectedIds = _batchState.value.selectedIds.toList()
+            var failed = false
+            for (deviceId in selectedIds) {
+                repository.initiateReturn(deviceId).onFailure { failed = true }
+            }
+            _batchState.update {
+                it.copy(
+                    actionResult = if (failed) ActionResultState.Failure("return.batch.error")
+                    else ActionResultState.Success("return.batch.success")
+                )
+            }
+            if (!failed) refreshHome()
         }
     }
 
@@ -221,8 +241,20 @@ class NetBoxViewModel @Inject constructor(
     }
 
     fun submitConditionReport() {
-        _conditionState.update { it.copy(actionResult = ActionResultState.InProgress) }
-        _conditionState.update { it.copy(actionResult = ActionResultState.Success("condition.result.success")) }
+        val device = _conditionState.value.device ?: return
+        val condition = _conditionState.value.selectedCondition ?: return
+        viewModelScope.launch {
+            _conditionState.update { it.copy(actionResult = ActionResultState.InProgress) }
+            repository.submitConditionReport(device.id, condition).fold(
+                onSuccess = {
+                    _conditionState.update { it.copy(actionResult = ActionResultState.Success("condition.result.success")) }
+                    refreshHome()
+                },
+                onFailure = { e ->
+                    _conditionState.update { it.copy(actionResult = ActionResultState.Failure(e.message ?: "condition.error")) }
+                },
+            )
+        }
     }
 
     fun resetConditionState() {
@@ -235,8 +267,19 @@ class NetBoxViewModel @Inject constructor(
     }
 
     fun submitRequest() {
-        _requestState.update { it.copy(actionResult = ActionResultState.InProgress) }
-        _requestState.update { it.copy(actionResult = ActionResultState.Success("request.result.approved")) }
+        val qty = _requestState.value.requestedQuantity
+        viewModelScope.launch {
+            _requestState.update { it.copy(actionResult = ActionResultState.InProgress) }
+            repository.submitRequest(qty).fold(
+                onSuccess = {
+                    _requestState.update { it.copy(actionResult = ActionResultState.Success("request.result.approved")) }
+                    refreshHome()
+                },
+                onFailure = { e ->
+                    _requestState.update { it.copy(actionResult = ActionResultState.Failure(e.message ?: "request.error")) }
+                },
+            )
+        }
     }
 
     fun resetRequestState() {
@@ -249,9 +292,18 @@ class NetBoxViewModel @Inject constructor(
     }
 
     fun confirmAcceptReturn() {
-        _acceptReturnState.update { it.copy(actionResult = ActionResultState.InProgress) }
-        _acceptReturnState.update {
-            it.copy(actionResult = ActionResultState.Success("acceptReturn.result.success"))
+        val deviceId = _acceptReturnState.value.selectedDeviceId ?: return
+        viewModelScope.launch {
+            _acceptReturnState.update { it.copy(actionResult = ActionResultState.InProgress) }
+            repository.acceptReturn(deviceId).fold(
+                onSuccess = {
+                    _acceptReturnState.update { it.copy(actionResult = ActionResultState.Success("acceptReturn.result.success")) }
+                    refreshHome()
+                },
+                onFailure = { e ->
+                    _acceptReturnState.update { it.copy(actionResult = ActionResultState.Failure(e.message ?: "acceptReturn.error")) }
+                },
+            )
         }
     }
 
@@ -261,9 +313,18 @@ class NetBoxViewModel @Inject constructor(
 
     // Order detail
     fun confirmOrderReceipt() {
-        _orderDetailState.update { it.copy(actionResult = ActionResultState.InProgress) }
-        _orderDetailState.update {
-            it.copy(actionResult = ActionResultState.Success("device.action.confirmReceipt"))
+        val orderId = _orderDetailState.value.order?.id ?: return
+        viewModelScope.launch {
+            _orderDetailState.update { it.copy(actionResult = ActionResultState.InProgress) }
+            repository.confirmOrderReceipt(orderId).fold(
+                onSuccess = {
+                    _orderDetailState.update { it.copy(actionResult = ActionResultState.Success("device.action.confirmReceipt")) }
+                    refreshHome()
+                },
+                onFailure = { e ->
+                    _orderDetailState.update { it.copy(actionResult = ActionResultState.Failure(e.message ?: "order.error")) }
+                },
+            )
         }
     }
 

@@ -1,0 +1,166 @@
+# TODO — Production Readiness Stubs & Pending Items
+
+**Last updated:** April 10, 2026
+**Repo:** satyamdarmora/wiom-csp-app-apr09
+
+---
+
+## CRITICAL — Before any release
+
+### 1. Replace hardcoded auth token
+- **File:** `core/network/src/main/java/.../di/NetworkModule.kt` (lines 23-25)
+- **Current:** Hardcoded JWT QA token in `provideAuthInterceptor()`
+- **Action:** Wire `SessionManager.authToken` instead. SessionManager already exists at `core/data/.../session/SessionManager.kt` — fully implemented, just not connected.
+- **Owner:** Auth team
+
+### 2. Prod base URL
+- **File:** `core/network/src/main/java/.../di/NetworkModule.kt` (line 64)
+- **Current:** Hardcoded `https://csp-gateway-service-qa.i2e1agents.in/`
+- **Action:** Move to `BuildConfig.BASE_URL` per build variant (staging vs prod). Build variant setup pending.
+- **Owner:** DevOps / team
+
+### 3. Firebase `google-services.json`
+- **Current:** Not present
+- **Action:** Get from Firebase console. One per flavor: `app/src/staging/google-services.json` + `app/src/prod/google-services.json`
+- **Blocks:** Crashlytics, Analytics, FCM — all code can be wired but won't function without this file.
+- **Owner:** DevOps / team
+
+### 4. Release keystore
+- **Current:** App uses debug signing
+- **Action:** Generate or provide `.jks` file + alias + passwords. Store passwords in env vars or CI secrets, never in repo.
+- **Owner:** DevOps / team
+
+---
+
+## BACKEND BLOCKED — Waiting for API endpoints
+
+### 5. RealTaskRepository
+- **Current:** `MockTaskRepository` returns hardcoded data. `CachingTaskRepository` wraps it.
+- **File:** `core/data/.../repository/CachingTaskRepository.kt` (line 122: `fetchFromSource()`)
+- **Action:** Create `TaskApiService` (Retrofit) with task feed + assurance endpoints. Replace `fetchFromSource()` mock call with real API call.
+- **When:** Backend delivers task API endpoints
+
+### 6. RealNetBoxRepository
+- **Current:** `MockNetBoxRepository` — read methods return mock data, action methods return `Result.success(Unit)` without server calls.
+- **File:** `core/data/.../repository/MockNetBoxRepository.kt` (lines 52-60)
+- **Action:** Create `NetBoxApiService` (Retrofit). Implement all 5 action methods + 5 read methods with real API calls.
+- **When:** Backend delivers NetBox API endpoints
+
+### 7. RealWalletRepository — mock variant
+- **Current:** `RealWalletRepository` exists and calls real API. But `MockWalletRepository` also exists with simulated delays.
+- **Action:** Verify real wallet endpoints are stable. Remove mock fallback once confirmed.
+
+---
+
+## READY — Waiting for real API to activate (one-line changes)
+
+These are fully wired in the UI. The code runs. They're neutered only because mock data is static — calling `refreshFromSource()` with mock would overwrite local state changes (e.g., executor you just assigned resets to original). Real API returns latest server state, so this problem disappears.
+
+### 8. Periodic poll
+- **File:** `feature/home/.../viewmodel/HomeViewModel.kt` (`startPeriodicPoll`)
+- **UI:** 30s loop runs. Body is empty with mock.
+- **Activate:** Uncomment `cachingRepo.refreshFromSource()` inside the loop.
+
+### 9. Pull-to-refresh
+- **File:** `feature/home/.../viewmodel/HomeViewModel.kt` (`onPullToRefresh`)
+- **UI:** Swipe down works, M3 spinner shows.
+- **Activate:** Replace `delay(500)` with `cachingRepo.refreshFromSource()`.
+
+### 10. Back-nav refresh
+- **File:** `feature/home/.../viewmodel/HomeViewModel.kt` (`onDismissTaskDrilldown`)
+- **UI:** Fires when CSP exits drilldown.
+- **Activate:** Uncomment `cachingRepo.refreshFromSource()`.
+
+### 11. updateCount acknowledgement
+- **File:** `feature/home/.../viewmodel/HomeViewModel.kt` (`onDismissTaskDrilldown`)
+- **Current:** App locally resets `updateCount = 0` simulating server behavior.
+- **Activate:** Replace with `cachingRepo.acknowledge(cardId)` API call → server resets count → next refresh picks it up.
+
+---
+
+## ORPHANED COMPONENTS — Built but not connected
+
+### 12. SessionManager
+- **File:** `core/data/.../session/SessionManager.kt`
+- **Status:** Fully implemented (SharedPrefs: authToken, accountId, cspName, roleLabel). Not used anywhere.
+- **Action:** Connect to NetworkModule auth interceptor + login flow.
+
+### 13. AnalyticsTracker
+- **File:** `core/data/.../analytics/AnalyticsTracker.kt`
+- **Status:** Interface-only stub. ScreenContextHolder exists but never wired.
+- **Action:** Implement with Firebase Analytics. Add events: screen_view, card_open, action_taken, wallet_withdraw, error_occurred.
+
+### 14. PendingActionEntity + PendingActionDao
+- **Files:** `core/database/.../entity/PendingActionEntity.kt`, `core/database/.../dao/PendingActionDao.kt`
+- **Status:** Room schema exists (id, actionType, payload, createdAt). DI injected. Never used by any repository or ViewModel.
+- **Action:** Wire into CachingTaskRepository for offline action queue — CSP can dispatch/assign offline, syncs when back online.
+
+---
+
+## SIMULATED DELAYS — Remove when real API is ready
+
+### 15. Mock delays in ViewModels
+- `MockWalletRepository`: delay(300/200/500) per operation
+- `InstallViewModel`: delay(1000/500) for optimistic rollback
+- `RestoreViewModel`: delay(1000/1500/500/4000) for proof + diagnosis
+- NetBox screens: delay(1500) on form submission
+- `HomeViewModel.onSlotSubmitted`: delay(3000) simulating customer confirmation
+
+**Action:** Remove all artificial delays when Retrofit handles real latency.
+
+---
+
+## NOT YET BUILT
+
+### 16. Build variants (staging/prod)
+- Separate `buildConfigField` for base URL per flavor
+- Separate `google-services.json` per flavor
+- Release signing config
+
+### 17. Crashlytics + crash reporting
+- Firebase Crashlytics dependency + init in Application class
+- Non-fatal exception logging in catch blocks
+- Breadcrumbs for key user actions
+
+### 18. Firebase Analytics
+- Wire AnalyticsTracker (#13) to Firebase
+- Key events: task_open, action_taken, drilldown_enter, wallet_flow, error
+
+### 19. FCM push notifications
+- `WiomFirebaseMessagingService` — parse payload, trigger `refreshFromSource()`
+- Notification channel for Android 8+
+- Token registration to backend
+
+### 20. Tests
+- ViewModel tests (HomeViewModel, WalletViewModel, NetBoxViewModel)
+- Repository tests (CachingTaskRepository with in-memory Room)
+- UI tests for critical flows
+
+### 21. Security hardening
+- Certificate pinning in OkHttp
+- Encrypted SharedPreferences for auth tokens
+- ProGuard rules for Retrofit/OkHttp
+
+### 22. Login flow
+- Login screen → authenticate → store token in SessionManager
+- Token refresh interceptor (401 → refresh → retry)
+- Logout → clear SessionManager + Room
+- **Owner:** Auth team
+
+---
+
+## SPEC/DOC STALE ITEMS
+
+### 23. Build Instructions docs
+- `Install_Flow_Build_Instructions_v1.4.md` — still references old CTA-on-card pattern
+- `Restore_Flow_Build_Instructions_v1.0.md` — still references old CTA-on-card pattern
+- **Action:** Update when next build instruction revision is needed
+
+### 24. Label keys
+- New states (DELEGATED_*, VERIFICATION_PENDING, RESOLVED) need label keys in `home_labels_hi_en.json`
+- Keys: `reason.delegated`, `reason.delegated_working`, `reason.delegated_overdue`, `reason.verifying`, `reason.resolved`
+- **Action:** Add to JSON before next APK
+
+---
+
+*This file is the single source of truth for all pending items. Update status here as items are completed.*

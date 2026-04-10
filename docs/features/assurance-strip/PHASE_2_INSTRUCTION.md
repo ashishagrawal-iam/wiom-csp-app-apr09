@@ -4,7 +4,7 @@
 1. `docs/phase-2/Assurance_Strip_Visual_Spec_v1.0.md` (16 invariants)
 2. `docs/phase-2/Assurance_Strip_Build_Instructions_v1.0.md` (17 test cases)
 3. `docs/phase-2/assurance_strip_labels_v1.0_hi_en.json` (76 keys)
-4. Re-read `docs/phase-0/CSP_App_Component_Registry_v1_0.md` §2 (shared components — drilldown, card, CTA patterns)
+4. Re-read `docs/phase-0/CSP_App_Component_Registry_v1_1.md` §2 (shared components — drilldown, card, CTA patterns)
 
 ## Build
 A. 4 chips in 2×2 grid:

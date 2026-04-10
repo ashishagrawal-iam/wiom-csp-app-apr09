@@ -13,14 +13,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Healing
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Router
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -28,8 +28,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.wiom.csp.core.common.labels.WiomLabels
+import androidx.compose.ui.unit.sp
 import com.wiom.csp.core.common.theme.WiomColors
 import com.wiom.csp.core.common.theme.WiomElevation
 import com.wiom.csp.core.common.theme.WiomRadius
@@ -40,17 +42,19 @@ import com.wiom.csp.core.model.TaskDetail
 import com.wiom.csp.core.model.TimerState
 
 /**
- * ONE generic TaskCard renderer. No per-type screens (Rule 3).
- * Schema[type][state] → identity + reason + 0-1 CTA.
+ * Task card — 2 lines only. No CTA. No "देखें ›". Tap → drilldown.
+ *
+ * Line 1: [icon] Type · #ID · Locality              2:30 PM
+ * Line 2: context · urgency                              ●3
+ *
+ * Badge = brand-colored circle (WhatsApp pattern). Timestamp + badge only when updateCount > 0.
  */
 @Composable
 fun TaskCard(
     card: TaskDetail,
-    onCtaClick: (TaskDetail) -> Unit,
-    onCardBodyClick: (TaskDetail) -> Unit,
+    onCardClick: (TaskDetail) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // Accent driven by timer_state (urgency), not task type — per Component Registry §4
     val accentColor = when (card.timerState) {
         TimerState.OVERDUE -> WiomColors.stateNegative
         TimerState.URGENT -> WiomColors.stateWarning
@@ -67,7 +71,7 @@ fun TaskCard(
         border = androidx.compose.foundation.BorderStroke(1.dp, WiomColors.strokePrimary),
     ) {
         Row(modifier = Modifier.height(IntrinsicSize.Min)) {
-            // Left accent border — fills card height
+            // Left accent border
             Box(
                 modifier = Modifier
                     .width(WiomElevation.accentBorderWidth)
@@ -78,10 +82,10 @@ fun TaskCard(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .clickable { onCardBodyClick(card) }
+                    .clickable { onCardClick(card) }
                     .padding(WiomSpacing.md),
             ) {
-                // Row 1: [icon] TYPE · #ID · Locality              देखें ›
+                // Line 1: [icon] TYPE · #ID · Locality              2:30 PM
                 val typeIcon = when (card.typeIconName) {
                     "home" -> Icons.Filled.Home
                     "build" -> Icons.Filled.Build
@@ -89,8 +93,6 @@ fun TaskCard(
                     "router" -> Icons.Filled.Router
                     else -> Icons.Filled.Build
                 }
-                // All icons use text.secondary per §2.8. Urgency = accent border, not icon.
-                val iconColor = WiomColors.textSecondary
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -98,7 +100,7 @@ fun TaskCard(
                     Icon(
                         imageVector = typeIcon,
                         contentDescription = null,
-                        tint = iconColor,
+                        tint = WiomColors.textSecondary,
                         modifier = Modifier.size(18.dp),
                     )
                     Text(
@@ -117,61 +119,65 @@ fun TaskCard(
                         )
                     }
                     Spacer(Modifier.weight(1f))
-                    // View hint on active + non-terminal cards
-                    if (!card.isPassive || !card.autoDismiss) {
+                    // Timestamp — right-aligned, only when updates exist
+                    if (card.updateCount > 0 && card.lastUpdateTime.isNotEmpty()) {
                         Text(
-                            text = WiomLabels.get("card.viewHint"),
+                            text = card.lastUpdateTime,
                             style = WiomTextStyle.bodySmall,
                             color = WiomColors.textSecondary,
-                            modifier = Modifier.clickable { onCardBodyClick(card) },
                         )
                     }
                 }
 
                 Spacer(Modifier.height(WiomSpacing.sm))
 
-                // Row 2: Merged reason+timer line
+                // Line 2: context · urgency                              ●3
                 val (timerStyle, timerColor, timerBg) = when (card.timerState) {
                     TimerState.NORMAL -> Triple(WiomTextStyle.reasonTimer, WiomColors.textPrimary, null)
                     TimerState.URGENT -> Triple(WiomTextStyle.reasonTimer, WiomColors.stateWarning, WiomColors.bgUrgent)
                     TimerState.OVERDUE -> Triple(WiomTextStyle.reasonTimerOverdue, WiomColors.stateNegative, WiomColors.bgOverdue)
                 }
-                val timerModifier = if (timerBg != null) {
-                    Modifier
-                        .fillMaxWidth()
-                        .background(timerBg)
-                        .padding(horizontal = WiomSpacing.xs, vertical = WiomSpacing.xxs)
-                } else {
-                    Modifier
-                }
-                Text(
-                    text = card.reasonTimerDisplay,
-                    style = timerStyle,
-                    color = timerColor,
-                    modifier = timerModifier,
-                )
 
-                Spacer(Modifier.height(WiomSpacing.sm))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    // Context text with optional urgency background
+                    val timerModifier = if (timerBg != null) {
+                        Modifier
+                            .weight(1f)
+                            .background(timerBg)
+                            .padding(horizontal = WiomSpacing.xs, vertical = WiomSpacing.xxs)
+                    } else {
+                        Modifier.weight(1f)
+                    }
+                    Text(
+                        text = card.reasonTimerDisplay,
+                        style = timerStyle,
+                        color = timerColor,
+                        maxLines = 1,
+                        modifier = timerModifier,
+                    )
 
-                // Row 3: Primary CTA (0 or 1), right-aligned
-                val ctaKey = card.ctaLabelKey
-                if (!card.isPassive && ctaKey != null) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Spacer(Modifier.weight(1f))
-                        Button(
-                            onClick = { onCtaClick(card) },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = WiomColors.brandPrimary,
-                                contentColor = WiomColors.textOnBrand,
-                            ),
-                            shape = RoundedCornerShape(WiomRadius.cta),
+                    // Badge circle — right-aligned, brand color, WhatsApp style
+                    if (card.updateCount > 0) {
+                        Spacer(Modifier.width(WiomSpacing.sm))
+                        val badgeText = if (card.updateCount > 9) "9+" else card.updateCount.toString()
+                        Box(
+                            modifier = Modifier
+                                .widthIn(min = 22.dp)
+                                .height(22.dp)
+                                .background(WiomColors.brandPrimary, CircleShape)
+                                .padding(horizontal = 4.dp),
+                            contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                text = WiomLabels.get(ctaKey),
-                                style = WiomTextStyle.cta,
+                                text = badgeText,
+                                color = WiomColors.textOnBrand,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                textAlign = TextAlign.Center,
+                                lineHeight = 12.sp,
                             )
                         }
                     }

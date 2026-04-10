@@ -1240,7 +1240,7 @@ Per AGENT_SPEC resolution order: `A > B1-B10 > §4 > C > B11-B20 > D`. This tabl
 | C6 | Zero Constitution §12/§13 violations | S1 | ✅ PASS | No business logic in app (§13 R1 ✓). No hardcoded business labels (§13 R2 ✓ — all via SC §2 or §20). No per-type screens (§13 R3 ✓ — one Wallet Home morphs). No local sort (§13 R5 ✓ — server-paginated). |
 | C7 | Every CTA/label/state traces to SC §1 or §2 | S1 | ✅ PASS | Every label key traced in §4.3 column and §20. No orphan keys after §20 cleanup. |
 | C8 | Surface contract is locked | S1 | ✅ PASS | SC v1.0 LOCKED 2026-04-08 (per earlier lock workflow run). |
-| C9 | Component Registry v1.0 available | S1 | ✅ PASS | Loaded from `reference/CSP_App_Component_Registry_v1_0.md`. |
+| C9 | Component Registry v1.1 available | S1 | ✅ PASS | Loaded from `reference/CSP_App_Component_Registry_v1_1.md`. (Updated from v1.0 per April 9 2026 amendment.) |
 | C10 | No invented states beyond SC §4 | S1 | ✅ PASS | Used exactly: ACTIVE, HOLD, FROZEN, SETTLING, CLOSED. Data states (LOADING/ERROR/OFFLINE) are rendering states per Skill 22, not wallet states. |
 | C11 | No per-type screens | S1 | ✅ PASS | ONE Wallet Home that morphs via card lifecycle (C3). No separate ACTIVE/HOLD/FROZEN screens — just variants of the same layout. |
 | C12 | No hardcoded business labels | S1 | ✅ PASS | All business labels reference SC §2 keys or §20 frontend keys. Illustrative Hindi in spec layout sketches is annotation (not the shipped label). |

@@ -3,7 +3,7 @@
 ## Read first
 1. `skills/ARCHITECTURE_CONTEXT.md` — understand 3 tiers
 2. `skills/android-setting-up-project/SKILL.md` — follow project structure exactly
-3. `docs/phase-0/CSP_App_Component_Registry_v1_0.md` §1 (Token Sheet) — ALL tokens, §2 (Shared Components), §3 (Rendering & Accessibility)
+3. `docs/phase-0/CSP_App_Component_Registry_v1_1.md` §1 (Token Sheet) — ALL tokens, §2 (Shared Components), §3 (Rendering & Accessibility)
 4. `docs/phase-0/Brand_Guardrails_v1.1.md` — visual rules
 5. `skills/android-designing-architecture/SKILL.md` — architecture rules
 

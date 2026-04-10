@@ -1,5 +1,6 @@
 package com.wiom.csp.feature.home.ui.drilldowns.restore
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.HorizontalDivider
@@ -68,6 +69,12 @@ fun RestoreDrilldownContent(
             .padding(horizontal = WiomSpacing.lg)
             .padding(top = WiomSpacing.lg),
     ) {
+            // -- Timeline always at top. Expanded if updates, collapsed if caught up. --
+            if (task.timeline.isNotEmpty()) {
+                RestoreTimelineSection(task = task, initiallyExpanded = task.updateCount > 0)
+                Spacer(Modifier.height(WiomSpacing.lg))
+            }
+
             when (restoreState) {
                 RestoreState.RESPOND_NOW -> RespondNowContent(
                     task = task,
@@ -299,35 +306,7 @@ private fun WorkingDrilldownContent(
         }
     }
 
-    // Timeline (collapsed)
-    var timelineExpanded by remember { mutableStateOf(false) }
-    if (task.timeline.isNotEmpty()) {
-        DrilldownBlock(
-            title = WiomLabels.get("event_timeline"),
-            expanded = timelineExpanded,
-            onToggle = { timelineExpanded = !timelineExpanded },
-        ) {
-            task.timeline.forEach { event ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = WiomSpacing.xs),
-                ) {
-                    Text(
-                        text = event.timestamp,
-                        style = WiomTextStyle.bodySmall,
-                        color = WiomColors.textSecondary,
-                        modifier = Modifier.width(120.dp),
-                    )
-                    Text(
-                        text = event.description,
-                        style = WiomTextStyle.bodySmall,
-                        color = WiomColors.textPrimary,
-                    )
-                }
-            }
-        }
-    }
+    // Timeline is always at top now (see main RestoreDrilldownContent). No bottom section.
 }
 
 // -- Shared sections --
@@ -412,3 +391,66 @@ private fun ProofStepInfo.toProofStep(): ProofStep = ProofStep(
     isAutomatic = isAutomatic,
     actionLabelKey = actionLabelKey,
 )
+
+/**
+ * Timeline section for Restore drilldown.
+ * When expanded at top: new items highlighted with brandTint. Capped at 5 visible.
+ * When collapsed at bottom: plain, no highlight.
+ */
+@Composable
+private fun RestoreTimelineSection(
+    task: TaskDetail,
+    initiallyExpanded: Boolean,
+) {
+    val maxVisible = 5
+    var expanded by remember { mutableStateOf(initiallyExpanded) }
+    var showAll by remember { mutableStateOf(false) }
+    val headerText = if (task.updateCount > 0 && initiallyExpanded) {
+        "${WiomLabels.get("event_timeline")} (${task.updateCount} \u0928\u090F)"
+    } else {
+        WiomLabels.get("event_timeline")
+    }
+    val reversedTimeline = task.timeline.reversed()
+    val visibleItems = if (showAll) reversedTimeline else reversedTimeline.take(maxVisible)
+    val remaining = reversedTimeline.size - maxVisible
+
+    DrilldownBlock(
+        title = headerText,
+        expanded = expanded,
+        onToggle = { expanded = !expanded },
+    ) {
+        visibleItems.forEachIndexed { index, event ->
+            val isNew = initiallyExpanded && index < task.updateCount
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .then(
+                        if (isNew) Modifier.background(WiomColors.bgBrandTint) else Modifier
+                    )
+                    .padding(vertical = WiomSpacing.xs, horizontal = WiomSpacing.xs),
+            ) {
+                Text(
+                    text = event.timestamp,
+                    style = WiomTextStyle.bodySmall,
+                    color = WiomColors.textSecondary,
+                    modifier = Modifier.width(120.dp),
+                )
+                Text(
+                    text = event.description,
+                    style = WiomTextStyle.bodySmall,
+                    color = WiomColors.textPrimary,
+                )
+            }
+        }
+        if (!showAll && remaining > 0) {
+            Text(
+                text = "\u0914\u0930 \u0926\u0947\u0916\u0947\u0902 ($remaining \u0914\u0930)",
+                style = WiomTextStyle.bodySmall,
+                color = WiomColors.brandPrimary,
+                modifier = Modifier
+                    .padding(vertical = WiomSpacing.xs, horizontal = WiomSpacing.xs)
+                    .clickable { showAll = true },
+            )
+        }
+    }
+}

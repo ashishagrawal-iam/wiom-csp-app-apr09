@@ -5,6 +5,8 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
+    id("com.google.gms.google-services")
+    id("com.google.firebase.crashlytics")
 }
 
 android {
@@ -17,8 +19,6 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "1.0.0"
-
-        buildConfigField("String", "BASE_URL", "\"https://api.qa.i2e1.in/\"")
     }
 
     buildFeatures {
@@ -30,6 +30,30 @@ android {
         getByName("debug") {
             // Uses default debug keystore
         }
+        // Release signing — reads from env vars. Team provides keystore file.
+        // Uncomment when keystore is available:
+        // create("release") {
+        //     storeFile = file(System.getenv("WIOM_KEYSTORE_PATH") ?: "debug.keystore")
+        //     storePassword = System.getenv("WIOM_KEYSTORE_PASSWORD") ?: ""
+        //     keyAlias = System.getenv("WIOM_KEY_ALIAS") ?: ""
+        //     keyPassword = System.getenv("WIOM_KEY_PASSWORD") ?: ""
+        // }
+    }
+
+    flavorDimensions += "environment"
+    productFlavors {
+        create("staging") {
+            dimension = "environment"
+            applicationIdSuffix = ".staging"
+            versionNameSuffix = "-staging"
+            buildConfigField("String", "BASE_URL", "\"https://csp-gateway-service-qa.i2e1agents.in/\"")
+            buildConfigField("String", "ENVIRONMENT", "\"staging\"")
+        }
+        create("prod") {
+            dimension = "environment"
+            buildConfigField("String", "BASE_URL", "\"https://csp-gateway-service.i2e1agents.in/\"")
+            buildConfigField("String", "ENVIRONMENT", "\"prod\"")
+        }
     }
 
     buildTypes {
@@ -40,6 +64,7 @@ android {
         release {
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // signingConfig = signingConfigs.getByName("release") // Uncomment when keystore available
         }
     }
 
@@ -81,6 +106,12 @@ dependencies {
 
     implementation(libs.timber)
 
+    // Firebase — Crashlytics + Analytics + Messaging
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.crashlytics)
+    implementation(libs.firebase.analytics)
+    implementation(libs.firebase.messaging)
+
     testImplementation(libs.junit)
     testImplementation(libs.mockk)
     testImplementation(libs.turbine)
@@ -104,9 +135,7 @@ tasks.register("preFlightCheck") {
 
         var failures = 0
 
-        // 1. Hardcoded Hindi/Devanagari strings in UI code (excludes MockData, ViewModel state machine toasts)
-        // Mock data simulates server-sent strings — Hindi is expected there
-        // ViewModel toasts are temporary feedback — acceptable for now, replaced by server messages later
+        // 1. Hardcoded Hindi/Devanagari strings in UI code
         println("\n=== CHECK 1: Hardcoded Hindi in UI composables ===")
         val hindiPattern = Regex(""""[^"]*[\u0900-\u097F][^"]*"""")
         featureDir.walkTopDown()
@@ -146,7 +175,7 @@ tasks.register("preFlightCheck") {
             }
         if (failures == prevFailures) println("  PASS")
 
-        // 3. Label key verification — all WiomLabels.get("key") keys must exist in JSON
+        // 3. Label key verification
         val prevFailures3 = failures
         println("\n=== CHECK 3: Label keys exist in JSON ===")
         val labelKeyPattern = Regex("""WiomLabels\.(?:get|format)\("([^"]+)"""")
@@ -160,7 +189,6 @@ tasks.register("preFlightCheck") {
                     }
                 }
             }
-        // Read all JSON keys
         val jsonKeys = mutableSetOf<String>()
         assetsDir.listFiles()
             ?.filter { it.name.endsWith("_hi_en.json") }
@@ -205,7 +233,7 @@ tasks.register("preFlightCheck") {
 }
 
 afterEvaluate {
-    tasks.named("assembleDebug") {
+    tasks.matching { it.name.startsWith("assemble") && it.name.contains("Debug") }.configureEach {
         dependsOn("preFlightCheck")
     }
 }

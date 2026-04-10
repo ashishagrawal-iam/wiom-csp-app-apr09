@@ -11,7 +11,10 @@ enum class RestoreState {
     VERIFICATION_PENDING,
     CUSTOMER_DENIED,
     RESOLVED,
-    RECLASSIFIED;
+    RECLASSIFIED,
+    DELEGATED_NOT_STARTED,
+    DELEGATED_IN_PROGRESS,
+    DELEGATED_OVERDUE;
 
     companion object {
         fun fromString(state: String): RestoreState =

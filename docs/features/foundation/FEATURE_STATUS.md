@@ -12,7 +12,7 @@ dependencies: None
 ## What's here
 - Constitution_v2.1.md — system principles
 - Brand_Guardrails_v1.1.md — visual rules
-- CSP_App_Component_Registry_v1_0.md — tokens (§1), shared components (§2), rendering/a11y (§3), accent rules (§4)
+- CSP_App_Component_Registry_v1_1.md — tokens (§1), shared components (§2), rendering/a11y (§3), accent rules (§4), CSP accountability model (§5)
 
 ## Built components
 - WiomTokens.kt — all colors, typography, spacing, radius, elevation from Component Registry §1

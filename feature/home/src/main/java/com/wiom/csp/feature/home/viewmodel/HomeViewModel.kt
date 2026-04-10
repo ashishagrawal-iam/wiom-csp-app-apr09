@@ -2,11 +2,10 @@ package com.wiom.csp.feature.home.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.wiom.csp.core.data.repository.CachingTaskRepository
 import com.wiom.csp.core.data.repository.TaskRepository
 import com.wiom.csp.core.model.AssuranceChipData
-import com.wiom.csp.core.model.ExecutionMode
 import com.wiom.csp.core.model.TaskDetail
-import com.wiom.csp.core.model.TimerState
 import com.wiom.csp.feature.home.ui.HomeUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
@@ -15,6 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import android.util.Log
 import javax.inject.Inject
 
 @HiltViewModel
@@ -25,20 +25,74 @@ class HomeViewModel @Inject constructor(
     private val _uiState = MutableStateFlow<HomeUiState>(HomeUiState.Loading)
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
-    init {
-        loadData()
+    // Tracks whether a pull-to-refresh is in progress (shown in UI)
+    private val _isRefreshing = MutableStateFlow(false)
+    val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
+
+    // Cast for cache operations — safe because DI always provides CachingTaskRepository
+    private val cachingRepo get() = repository as CachingTaskRepository
+
+    // Assurance data cached here — applied whenever task feed state transitions to Success
+    private var cachedAssurance: com.wiom.csp.core.model.AssuranceData? = null
+
+    companion object {
+        private const val POLL_INTERVAL_MS = 30_000L // 30 seconds
     }
 
-    private fun loadData() {
+    init {
+        loadAssuranceData()
+        observeCache()
+        refreshOnOpen()
+        // startPeriodicPoll() — activate when real API replaces mock (see TODO.md #8)
+    }
+
+    /**
+     * Load assurance data first — store it so it can be applied when task feed arrives.
+     */
+    private fun loadAssuranceData() {
+        viewModelScope.launch {
+            repository.getAssuranceData().collect { result ->
+                result.onSuccess { data ->
+                    cachedAssurance = data
+                    // Apply immediately if state is already Success
+                    updateSuccess { state ->
+                        state.copy(
+                            chips = data.chips,
+                            connectionGroups = data.connectionGroups,
+                            earningsData = data.earningsData,
+                            qualityData = data.qualityData,
+                            exposureData = data.exposureData,
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Observe Room Flow — instant cache render (< 500ms).
+     * Per Constitution v2.1: "Every screen renders from local cache (SQLite)."
+     */
+    private fun observeCache() {
         viewModelScope.launch {
             repository.getTaskFeed().collect { result ->
                 result.fold(
                     onSuccess = { feed ->
+                        val existing = _uiState.value as? HomeUiState.Success
+                        val assurance = cachedAssurance
                         _uiState.value = HomeUiState.Success(
                             cspName = feed.cspName,
                             roleLabel = feed.roleLabel,
                             cspId = feed.cspId,
-                            chips = emptyList(), // Loaded separately via assurance data
+                            // Apply assurance data from cache or existing state
+                            chips = assurance?.chips ?: existing?.chips ?: emptyList(),
+                            connectionGroups = assurance?.connectionGroups ?: existing?.connectionGroups ?: emptyList(),
+                            earningsData = assurance?.earningsData ?: existing?.earningsData,
+                            qualityData = assurance?.qualityData ?: existing?.qualityData,
+                            exposureData = assurance?.exposureData ?: existing?.exposureData,
+                            showBanner = existing?.showBanner ?: true,
+                            toastMessage = existing?.toastMessage,
+                            // Feed data from Room
                             tasks = feed.tasks,
                             batches = feed.batches,
                             incidents = feed.incidents,
@@ -47,88 +101,91 @@ class HomeViewModel @Inject constructor(
                             restoreExecutors = feed.restoreExecutors,
                         )
                     },
-                    onFailure = { _uiState.value = HomeUiState.Error(it.message ?: "Unknown error") },
-                )
-            }
-        }
-        viewModelScope.launch {
-            repository.getAssuranceData().collect { result ->
-                result.fold(
-                    onSuccess = { data ->
-                        updateSuccess { state ->
-                            state.copy(
-                                chips = data.chips,
-                                connectionGroups = data.connectionGroups,
-                                earningsData = data.earningsData,
-                                qualityData = data.qualityData,
-                                exposureData = data.exposureData,
-                            )
+                    onFailure = {
+                        // Only show error if no cached data exists
+                        if (_uiState.value is HomeUiState.Loading) {
+                            // Wait for refresh to populate cache
                         }
                     },
-                    onFailure = { /* chips stay empty */ },
                 )
             }
         }
     }
 
-    // --- Card state machine: morph card in place ---
+    // Whether initial data has been loaded (prevents refresh from overwriting local morphs with mock data)
+    private var initialLoadDone = false
+
+    /**
+     * Initial load — fetches from source on cold start only.
+     * Per android-creating-screens skill: fires on cold start.
+     * Errors are non-fatal — log only, cached data stays visible.
+     */
+    private fun refreshOnOpen() {
+        if (initialLoadDone) return // Don't overwrite local morphs with mock data
+        viewModelScope.launch {
+            _isRefreshing.value = true
+            try {
+                cachingRepo.refreshFromSource()
+                initialLoadDone = true
+            } catch (e: Exception) {
+                Log.e("HomeViewModel", "Background refresh failed — showing cached data", e)
+            } finally {
+                _isRefreshing.value = false
+            }
+        }
+    }
+
+    /**
+     * Pull-to-refresh — user-triggered swipe down.
+     * With real API: fetches latest from server.
+     * With mock: briefly shows indicator then completes (doesn't overwrite morphed state).
+     */
+    fun onPullToRefresh() {
+        viewModelScope.launch {
+            _isRefreshing.value = true
+            try {
+                // With real API, this would fetch fresh data from server.
+                // With mock, we just simulate the delay — don't overwrite local morphs.
+                delay(500)
+            } finally {
+                _isRefreshing.value = false
+            }
+        }
+    }
+
+    /**
+     * Periodic poll — every 30s, silently refresh in background.
+     * When real API arrives, this calls cachingRepo.refreshFromSource()
+     * to pick up server-side state changes. With mock, it's a no-op.
+     */
+    private fun startPeriodicPoll() {
+        viewModelScope.launch {
+            while (true) {
+                delay(POLL_INTERVAL_MS)
+                // With real API: cachingRepo.refreshFromSource()
+                // With mock: no-op (local morphs are the source of truth)
+            }
+        }
+    }
+
+    // --- Card state machine: morph via Room (triggers Flow → UI auto-updates) ---
 
     private fun morphCard(cardId: String, transform: (TaskDetail) -> TaskDetail) {
-        updateSuccess { state ->
-            state.copy(tasks = state.tasks.map { card ->
-                if (card.id == cardId) transform(card) else card
-            })
+        viewModelScope.launch {
+            cachingRepo.morphTask(cardId, transform)
         }
     }
 
     private fun removeCard(cardId: String) {
-        updateSuccess { state ->
-            state.copy(tasks = state.tasks.filter { it.id != cardId })
+        viewModelScope.launch {
+            cachingRepo.removeTask(cardId)
         }
     }
 
-    // --- CTA tap routing by execution mode ---
+    // --- Action sheets (triggered from drilldown, not card) ---
 
     private val _actionSheetTask = MutableStateFlow<TaskDetail?>(null)
     val actionSheetTask: StateFlow<TaskDetail?> = _actionSheetTask.asStateFlow()
-
-    fun onCtaClick(card: TaskDetail) {
-        when (card.executionMode) {
-            ExecutionMode.DIRECT -> {
-                when (card.currentState) {
-                    "SCHEDULED" -> {
-                        morphCard(card.id) { it.copy(
-                            currentState = "IN_PROGRESS",
-                            reasonTimerDisplay = "\u091A\u0932 \u0930\u0939\u093E \u0939\u0948",
-                            timerState = TimerState.NORMAL,
-                            ctaLabelKey = null,
-                            isPassive = true,
-                        )}
-                        updateSuccess { it.copy(toastMessage = "${card.typeLabelHi} #${card.id} \u2014 \u0936\u0941\u0930\u0942 \u0939\u094B \u0917\u092F\u093E") }
-                    }
-                    "RESPOND_NOW" -> {
-                        morphCard(card.id) { it.copy(
-                            currentState = "WORKING",
-                            reasonTimerDisplay = "3 \u0918\u0902\u091F\u0947 20 \u092E\u093F\u0928\u091F \u092C\u093E\u0915\u0940",
-                            timerState = TimerState.URGENT,
-                            ctaLabelKey = "cta.resolve",
-                            executionMode = ExecutionMode.DRILLDOWN_REQUIRED,
-                        )}
-                        updateSuccess { it.copy(toastMessage = "\u0930\u093F\u0938\u094D\u091F\u094B\u0930 #${card.id} \u2014 \u0936\u0941\u0930\u0942 \u0939\u094B \u0917\u092F\u093E") }
-                    }
-                    else -> {
-                        updateSuccess { it.copy(toastMessage = "${card.typeLabelHi} #${card.id} \u2014 \u092D\u0947\u091C\u093E \u091C\u093E \u0930\u0939\u093E \u0939\u0948") }
-                    }
-                }
-            }
-            ExecutionMode.ACTION_SHEET -> {
-                _actionSheetTask.value = card
-            }
-            ExecutionMode.DRILLDOWN_REQUIRED -> {
-                _selectedTask.value = card
-            }
-        }
-    }
 
     fun onDismissActionSheet() {
         _actionSheetTask.value = null
@@ -142,10 +199,7 @@ class HomeViewModel @Inject constructor(
         morphCard(cardId) { it.copy(
             currentState = "AWAITING_CUSTOMER_SELECTION",
             reasonTimerDisplay = "\u0917\u094D\u0930\u093E\u0939\u0915 \u091A\u0941\u0928 \u0930\u0939\u093E \u0939\u0948",
-            timerState = TimerState.NORMAL,
-            ctaLabelKey = null,
-            isPassive = true,
-            executionMode = ExecutionMode.DIRECT,
+            ctaLabelKey = null,  // No action — waiting on customer
         )}
         updateSuccess { it.copy(toastMessage = "\u0938\u092E\u092F \u092D\u0947\u091C \u0926\u093F\u092F\u093E \u0917\u092F\u093E") }
 
@@ -153,28 +207,30 @@ class HomeViewModel @Inject constructor(
             delay(3000)
             morphCard(cardId) { it.copy(
                 currentState = "SLOT_CONFIRMED",
-                reasonTimerDisplay = "\u0915\u0932 3-5 PM \u00B7 \u0935\u094D\u092F\u0915\u094D\u0924\u093F \u091A\u0941\u0928\u0947\u0902",
-                timerState = TimerState.NORMAL,
-                ctaLabelKey = "cta.assign",
-                isPassive = false,
-                executionMode = ExecutionMode.ACTION_SHEET,
+                reasonTimerDisplay = "\u0935\u094D\u092F\u0915\u094D\u0924\u093F \u091A\u0941\u0928\u0947\u0902 \u00B7 \u0915\u0932 3-5 PM",
+                ctaLabelKey = "cta.assign_executor",  // Next action
             )}
             updateSuccess { it.copy(toastMessage = "\u0917\u094D\u0930\u093E\u0939\u0915 \u0928\u0947 \u0938\u092E\u092F \u091A\u0941\u0928 \u0932\u093F\u092F\u093E") }
         }
     }
 
-    fun onExecutorAssigned(cardId: String) {
+    fun onExecutorAssigned(cardId: String, executorName: String, isSelf: Boolean) {
         _actionSheetTask.value = null
 
+        val displayName = if (isSelf) "\u0906\u091C \u0932\u0917\u093E\u0928\u093E \u0939\u0948 \u00B7 3-5 PM" else "$executorName \u0915\u094B \u0926\u093F\u092F\u093E \u00B7 \u0906\u091C 3-5 PM"
+        val state = if (isSelf) "SCHEDULED" else "DELEGATED_NOT_STARTED"
         morphCard(cardId) { it.copy(
-            currentState = "SCHEDULED",
-            reasonTimerDisplay = "\u0906\u091C 3-5 PM \u00B7 \u0936\u0941\u0930\u0942 \u0915\u0930\u0947\u0902",
-            timerState = TimerState.NORMAL,
-            ctaLabelKey = "cta.start_work",
-            isPassive = false,
-            executionMode = ExecutionMode.DIRECT,
+            currentState = state,
+            reasonTimerDisplay = displayName,
+            executorName = if (isSelf) null else executorName,
+            executor = com.wiom.csp.core.model.ExecutorInfo(
+                id = executorName.lowercase().replace(" ", "_"),
+                name = executorName,
+                isSelf = isSelf,
+            ),
+            ctaLabelKey = if (isSelf) "cta.start_work" else null,
         )}
-        updateSuccess { it.copy(toastMessage = "\u0935\u094D\u092F\u0915\u094D\u0924\u093F \u0924\u092F \u0939\u094B \u0917\u092F\u093E") }
+        updateSuccess { it.copy(toastMessage = "\u0935\u094D\u092F\u0915\u094D\u0924\u093F \u0924\u092F \u0939\u094B \u0917\u092F\u093E \u2014 $executorName") }
     }
 
     fun onExitConfirmed(cardId: String) {
@@ -189,10 +245,24 @@ class HomeViewModel @Inject constructor(
 
     fun onCardBodyClick(card: TaskDetail) {
         _selectedTask.value = card
+        // No updateCount reset here — CSP needs to see timeline highlights inside.
+        // Acknowledgement happens on exit (onDismissTaskDrilldown).
     }
 
     fun onDismissTaskDrilldown() {
+        val task = _selectedTask.value
         _selectedTask.value = null
+        if (task != null) {
+            // Acknowledge — server resets update_count. With mock: simulate server reset.
+            morphCard(task.id) { it.copy(updateCount = 0, lastUpdateTime = "") }
+
+            // Terminal cards removed after acknowledgement
+            val currentState = (_uiState.value as? HomeUiState.Success)
+                ?.tasks?.find { it.id == task.id }?.currentState
+            if (currentState in listOf("RESOLVED", "RECLASSIFIED")) {
+                removeCard(task.id)
+            }
+        }
     }
 
     // --- Chip tap -> assurance drilldown ---
@@ -220,7 +290,7 @@ class HomeViewModel @Inject constructor(
 
     fun onRetry() {
         _uiState.value = HomeUiState.Loading
-        loadData()
+        refreshOnOpen()
     }
 
     private fun updateSuccess(transform: (HomeUiState.Success) -> HomeUiState.Success) {

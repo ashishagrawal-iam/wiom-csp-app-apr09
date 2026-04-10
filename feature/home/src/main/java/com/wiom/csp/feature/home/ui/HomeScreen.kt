@@ -7,10 +7,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.Healing
-import androidx.compose.material.icons.filled.Router
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -62,6 +58,7 @@ fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
     val selectedChip by viewModel.selectedChip.collectAsStateWithLifecycle()
     val selectedTask by viewModel.selectedTask.collectAsStateWithLifecycle()
     val actionSheetTask by viewModel.actionSheetTask.collectAsStateWithLifecycle()
@@ -116,8 +113,12 @@ fun HomeScreen(
                                 onChipClick = { chip -> viewModel.onChipClick(chip) },
                             )
 
-                            // Scrollable: Banner + Task feed
-                            Box(modifier = Modifier.weight(1f)) {
+                            // Scrollable: Banner + Task feed with pull-to-refresh
+                            androidx.compose.material3.pulltorefresh.PullToRefreshBox(
+                                isRefreshing = isRefreshing,
+                                onRefresh = viewModel::onPullToRefresh,
+                                modifier = Modifier.weight(1f),
+                            ) {
                                 LazyColumn(
                                     modifier = Modifier
                                         .fillMaxSize()
@@ -148,8 +149,7 @@ fun HomeScreen(
                                             Spacer(Modifier.height(WiomElevation.interCardGap))
                                             TaskCard(
                                                 card = card,
-                                                onCtaClick = viewModel::onCtaClick,
-                                                onCardBodyClick = viewModel::onCardBodyClick,
+                                                onCardClick = viewModel::onCardBodyClick,
                                             )
                                         }
 
@@ -182,17 +182,18 @@ fun HomeScreen(
                                         }
                                     }
                                 }
-
-                                // Toast overlay — respects navigation bar
-                                WiomToast(
-                                    message = state.toastMessage,
-                                    onDismiss = viewModel::onDismissToast,
-                                    modifier = Modifier
-                                        .align(Alignment.BottomCenter)
-                                        .windowInsetsPadding(WindowInsets.navigationBars),
-                                )
                             }
+
                         }
+
+                        // Toast overlay — floats at bottom of screen, above nav bar
+                        WiomToast(
+                            message = state.toastMessage,
+                            onDismiss = viewModel::onDismissToast,
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .windowInsetsPadding(WindowInsets.navigationBars),
+                        )
                     }
                 }
             // Chip drilldowns — shown as bottom sheet when chip is tapped
@@ -238,7 +239,7 @@ fun HomeScreen(
                     installExecutors = state.installExecutors,
                     onDismiss = viewModel::onDismissActionSheet,
                     onSlotSubmitted = { viewModel.onSlotSubmitted(sheetTask.id) },
-                    onExecutorAssigned = { viewModel.onExecutorAssigned(sheetTask.id) },
+                    onExecutorAssigned = { name, isSelf -> viewModel.onExecutorAssigned(sheetTask.id, name, isSelf) },
                 )
             }
             }
@@ -252,7 +253,7 @@ private fun ActionSheetRouter(
     installExecutors: List<com.wiom.csp.core.model.ExecutorInfo> = emptyList(),
     onDismiss: () -> Unit,
     onSlotSubmitted: () -> Unit = {},
-    onExecutorAssigned: () -> Unit = {},
+    onExecutorAssigned: (String, Boolean) -> Unit = { _, _ -> },  // executorName, isSelf
 ) {
     when {
         // Install: Slot Proposal — AWAITING_SLOT_PROPOSAL, NEEDS_RESCHEDULING (spec §4.1)
@@ -267,7 +268,7 @@ private fun ActionSheetRouter(
             com.wiom.csp.feature.home.ui.drilldowns.install.ExecutorAssignmentSheet(
                 executors = installExecutors.map { com.wiom.csp.feature.home.ui.drilldowns.install.ExecutorData(it.id, it.name, it.isSelf) },
                 onDismiss = onDismiss,
-                onAssign = { _ -> onExecutorAssigned() },
+                onAssign = { executor -> onExecutorAssigned(executor.name, executor.isSelf) },
             )
         }
         // Fallback — dismiss (no matching sheet)

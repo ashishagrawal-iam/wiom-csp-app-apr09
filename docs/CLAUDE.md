@@ -46,7 +46,7 @@ feature/<name>/  ← Feature UI + ViewModel (one per independent screen entry po
 2. `docs/skills/ARCHITECTURE_CONTEXT.md` — understand 3 tiers before writing any code
 3. The relevant skill in `docs/skills/` for what you're building
 4. The feature's visual spec in `docs/features/<feature>/`
-5. `docs/features/foundation/CSP_App_Component_Registry_v1_0.md` — shared patterns (tokens, components, drilldowns, blocks, ▸/▾, exception links, progressive disclosure)
+5. `docs/features/foundation/CSP_App_Component_Registry_v1_1.md` — shared patterns (tokens, components, drilldowns, blocks, ▸/▾, exception links, progressive disclosure)
 
 ## Pre-Build Extraction Gate (MANDATORY — every feature version)
 
