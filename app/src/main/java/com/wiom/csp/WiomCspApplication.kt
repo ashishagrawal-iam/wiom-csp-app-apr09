@@ -3,6 +3,7 @@ package com.wiom.csp
 import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.content.Context
 import android.os.Build
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.wiom.csp.core.common.labels.WiomLabels
@@ -25,15 +26,35 @@ class WiomCspApplication : Application() {
 
         WiomLabels.init(this)
 
-        // Crashlytics — disabled in debug, enabled in release.
-        // Will silently no-op if google-services.json is placeholder.
-        try {
-            FirebaseCrashlytics.getInstance().isCrashlyticsCollectionEnabled = !BuildConfig.DEBUG
-        } catch (_: Exception) {
-            // Firebase not initialized — placeholder google-services.json
-        }
-
+        initCrashlytics()
         createNotificationChannels()
+    }
+
+    private fun initCrashlytics() {
+        try {
+            val crashlytics = FirebaseCrashlytics.getInstance()
+
+            // Enable for all build types — staging builds report to Firebase for QA crash visibility
+            crashlytics.isCrashlyticsCollectionEnabled = true
+
+            // Set build context so every crash knows where it came from
+            crashlytics.setCustomKey("build_type", BuildConfig.BUILD_TYPE)
+            crashlytics.setCustomKey("flavor", BuildConfig.FLAVOR)
+
+            // Restore user identity if the CSP was already logged in (app restart)
+            // Reads directly from SharedPreferences — same backing store as SessionManager
+            val prefs = getSharedPreferences("session", Context.MODE_PRIVATE)
+            val token = prefs.getString("auth_token", null)
+            if (token != null) {
+                val accountId = prefs.getLong("account_id", 0L)
+                val cspName = prefs.getString("csp_name", null)
+                if (accountId != 0L) crashlytics.setUserId(accountId.toString())
+                if (cspName != null) crashlytics.setCustomKey("csp_name", cspName)
+            }
+        } catch (_: Exception) {
+            // Firebase not initialized — staging placeholder google-services.json
+            // Silently no-op; prod builds with real JSON will initialize correctly
+        }
     }
 
     /**

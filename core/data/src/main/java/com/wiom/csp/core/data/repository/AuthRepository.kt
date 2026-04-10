@@ -1,5 +1,6 @@
 package com.wiom.csp.core.data.repository
 
+import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.wiom.csp.core.data.session.SessionManager
 import com.wiom.csp.core.network.service.AuthApiService
 import com.wiom.csp.core.network.service.LoginWithIdRequest
@@ -36,6 +37,8 @@ class RealAuthRepository @Inject constructor(
             .joinToString(" ")
             .ifBlank { null }
         if (fullName != null) sessionManager.cspName = fullName
+
+        setCrashlyticsUser(accountId = response.user.id, name = fullName)
     }
 
     override suspend fun loginWithId(userId: String, password: String): Result<Unit> = runCatching {
@@ -46,9 +49,37 @@ class RealAuthRepository @Inject constructor(
             .joinToString(" ")
             .ifBlank { null }
         if (fullName != null) sessionManager.cspName = fullName
+
+        setCrashlyticsUser(accountId = response.user.id, name = fullName)
     }
 
     override fun isLoggedIn(): Boolean = sessionManager.authToken != null
 
-    override fun logout() = sessionManager.clearSession()
+    override fun logout() {
+        sessionManager.clearSession()
+        clearCrashlyticsUser()
+    }
+
+    // ── Crashlytics helpers ──────────────────────────────────────────────────
+
+    private fun setCrashlyticsUser(accountId: Long, name: String?) {
+        try {
+            val crashlytics = FirebaseCrashlytics.getInstance()
+            crashlytics.setUserId(accountId.toString())
+            if (name != null) crashlytics.setCustomKey("csp_name", name)
+            crashlytics.log("AUTH: user $accountId logged in")
+        } catch (_: Exception) {
+            // Firebase not initialized on staging — silently skip
+        }
+    }
+
+    private fun clearCrashlyticsUser() {
+        try {
+            val crashlytics = FirebaseCrashlytics.getInstance()
+            crashlytics.setUserId("")
+            crashlytics.log("AUTH: user logged out")
+        } catch (_: Exception) {
+            // Firebase not initialized on staging — silently skip
+        }
+    }
 }

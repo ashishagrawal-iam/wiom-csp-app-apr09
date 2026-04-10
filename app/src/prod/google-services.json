@@ -1,22 +1,422 @@
 {
   "project_info": {
-    "project_number": "000000000000",
-    "project_id": "wiom-csp-prod",
-    "storage_bucket": "wiom-csp-prod.appspot.com"
+    "project_number": "39462096092",
+    "firebase_url": "https://wiom-47e95-default-rtdb.firebaseio.com",
+    "project_id": "wiom-47e95",
+    "storage_bucket": "wiom-47e95.appspot.com"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:000000000000:android:0000000000000001",
+        "mobilesdk_app_id": "1:39462096092:android:eba160cb84832686b17819",
+        "android_client_info": {
+          "package_name": "com.i2e1.wiom.csp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "39462096092-r9g74dq31rn61k9hdnmblummilv8mq12.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAgOV_XaCMdRampfWecyZbnOlDzzHjIV1k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "39462096092-7i1t7djg2h0jst0af7h6meb2mfo1q8q5.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "39462096092-p2m3c81kj6r2jvchjsnbi3e3okepm2en.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.projects"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:39462096092:android:0b0d0b568e1d0da1b17819",
+        "android_client_info": {
+          "package_name": "com.i2e1.wiom.leads"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "39462096092-r9g74dq31rn61k9hdnmblummilv8mq12.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAgOV_XaCMdRampfWecyZbnOlDzzHjIV1k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "39462096092-7i1t7djg2h0jst0af7h6meb2mfo1q8q5.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "39462096092-p2m3c81kj6r2jvchjsnbi3e3okepm2en.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.projects"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:39462096092:android:12a14823ae1d1a65b17819",
+        "android_client_info": {
+          "package_name": "com.i2e1.wiom.reseller"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "39462096092-r9g74dq31rn61k9hdnmblummilv8mq12.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAgOV_XaCMdRampfWecyZbnOlDzzHjIV1k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "39462096092-7i1t7djg2h0jst0af7h6meb2mfo1q8q5.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "39462096092-p2m3c81kj6r2jvchjsnbi3e3okepm2en.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.projects"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:39462096092:android:7dd5243016b64b55b17819",
+        "android_client_info": {
+          "package_name": "com.i2e1.wiom.rohit"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "39462096092-r9g74dq31rn61k9hdnmblummilv8mq12.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAgOV_XaCMdRampfWecyZbnOlDzzHjIV1k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "39462096092-7i1t7djg2h0jst0af7h6meb2mfo1q8q5.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "39462096092-p2m3c81kj6r2jvchjsnbi3e3okepm2en.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.projects"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:39462096092:android:b51305d2d7816d39b17819",
+        "android_client_info": {
+          "package_name": "com.i2e1.wiom.rohit.dev"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "39462096092-r9g74dq31rn61k9hdnmblummilv8mq12.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAgOV_XaCMdRampfWecyZbnOlDzzHjIV1k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "39462096092-7i1t7djg2h0jst0af7h6meb2mfo1q8q5.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "39462096092-p2m3c81kj6r2jvchjsnbi3e3okepm2en.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.projects"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:39462096092:android:a12a3ced25009dc9b17819",
+        "android_client_info": {
+          "package_name": "com.i2e1.wiom.rohit.qa"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "39462096092-r9g74dq31rn61k9hdnmblummilv8mq12.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAgOV_XaCMdRampfWecyZbnOlDzzHjIV1k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "39462096092-7i1t7djg2h0jst0af7h6meb2mfo1q8q5.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "39462096092-p2m3c81kj6r2jvchjsnbi3e3okepm2en.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.projects"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:39462096092:android:b5f2ae8b90e5ec46b17819",
+        "android_client_info": {
+          "package_name": "com.i2e1.wiom.sales"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "39462096092-bkdob0pnctp19apd7pv5tept6ej0m476.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.i2e1.wiom.sales",
+            "certificate_hash": "51c1e5ba4c4ceb6c5f34c76a70a7271b119d4d87"
+          }
+        },
+        {
+          "client_id": "39462096092-r9g74dq31rn61k9hdnmblummilv8mq12.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAgOV_XaCMdRampfWecyZbnOlDzzHjIV1k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "39462096092-7i1t7djg2h0jst0af7h6meb2mfo1q8q5.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "39462096092-p2m3c81kj6r2jvchjsnbi3e3okepm2en.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.projects"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:39462096092:android:9b58b0090cd12c6bb17819",
+        "android_client_info": {
+          "package_name": "com.i2e1.wiom_gold"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "39462096092-r9g74dq31rn61k9hdnmblummilv8mq12.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAgOV_XaCMdRampfWecyZbnOlDzzHjIV1k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "39462096092-7i1t7djg2h0jst0af7h6meb2mfo1q8q5.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "39462096092-p2m3c81kj6r2jvchjsnbi3e3okepm2en.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.projects"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:39462096092:android:7e6d4a8b0513e7fcb17819",
         "android_client_info": {
           "package_name": "com.wiom.csp"
         }
       },
+      "oauth_client": [
+        {
+          "client_id": "39462096092-r9g74dq31rn61k9hdnmblummilv8mq12.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
-          "current_key": "PLACEHOLDER_API_KEY_PROD"
+          "current_key": "AIzaSyAgOV_XaCMdRampfWecyZbnOlDzzHjIV1k"
         }
-      ]
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "39462096092-7i1t7djg2h0jst0af7h6meb2mfo1q8q5.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "39462096092-p2m3c81kj6r2jvchjsnbi3e3okepm2en.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.projects"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:39462096092:android:d6dd749ab9bdbe3cb17819",
+        "android_client_info": {
+          "package_name": "com.wiom.store"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "39462096092-ebf2frvhgd5q3aseno062e4i9gsahc9h.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.wiom.store",
+            "certificate_hash": "43b4460c76e7513283d0b23bc30a347e88481b99"
+          }
+        },
+        {
+          "client_id": "39462096092-r9g74dq31rn61k9hdnmblummilv8mq12.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAgOV_XaCMdRampfWecyZbnOlDzzHjIV1k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "39462096092-7i1t7djg2h0jst0af7h6meb2mfo1q8q5.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "39462096092-p2m3c81kj6r2jvchjsnbi3e3okepm2en.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.projects"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:39462096092:android:36fd4ba74a01879bb17819",
+        "android_client_info": {
+          "package_name": "com.wiomtv.android.prod"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "39462096092-r9g74dq31rn61k9hdnmblummilv8mq12.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAgOV_XaCMdRampfWecyZbnOlDzzHjIV1k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "39462096092-7i1t7djg2h0jst0af7h6meb2mfo1q8q5.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "39462096092-p2m3c81kj6r2jvchjsnbi3e3okepm2en.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.projects"
+              }
+            }
+          ]
+        }
+      }
     }
   ],
   "configuration_version": "1"
