@@ -5,6 +5,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import android.os.Build
+import com.clevertap.android.sdk.CleverTapAPI
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.wiom.csp.core.common.labels.WiomLabels
 import dagger.hilt.android.HiltAndroidApp
@@ -22,6 +23,7 @@ class WiomCspApplication : Application() {
 
         if (BuildConfig.DEBUG) {
             Timber.plant(Timber.DebugTree())
+            CleverTapAPI.setDebugLevel(CleverTapAPI.LogLevel.DEBUG)
         }
 
         WiomLabels.init(this)
