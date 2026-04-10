@@ -5,6 +5,7 @@ import javax.inject.Singleton
 
 interface AnalyticsTracker {
     fun track(eventName: String, key: String = "", properties: Map<String, Any> = emptyMap())
+    fun identifyUser(userId: String, name: String?, phone: String?)
 }
 
 @Singleton

@@ -1,6 +1,7 @@
 package com.wiom.csp.core.data.analytics
 
 import android.content.Context
+import com.clevertap.android.sdk.CleverTapAPI
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dagger.Binds
@@ -15,12 +16,17 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 abstract class AnalyticsBindingModule {
     @Binds
-    abstract fun bindAnalyticsTracker(impl: FirebaseAnalyticsTracker): AnalyticsTracker
+    abstract fun bindAnalyticsTracker(impl: CleverTapAnalyticsTracker): AnalyticsTracker
 }
 
 @Module
 @InstallIn(SingletonComponent::class)
 object AnalyticsProviderModule {
+
+    @Provides
+    @Singleton
+    fun provideCleverTap(@ApplicationContext context: Context): CleverTapAPI? =
+        CleverTapAPI.getDefaultInstance(context)
 
     @Provides
     @Singleton

@@ -1,6 +1,7 @@
 package com.wiom.csp.core.data.repository
 
 import com.google.firebase.crashlytics.FirebaseCrashlytics
+import com.wiom.csp.core.data.analytics.AnalyticsTracker
 import com.wiom.csp.core.data.session.SessionManager
 import com.wiom.csp.core.network.service.AuthApiService
 import com.wiom.csp.core.network.service.LoginWithIdRequest
@@ -21,6 +22,7 @@ interface AuthRepository {
 class RealAuthRepository @Inject constructor(
     private val authApiService: AuthApiService,
     private val sessionManager: SessionManager,
+    private val analyticsTracker: AnalyticsTracker,
 ) : AuthRepository {
 
     override suspend fun sendOtp(phoneNumber: String): Result<Unit> = runCatching {
@@ -39,6 +41,11 @@ class RealAuthRepository @Inject constructor(
         if (fullName != null) sessionManager.cspName = fullName
 
         setCrashlyticsUser(accountId = response.user.id, name = fullName)
+        analyticsTracker.identifyUser(
+            userId = response.user.id.toString(),
+            name = fullName,
+            phone = response.user.phoneNumber,
+        )
     }
 
     override suspend fun loginWithId(userId: String, password: String): Result<Unit> = runCatching {
@@ -51,6 +58,11 @@ class RealAuthRepository @Inject constructor(
         if (fullName != null) sessionManager.cspName = fullName
 
         setCrashlyticsUser(accountId = response.user.id, name = fullName)
+        analyticsTracker.identifyUser(
+            userId = response.user.id.toString(),
+            name = fullName,
+            phone = null,
+        )
     }
 
     override fun isLoggedIn(): Boolean = sessionManager.authToken != null
