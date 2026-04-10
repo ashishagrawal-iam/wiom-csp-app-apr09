@@ -37,7 +37,16 @@ data class LoginWithIdRequest(
 
 @Serializable
 data class VerifyOtpResponse(
-    @SerialName("token") val token: String? = null,
-    @SerialName("cspId") val cspId: String? = null,
-    @SerialName("name") val name: String? = null,
+    @SerialName("accessToken") val accessToken: String,
+    @SerialName("expiresIn") val expiresIn: Int? = null,
+    @SerialName("tokenType") val tokenType: String? = null,
+    @SerialName("user") val user: AuthUserResponse,
+)
+
+@Serializable
+data class AuthUserResponse(
+    @SerialName("id") val id: Long,
+    @SerialName("phoneNumber") val phoneNumber: String? = null,
+    @SerialName("firstName") val firstName: String? = null,
+    @SerialName("lastName") val lastName: String? = null,
 )

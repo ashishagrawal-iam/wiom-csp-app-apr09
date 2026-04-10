@@ -30,16 +30,22 @@ class RealAuthRepository @Inject constructor(
         val response = authApiService.verifyOtp(
             VerifyOtpRequest(phoneNumber = phoneNumber, otp = otp)
         )
-        val token = response.token ?: error("No token in verify-otp response")
-        sessionManager.authToken = token
-        if (response.name != null) sessionManager.cspName = response.name
+        sessionManager.authToken = response.accessToken
+        sessionManager.accountId = response.user.id
+        val fullName = listOfNotNull(response.user.firstName, response.user.lastName)
+            .joinToString(" ")
+            .ifBlank { null }
+        if (fullName != null) sessionManager.cspName = fullName
     }
 
     override suspend fun loginWithId(userId: String, password: String): Result<Unit> = runCatching {
         val response = authApiService.loginWithId(LoginWithIdRequest(userId = userId, password = password))
-        val token = response.token ?: error("No token in login response")
-        sessionManager.authToken = token
-        if (response.name != null) sessionManager.cspName = response.name
+        sessionManager.authToken = response.accessToken
+        sessionManager.accountId = response.user.id
+        val fullName = listOfNotNull(response.user.firstName, response.user.lastName)
+            .joinToString(" ")
+            .ifBlank { null }
+        if (fullName != null) sessionManager.cspName = fullName
     }
 
     override fun isLoggedIn(): Boolean = sessionManager.authToken != null

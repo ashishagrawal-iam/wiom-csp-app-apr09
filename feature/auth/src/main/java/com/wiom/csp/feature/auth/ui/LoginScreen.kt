@@ -1,5 +1,9 @@
 package com.wiom.csp.feature.auth.ui
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -54,6 +58,18 @@ fun LoginScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var phone by remember { mutableStateOf("") }
     val isLoading = uiState is AuthUiState.Loading
+
+    // Request POST_NOTIFICATIONS on Android 13+ when screen first appears.
+    // CSPs need push alerts for task assignments — ask early so FCM works from first login.
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { /* granted or denied — either way, proceed normally */ }
+
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
 
     LaunchedEffect(uiState) {
         if (uiState is AuthUiState.OtpSent) {
@@ -190,19 +206,20 @@ fun LoginScreen(
             }
         }
 
-        // "Login with user ID" link at bottom
-        TextButton(
-            onClick = onLoginWithId,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .navigationBarsPadding()
-                .padding(bottom = WiomSpacing.lg),
-        ) {
-            Text(
-                text = WiomLabels.get("auth.login_with_id"),
-                style = WiomTextStyle.ctaSecondary,
-                color = WiomColors.brandPrimary,
-            )
-        }
+        // "Login with user ID" link — hidden for now, re-enable when ID login is ready
+        // TextButton(
+        //     onClick = onLoginWithId,
+        //     modifier = Modifier
+        //         .align(Alignment.BottomCenter)
+        //         .navigationBarsPadding()
+        //         .imePadding()
+        //         .padding(bottom = WiomSpacing.lg),
+        // ) {
+        //     Text(
+        //         text = WiomLabels.get("auth.login_with_id"),
+        //         style = WiomTextStyle.ctaSecondary,
+        //         color = WiomColors.brandPrimary,
+        //     )
+        // }
     }
 }
