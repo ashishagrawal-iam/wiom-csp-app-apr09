@@ -12,6 +12,7 @@ import dagger.hilt.components.SingletonComponent
 import kotlinx.serialization.json.Json
 import com.chuckerteam.chucker.api.ChuckerInterceptor
 import com.wiom.csp.core.network.interceptor.IdempotencyInterceptor
+import android.content.SharedPreferences
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -33,12 +34,16 @@ object NetworkModule {
         coerceInputValues = true
     }
 
-    // Reads token from the same SharedPreferences that SessionManager writes to.
-    // Falls back to null (no Authorization header) when not logged in — auth endpoints work unauthenticated.
     @Provides
     @Singleton
-    fun provideAuthInterceptor(@ApplicationContext context: Context): Interceptor = Interceptor { chain ->
-        val prefs = context.getSharedPreferences("session", Context.MODE_PRIVATE)
+    @Named("session")
+    fun provideSessionPrefs(@ApplicationContext context: Context): SharedPreferences =
+        context.getSharedPreferences("session", Context.MODE_PRIVATE)
+
+    // Token is read fresh on every request so token rotation is picked up without restart.
+    @Provides
+    @Singleton
+    fun provideAuthInterceptor(@Named("session") prefs: SharedPreferences): Interceptor = Interceptor { chain ->
         val token = prefs.getString("auth_token", null)
         val builder = chain.request().newBuilder()
         if (token != null) {

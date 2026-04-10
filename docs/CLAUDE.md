@@ -127,6 +127,10 @@ grep -rn 'getBackStackEntry' feature/ --include="*.kt" | grep -v 'remember' && e
 grep -rn 'BottomCenter\|Arrangement.Bottom' feature/ --include="*.kt" -l | while read f; do
   grep -q 'Scaffold' "$f" || grep -q 'navigationBarsPadding\|WindowInsets.navigationBars' "$f" || echo "FAIL: $f has bottom-anchored content but no navigationBarsPadding"
 done
+
+# 8. No hidden object construction inside @Provides methods (must be injected as parameters)
+grep -rn 'getSharedPreferences\|getSystemService\|context\.get' core/ --include="*.kt" | grep -v '@Provides' | grep -v 'fun provide' && echo "WARN: review — possible hidden construction inside provider" || true
+grep -A5 'fun provide' core/ -rn --include="*.kt" | grep 'getSharedPreferences\|getSystemService\|File(context' && echo "FAIL: object constructed inside @Provides — extract to its own provider" || echo "PASS"
 ```
 
 **Why this exists:** Agent prompts said "follow rules" and "read skills" but agents didn't run verification. Hardcoded Hindi, empty lambdas, and layout mismatches went undetected because checks were described in skills but never executed.

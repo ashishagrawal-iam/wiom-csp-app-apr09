@@ -192,6 +192,60 @@ class MyViewModel @Inject constructor(...) : ViewModel()
 
 ---
 
+## Hilt provider rules
+
+### Rule: Never construct dependencies inside a `@Provides` lambda
+
+A `@Singleton` provider runs once and caches the result. Any object created *inside* the
+lambda is also created once — but it is **invisible to Hilt**, so it cannot be injected
+elsewhere, cannot be replaced in tests, and bypasses the DI graph entirely.
+
+```kotlin
+// ❌ WRONG — SharedPreferences constructed inside the lambda.
+// Every consumer of this interceptor shares a prefs handle that nobody else can inject or mock.
+@Provides @Singleton
+fun provideAuthInterceptor(@ApplicationContext context: Context): Interceptor = Interceptor { chain ->
+    val prefs = context.getSharedPreferences("session", Context.MODE_PRIVATE)  // ← hidden construction
+    val token = prefs.getString("auth_token", null)
+    ...
+}
+
+// ✅ CORRECT — SharedPreferences is its own @Provides, injected as a parameter.
+// Any other module that needs the same prefs gets the same singleton.
+@Provides @Singleton @Named("session")
+fun provideSessionPrefs(@ApplicationContext context: Context): SharedPreferences =
+    context.getSharedPreferences("session", Context.MODE_PRIVATE)
+
+@Provides @Singleton
+fun provideAuthInterceptor(@Named("session") prefs: SharedPreferences): Interceptor = Interceptor { chain ->
+    val token = prefs.getString("auth_token", null)
+    ...
+}
+```
+
+**Rule:** Every dependency a `@Provides` method needs must arrive as a **parameter**, never
+be constructed inside the method body or its lambda. If you find yourself writing
+`SomeClass(...)` or `context.getSomething(...)` inside a provider body, extract it into its
+own `@Provides` method and inject it.
+
+**Why it matters:**
+- Hidden construction = hidden singleton. Two modules creating their own `SharedPreferences`
+  handle for the same file is safe on Android, but two modules creating their own
+  `OkHttpClient` or `Retrofit` instance is a resource and consistency bug.
+- Untestable. You cannot replace an object constructed inside a lambda with a test double.
+- Violates the single-responsibility of a provider — a provider should wire, not construct.
+
+**Common offenders to check:**
+```kotlin
+// All of these inside a @Provides body are red flags:
+context.getSharedPreferences(...)   // → own @Provides @Named
+context.getSystemService(...)       // → own @Provides
+SomeClass(context, ...)             // → inject SomeClass directly
+File(context.filesDir, ...)         // → own @Provides @Named
+```
+
+---
+
 ## Repository pattern
 
 ```kotlin
