@@ -3,6 +3,7 @@ package com.wiom.csp.core.network.di
 import android.content.Context
 import com.wiom.csp.core.network.BuildConfig
 import com.wiom.csp.core.network.service.AuthApiService
+import com.wiom.csp.core.network.service.NetBoxApiService
 import com.wiom.csp.core.network.service.WalletApiService
 import dagger.Module
 import dagger.Provides
@@ -96,4 +97,9 @@ object NetworkModule {
     @Singleton
     fun provideAuthApiService(retrofit: Retrofit): AuthApiService =
         retrofit.create(AuthApiService::class.java)
+
+    @Provides
+    @Singleton
+    fun provideNetBoxApiService(retrofit: Retrofit): NetBoxApiService =
+        retrofit.create(NetBoxApiService::class.java)
 }
