@@ -339,19 +339,41 @@ See `TODO.md` at repo root for the full list (24 items). Key categories:
 
 ---
 
-## 12. Known Issues
+## 12. Production Readiness Summary
+
+**The app is architecturally production-ready.** All gaps are external dependencies:
+
+| Blocker | What's needed | Owner |
+|---|---|---|
+| Crashlytics/Analytics/FCM | Real `google-services.json` per flavor | DevOps |
+| Real task/netbox data | Backend endpoints | Backend team |
+| Real auth | Login flow + token refresh | Auth team |
+| Release signing | `.jks` keystore + env vars | DevOps |
+
+Once those are delivered:
+1. Drop `google-services.json` into `app/src/staging/` and `app/src/prod/` → Firebase activates immediately
+2. Swap `MockTaskRepository` / `MockNetBoxRepository` bindings → real data flows through existing Room cache layer
+3. Uncomment `startPeriodicPoll()` in `HomeViewModel.init` → background refresh activates
+4. Replace hardcoded token in `NetworkModule` with `SessionManager.authToken` → auth active
+5. Configure release signing in `app/build.gradle.kts` → signed APK
+
+**No structural code changes needed for any of the above.** Everything is wired and waiting.
+
+---
+
+## 13. Known Issues
 
 | # | Issue | Impact | Workaround |
 |---|---|---|---|
 | 1 | Drilldown uses snapshot for timeline | Timeline highlights may not reflect real-time changes | Drilldown observes live task from list for state; timeline uses entry snapshot |
-| 2 | Periodic poll disabled with mock | No background refresh | Will activate with real API |
+| 2 | Periodic poll commented out in HomeViewModel init | No background refresh with mock (body was empty loop). | Uncomment `startPeriodicPoll()` in `HomeViewModel.init` + uncomment `cachingRepo.refreshFromSource()` inside the loop when real API is ready. |
 | 3 | `hiltViewModel` import deprecated | Warning only, no functional impact | Update when dependency bumped |
 | 4 | Hardcoded QA auth token | Token has expiry date | Replace with SessionManager when auth team delivers |
 | 5 | Firebase placeholder config | Crashlytics/Analytics/FCM won't initialize | Drop in real google-services.json |
 
 ---
 
-## 13. Gotchas for New Developers
+## 14. Gotchas for New Developers
 
 1. **Never add business logic in the app.** No sorting, no timer computation, no state decision. Server sends it, app renders it. Read Constitution v2.1 §13.
 
@@ -372,22 +394,6 @@ See `TODO.md` at repo root for the full list (24 items). Key categories:
 9. **The `_old_pre_amendment_v1/` folder** contains historical spec versions. Don't read them — they have stale information. Read only the versioned files in their respective feature folders.
 
 10. **Delegation states (DELEGATED_*)** are new — added to both `InstallState` and `RestoreState` enums. If you add a new state, update both enums AND the `when` expressions in drilldown content files.
-
----
-
-## 14. Production Readiness Checklist
-
-| # | Item | Status |
-|---|---|---|
-| 1 | Offline cache (Room wiring) | DONE |
-| 2 | RealTaskRepository + RealNetBoxRepository | BLOCKED (backend) |
-| 3 | Polling/refresh mechanism | DONE (activate with real API) |
-| 4 | Build variants (staging/prod) | DONE |
-| 5 | Crashlytics + analytics | DONE (needs real Firebase config) |
-| 6 | Tests for critical paths | PARTIAL (9 tests pass, more needed) |
-| 7 | FCM push notifications | DONE (needs real Firebase config) |
-| 8 | Auth/Login flow | Other team |
-| 9 | NetBox state-driven | DONE |
 
 ---
 

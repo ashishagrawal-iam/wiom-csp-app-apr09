@@ -90,10 +90,30 @@ These are fully wired in the UI. The code runs. They're neutered only because mo
 - **Status:** Interface-only stub. ScreenContextHolder exists but never wired.
 - **Action:** Implement with Firebase Analytics. Add events: screen_view, card_open, action_taken, wallet_withdraw, error_occurred.
 
-### 14. PendingActionEntity + PendingActionDao
+### 14. PendingActionEntity + PendingActionDao — Offline write queue
 - **Files:** `core/database/.../entity/PendingActionEntity.kt`, `core/database/.../dao/PendingActionDao.kt`
-- **Status:** Room schema exists (id, actionType, payload, createdAt). DI injected. Never used by any repository or ViewModel.
-- **Action:** Wire into CachingTaskRepository for offline action queue — CSP can dispatch/assign offline, syncs when back online.
+- **Status:** Room schema exists (id, actionType, payload, createdAt). DI injected. Never used.
+- **REQUIRED BEFORE API INTEGRATION.** Without this queue, CSP actions taken offline will be lost the moment the app refreshes from the server.
+- **Scope — must queue ALL writes, not just badge reset:**
+  - Badge acknowledgement (updateCount reset)
+  - Slot proposal submission
+  - Executor assignment / reassignment
+  - Exit confirmation
+  - Restore resolve (proof submission)
+  - Diagnose router fault
+  - NetBox: initiateReturn, executeBatchReturn, submitConditionReport, submitRequest, acceptReturn, confirmOrderReceipt
+  - Wallet: withdraw, transfer, add bank, deactivate (may already have own flow — verify)
+- **Pattern:**
+  ```kotlin
+  suspend fun morphTask(id, transform) {
+      updateRoom(id, transform)                        // 1. Optimistic local write
+      pendingActionDao.insert(PendingActionEntity(...))// 2. Queue for sync
+      syncPendingActions()                             // 3. Best-effort immediate sync
+  }
+  ```
+- **Sync worker:** Separate coroutine that runs on network reconnect. Reads queue, sends each action to server, deletes on success, retries on failure (exponential backoff).
+- **Conflict resolution:** Needs real server behavior to design — idempotency keys, last-write-wins, or server arbitration. **Do not guess — wait for backend team to specify.**
+- **Why not wire now:** Without a real server, sync has nothing to sync to. The queue would grow forever or need a fake success handler. Real API semantics (errors, retries, idempotency) drive the implementation.
 
 ---
 
