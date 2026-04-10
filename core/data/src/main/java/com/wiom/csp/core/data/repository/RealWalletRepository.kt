@@ -29,6 +29,7 @@ import com.wiom.csp.core.network.service.WithdrawRequest
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import timber.log.Timber
+import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -113,7 +114,7 @@ class RealWalletRepository @Inject constructor(
 
     override suspend fun withdraw(amountPaise: Long): Result<WithdrawResponse> {
         return try {
-            val apiResponse = api.withdraw(WithdrawRequest(amountPaise = amountPaise))
+            val apiResponse = api.withdraw(WithdrawRequest(amountPaise = amountPaise, idempotencyKey = UUID.randomUUID().toString()))
             val w = apiResponse.withdrawal
             Result.success(
                 WithdrawResponse(
@@ -166,7 +167,7 @@ class RealWalletRepository @Inject constructor(
 
     override suspend fun transferToDeposit(amountPaise: Long): Result<TransferResponse> {
         return try {
-            val apiResponse = api.transferToDeposit(TransferRequest(amountPaise = amountPaise))
+            val apiResponse = api.transferToDeposit(TransferRequest(amountPaise = amountPaise, idempotencyKey = UUID.randomUUID().toString()))
             val t = apiResponse.transfer
             Result.success(
                 TransferResponse(
