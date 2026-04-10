@@ -23,8 +23,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
@@ -53,7 +53,7 @@ fun WithdrawFlowScreen(
     navController: NavController,
     viewModel: WalletViewModel = hiltViewModel(),
 ) {
-    val state by viewModel.withdrawState.collectAsState()
+    val state by viewModel.withdrawState.collectAsStateWithLifecycle()
 
     Scaffold(
         topBar = {
