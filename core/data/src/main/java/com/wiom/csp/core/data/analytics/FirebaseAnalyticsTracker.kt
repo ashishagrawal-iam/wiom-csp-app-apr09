@@ -18,6 +18,9 @@ class FirebaseAnalyticsTracker @Inject constructor(
     private val screenContext: ScreenContextHolder,
 ) : AnalyticsTracker {
 
+    // Identity is handled by CleverTap — Firebase user ID is set via Crashlytics in AuthRepository
+    override fun identifyUser(userId: String, name: String?, phone: String?) = Unit
+
     override fun track(eventName: String, key: String, properties: Map<String, Any>) {
         try {
             // Firebase Analytics event
