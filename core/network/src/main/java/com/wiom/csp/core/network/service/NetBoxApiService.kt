@@ -113,7 +113,7 @@ data class OrderBannerDto(
     @SerialName("visible") val visible: Boolean = false,
     @SerialName("request_id") val requestId: String? = null,
     @SerialName("order_state") val orderState: String? = null,
-    @SerialName("quantity") val quantity: Int = 0,
+    @SerialName("quantity") val quantity: Int? = null,
 )
 
 @Serializable
@@ -131,16 +131,21 @@ data class EligibilityDto(
 )
 
 @Serializable
+data class CtaVisibilityDto(
+    @SerialName("visible") val visible: Boolean = false,
+)
+
+@Serializable
 data class HomeCtasDto(
-    @SerialName("accept_return") val acceptReturn: Boolean = false,
-    @SerialName("request_new") val requestNew: Boolean = false,
-    @SerialName("batch_return") val batchReturn: Boolean = false,
-    @SerialName("view_inventory") val viewInventory: Boolean = false,
+    @SerialName("accept_return") val acceptReturn: CtaVisibilityDto = CtaVisibilityDto(),
+    @SerialName("request_new") val requestNew: CtaVisibilityDto = CtaVisibilityDto(),
+    @SerialName("batch_return") val batchReturn: CtaVisibilityDto = CtaVisibilityDto(),
+    @SerialName("view_inventory") val viewInventory: CtaVisibilityDto = CtaVisibilityDto(),
 )
 
 @Serializable
 data class NetBoxDeviceDto(
-    @SerialName("netbox_id") val netboxId: String,
+    @SerialName("netbox_id") val netboxId: String?,
     @SerialName("state") val state: String,
     @SerialName("is_primary_focus") val isPrimaryFocus: Boolean = false,
     @SerialName("accent_type") val accentType: String? = null,
@@ -197,13 +202,8 @@ data class CarryFeeHeaderDto(
 
 @Serializable
 data class NetBoxInventoryApiResponse(
-    @SerialName("distribution") val distribution: DistributionDto,
+    @SerialName("distribution") val distribution: List<BucketDto> = emptyList(),
     @SerialName("devices") val devices: PaginatedDevicesDto,
-)
-
-@Serializable
-data class DistributionDto(
-    @SerialName("buckets") val buckets: List<BucketDto> = emptyList(),
 )
 
 @Serializable
