@@ -146,6 +146,37 @@ navController.navigate(route) { popUpTo(currentRoute) { inclusive = true } }
 
 ---
 
+## Crash: "No destination with route X is on the NavController's back stack"
+
+**Root cause:** `navController.getBackStackEntry(GRAPH_ROUTE)` called directly inside
+a `composable {}` lambda, without `remember`. Compose fires one final recomposition during
+the exit animation after the graph is popped from the back stack. At that point the route
+is already gone — `getBackStackEntry` throws `IllegalArgumentException`.
+
+**Fix:** Always wrap in `remember(backStackEntry)`:
+
+```kotlin
+// ✅ CORRECT — executes getBackStackEntry only on first composition;
+// subsequent recompositions (including exit animation) return the cached value
+composable(route = MyRoutes.SCREEN) { backStackEntry ->
+    val parentEntry = remember(backStackEntry) {
+        navController.getBackStackEntry(GRAPH_ROUTE)
+    }
+    MyScreen(navController, viewModel = hiltViewModel(parentEntry))
+}
+
+// ❌ WRONG — crashes on the exit-animation recomposition
+composable(route = MyRoutes.SCREEN) { backStackEntry ->
+    val parentEntry = navController.getBackStackEntry(GRAPH_ROUTE)
+    MyScreen(navController, viewModel = hiltViewModel(parentEntry))
+}
+```
+
+**Rule:** Every call to `getBackStackEntry` inside a `composable {}` lambda must be
+inside `remember(backStackEntry) { }`. No exceptions — applies to every screen in the graph.
+
+---
+
 ## Debug tools
 
 | Tool | Use when |

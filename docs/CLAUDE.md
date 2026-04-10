@@ -119,6 +119,14 @@ grep -rn 'Color(0x' feature/ --include="*Screen.kt" --include="*Content.kt" && e
 
 # 5. ASCII layout row count verification
 For every component with an ASCII diagram in the spec: count rows in diagram, count Row/composable children in code. Report mismatches.
+
+# 6. No bare getBackStackEntry inside composable lambdas (must be wrapped in remember)
+grep -rn 'getBackStackEntry' feature/ --include="*.kt" | grep -v 'remember' && echo "FAIL: getBackStackEntry without remember — crashes on exit-animation recomposition" || echo "PASS"
+
+# 7. Bottom-anchored content in non-Scaffold screens must have navigationBarsPadding()
+grep -rn 'BottomCenter\|Arrangement.Bottom' feature/ --include="*.kt" -l | while read f; do
+  grep -q 'Scaffold' "$f" || grep -q 'navigationBarsPadding\|WindowInsets.navigationBars' "$f" || echo "FAIL: $f has bottom-anchored content but no navigationBarsPadding"
+done
 ```
 
 **Why this exists:** Agent prompts said "follow rules" and "read skills" but agents didn't run verification. Hardcoded Hindi, empty lambdas, and layout mismatches went undetected because checks were described in skills but never executed.

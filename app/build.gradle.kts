@@ -60,6 +60,8 @@ android {
         debug {
             isMinifyEnabled = false
             signingConfig = signingConfigs.getByName("debug")
+            // Debug always hits QA — overrides any flavor's BASE_URL
+            buildConfigField("String", "BASE_URL", "\"https://csp-gateway-service-qa.i2e1agents.in/\"")
         }
         release {
             isMinifyEnabled = true
@@ -87,6 +89,7 @@ dependencies {
     implementation(project(":feature:home"))
     implementation(project(":feature:netbox"))
     implementation(project(":feature:wallet"))
+    implementation(project(":feature:auth"))
 
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
