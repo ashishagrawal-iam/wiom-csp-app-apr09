@@ -81,9 +81,7 @@ fun HomeScreen(
                                 scope.launch { drawerState.close() }
                                 val route = item.route
                                 if (route != null && navController != null) {
-                                    navController.navigate(route) {
-                                        launchSingleTop = true
-                                    }
+                                    navController.navigate(route)
                                 }
                             },
                         )
