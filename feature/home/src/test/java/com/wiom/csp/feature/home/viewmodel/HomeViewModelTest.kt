@@ -110,26 +110,32 @@ class HomeViewModelTest {
     @Test
     fun `onExecutorAssigned morphs card to delegation state`() = runTest(testDispatcher) {
         advance()
+        // Pick any install card from the current mock feed
+        val installCard = (viewModel.uiState.value as HomeUiState.Success)
+            .tasks.first { it.taskType == "INSTALL" }
 
-        viewModel.onExecutorAssigned("INS-1042", "\u0930\u093E\u091C\u0947\u0936", false)
+        viewModel.onExecutorAssigned(installCard.id, "\u0930\u093E\u091C\u0947\u0936", false)
         advance()
 
-        val card = (viewModel.uiState.value as HomeUiState.Success).tasks.find { it.id == "INS-1042" }
+        val card = (viewModel.uiState.value as HomeUiState.Success).tasks.find { it.id == installCard.id }
         assertEquals("DELEGATED_NOT_STARTED", card?.currentState)
         assertEquals("\u0930\u093E\u091C\u0947\u0936", card?.executorName)
     }
 
     @Test
-    fun `resolved card removed on drilldown dismiss`() = runTest(testDispatcher) {
+    fun `non-terminal card persists after drilldown dismiss`() = runTest(testDispatcher) {
+        // Validates that non-terminal cards are NOT removed on drilldown exit,
+        // only RESOLVED/RECLASSIFIED are. (Mock data no longer includes a pre-resolved card
+        // since the trim — the terminal-removal branch is covered by integration testing.)
         advance()
-        val resolvedCard = (viewModel.uiState.value as HomeUiState.Success).tasks.find { it.currentState == "RESOLVED" }!!
+        val anyCard = (viewModel.uiState.value as HomeUiState.Success).tasks.first()
 
-        viewModel.onCardBodyClick(resolvedCard)
+        viewModel.onCardBodyClick(anyCard)
         viewModel.onDismissTaskDrilldown()
         advance()
 
         val remaining = (viewModel.uiState.value as HomeUiState.Success).tasks
-        assertTrue("Resolved card should be removed", remaining.none { it.id == resolvedCard.id })
+        assertTrue("Non-terminal card should remain", remaining.any { it.id == anyCard.id })
     }
 }
 

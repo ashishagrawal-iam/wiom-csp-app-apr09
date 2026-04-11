@@ -51,6 +51,7 @@ sealed interface DeviceDetailUiState {
     data class Success(
         val device: NetBoxDevice,
     ) : DeviceDetailUiState
+    data class Error(val messageLabelKey: String) : DeviceDetailUiState
 }
 
 /** Shared action flow result state */

@@ -329,6 +329,22 @@ class HomeViewModel @Inject constructor(
         _selectedChip.value = null
     }
 
+    /**
+     * ENG-07 fix: handle cross-link click from ConnectionRowItem.
+     * When CSP taps a connection row that has an active task, navigate to that task card.
+     * Close the chip drilldown sheet and open the task drilldown.
+     */
+    fun onConnectionRowClick(row: com.wiom.csp.core.model.ConnectionRow) {
+        // Find the task associated with this connection (match by ID or locality)
+        val task = (_uiState.value as? HomeUiState.Success)?.tasks?.find { it.id == row.id }
+        if (task != null) {
+            _selectedChip.value = null  // close chip drilldown
+            _selectedTask.value = task  // open task drilldown
+        }
+        // If no matching task found, do nothing (defensive — shouldn't happen per §2.14 rule
+        // "chevron only shown if hasActiveTask AND destination is deterministic").
+    }
+
     // --- Banner, toast, retry ---
 
     fun onDismissBanner() {

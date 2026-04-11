@@ -220,7 +220,10 @@ private fun WorkingDrilldownContent(
         if (task.issueType.isNotEmpty()) {
             Spacer(Modifier.height(WiomSpacing.xs))
             Text(
-                text = WiomLabels.format("drilldown.issue_type", mapOf("type" to task.issueType)),
+                text = WiomLabels.format(
+                    "drilldown.issue_type",
+                    mapOf("type" to resolveIssueTypeLabel(task.issueType)),
+                ),
                 style = WiomTextStyle.bodySmall,
                 color = WiomColors.textSecondary,
             )
@@ -353,7 +356,11 @@ private fun LocationSection(task: TaskDetail) {
     if (task.issueType.isNotEmpty()) {
         Spacer(Modifier.height(WiomSpacing.xs))
         Text(
-            text = WiomLabels.format("drilldown.issue_type", mapOf("type" to task.issueType)),
+            // ENG-11 fix: resolve raw enum (SERVICE_ISSUE/INSTALLATION_DEFECT) via helper
+            text = WiomLabels.format(
+                "drilldown.issue_type",
+                mapOf("type" to resolveIssueTypeLabel(task.issueType)),
+            ),
             style = WiomTextStyle.bodySmall,
             color = WiomColors.textSecondary,
         )
@@ -381,6 +388,19 @@ private fun SectionHeader(title: String) {
         )
     }
     Spacer(Modifier.height(WiomSpacing.sm))
+}
+
+/**
+ * ENG-05/06 fix: Resolve raw server enum (SERVICE_ISSUE, INSTALLATION_DEFECT, etc.)
+ * to a human-readable Hindi label. Prevents raw enum names from leaking to the UI.
+ *
+ * Label keys must exist in home_labels_hi_en.json as `issue.<ENUM_VALUE>`.
+ * Missing keys fall through to WiomLabels.get() missing-key handling (loud in debug).
+ */
+private fun resolveIssueTypeLabel(issueType: String): String {
+    if (issueType.isEmpty()) return ""
+    val key = "issue." + issueType
+    return WiomLabels.get(key)
 }
 
 /** Convert canonical ProofStepInfo to UI-level ProofStep */

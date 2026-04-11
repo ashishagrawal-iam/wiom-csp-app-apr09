@@ -97,6 +97,36 @@ fun DeviceDetailScreen(
                 }
             }
 
+            // ENG-01 fix: render Error state with Hindi retry CTA.
+            is DeviceDetailUiState.Error -> {
+                Box(
+                    modifier = Modifier.fillMaxSize().padding(paddingValues).padding(WiomSpacing.lg),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text = WiomLabels.get(state.messageLabelKey),
+                            style = WiomTextStyle.body,
+                            color = WiomColors.textPrimary,
+                        )
+                        Spacer(Modifier.height(WiomSpacing.md))
+                        Button(
+                            onClick = { viewModel.loadDeviceDetail(deviceId) },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = WiomColors.brandPrimary,
+                                contentColor = WiomColors.textOnBrand,
+                            ),
+                            shape = RoundedCornerShape(WiomRadius.cta),
+                        ) {
+                            Text(
+                                text = WiomLabels.get("netbox.error.retry"),
+                                style = WiomTextStyle.cta,
+                            )
+                        }
+                    }
+                }
+            }
+
             is DeviceDetailUiState.Success -> {
                 val device = state.device
 

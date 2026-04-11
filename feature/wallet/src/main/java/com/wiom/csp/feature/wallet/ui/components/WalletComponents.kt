@@ -17,12 +17,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Error
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.draw.rotate
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -123,6 +128,14 @@ fun TransactionRow(
         WiomColors.stateNegative
     }
 
+    // ENG-10 fix: chevron affordance indicates row is expandable.
+    // Rotates 180° when expanded. Per Component Registry §2.15 Expand Disclosure.
+    val chevronRotation by animateFloatAsState(
+        targetValue = if (entry.isExpanded) 180f else 0f,
+        animationSpec = tween(durationMillis = 200),
+        label = "transaction_row_chevron",
+    )
+
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -137,7 +150,9 @@ fun TransactionRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = entry.typeLabel,
+                // ENG-11 fix: entry.typeLabel holds a label KEY (e.g. "ledger.type.BASE_PAYOUT").
+                // Resolve via WiomLabels.get. Missing keys show [key] in debug (WiomLabels v1.1).
+                text = WiomLabels.get(entry.typeLabel),
                 style = WiomTextStyle.body,
                 color = WiomColors.textPrimary,
                 modifier = Modifier.weight(1f),
@@ -146,6 +161,15 @@ fun TransactionRow(
                 text = entry.amountDisplay,
                 style = WiomTextStyle.body.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
                 color = amountColor,
+            )
+            Spacer(Modifier.width(WiomSpacing.xs))
+            Icon(
+                imageVector = Icons.Filled.ExpandMore,
+                contentDescription = if (entry.isExpanded) "Collapse details" else "Expand details",
+                tint = WiomColors.textHint,
+                modifier = Modifier
+                    .size(20.dp)
+                    .rotate(chevronRotation),
             )
         }
 

@@ -178,7 +178,8 @@ private fun DepositLoadedContent(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = entry.typeLabel,
+                        // ENG-11 fix: typeLabel holds a label KEY. Resolve via WiomLabels.
+                        text = WiomLabels.get(entry.typeLabel),
                         style = WiomTextStyle.body,
                         color = WiomColors.textPrimary,
                         modifier = Modifier.weight(1f),
