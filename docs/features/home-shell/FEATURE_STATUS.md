@@ -10,12 +10,12 @@ dependencies: [Foundation]
 ---
 
 ## What's here
-- Home_Visual_Spec_v3_0_Refactored.md — Home screen layout, strip, task card, batch, incident
+- Home_Visual_Spec_v3_1.md — Home screen layout, strip, task card (2-line, no CTA), batch, incident
 - home_labels_hi_en.json — 80+ Hindi/English keys
 
 ## Built
 - HomeScreen.kt — Scaffold with sticky header + strip above scrollable feed
-- HomeViewModel.kt — state machine, CTA routing by execution mode, card morphing
+- HomeViewModel.kt — state machine, card morphing (CTA routing removed — all actions in drilldown per v3.1)
 - AppNavGraph.kt — home + task drilldown + wallet + netbox routes
 - MockData.kt — unified TaskDetail objects (card + drilldown in one)
 

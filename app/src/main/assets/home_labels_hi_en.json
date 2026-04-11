@@ -3,6 +3,34 @@
     "hi": "देखें ›",
     "en": "View ›"
   },
+  "reason.delegated": {
+    "hi": "{executor} को दिया है",
+    "en": "Assigned to {executor}"
+  },
+  "reason.delegated_working": {
+    "hi": "{executor} कर रहा है",
+    "en": "{executor} is working"
+  },
+  "reason.delegated_overdue": {
+    "hi": "{executor} से देरी हो रही है",
+    "en": "{executor} is overdue"
+  },
+  "issue.SERVICE_ISSUE": {
+    "hi": "सेवा में समस्या",
+    "en": "Service issue"
+  },
+  "issue.INSTALLATION_DEFECT": {
+    "hi": "इंस्टॉलेशन में खराबी",
+    "en": "Installation defect"
+  },
+  "issue.DEVICE_FAULT": {
+    "hi": "डिवाइस की खराबी",
+    "en": "Device fault"
+  },
+  "issue.NETWORK_OUTAGE": {
+    "hi": "नेटवर्क बंद",
+    "en": "Network outage"
+  },
   "myteam.title": {
     "hi": "मेरी टीम",
     "en": "My Team"
@@ -302,6 +330,10 @@
   "banner.offline": {
     "hi": "ऑफ़लाइन — पिछला डेटा दिख रहा है",
     "en": "Offline — showing last data"
+  },
+  "toast.offline.blocked": {
+    "hi": "ऑफ़लाइन — यह काम नेट आने पर होगा",
+    "en": "Offline — this will work when connected"
   },
   "banner.moreCount": {
     "hi": "और {n} सूचना",

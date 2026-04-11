@@ -1,5 +1,6 @@
 package com.wiom.csp.feature.netbox.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -64,6 +65,16 @@ fun NetBoxHomeScreen(
     viewModel: NetBoxViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.homeState.collectAsStateWithLifecycle()
+
+    // ENG-12 fix (retry): system back must always return to Home, not close the app.
+    // The drawer navigates into a nested graph ("netbox_graph"), and back-stack bubbling
+    // through the graph entry is unreliable across Compose Navigation versions.
+    BackHandler {
+        navController.popBackStack(
+            route = com.wiom.csp.core.common.navigation.AppRoutes.HOME,
+            inclusive = false,
+        )
+    }
 
     NetBoxHomeContent(
         uiState = uiState,
@@ -198,7 +209,6 @@ fun NetBoxHomeContent(
 
                         // Action window: max 10 cards (Invariant 2)
                         if (uiState.actionableDevices.isEmpty()) {
-                            // Zero-actionable state (§1.7)
                             item {
                                 Column(
                                     modifier = Modifier
@@ -206,16 +216,31 @@ fun NetBoxHomeContent(
                                         .padding(vertical = 48.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                 ) {
-                                    Text(
-                                        text = WiomLabels.get("device.allClear"),
-                                        style = WiomTextStyle.batchCount,
-                                        color = WiomColors.textPrimary,
-                                    )
-                                    Text(
-                                        text = WiomLabels.get("device.allClearSub"),
-                                        style = WiomTextStyle.body,
-                                        color = WiomColors.textSecondary,
-                                    )
+                                    if (uiState.actionableCountTotal > 0) {
+                                        // Server reports actionable devices but none have IDs yet (QA/data sync)
+                                        Text(
+                                            text = WiomLabels.format("device.actionable.count", mapOf("n" to uiState.actionableCountTotal)),
+                                            style = WiomTextStyle.batchCount,
+                                            color = WiomColors.textPrimary,
+                                        )
+                                        Text(
+                                            text = WiomLabels.get("device.actionable.detailsPending"),
+                                            style = WiomTextStyle.body,
+                                            color = WiomColors.textSecondary,
+                                        )
+                                    } else {
+                                        // Genuine zero-actionable state (§1.7)
+                                        Text(
+                                            text = WiomLabels.get("device.allClear"),
+                                            style = WiomTextStyle.batchCount,
+                                            color = WiomColors.textPrimary,
+                                        )
+                                        Text(
+                                            text = WiomLabels.get("device.allClearSub"),
+                                            style = WiomTextStyle.body,
+                                            color = WiomColors.textSecondary,
+                                        )
+                                    }
                                 }
                             }
                         } else {

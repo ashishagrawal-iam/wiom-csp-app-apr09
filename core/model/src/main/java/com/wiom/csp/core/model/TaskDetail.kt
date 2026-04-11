@@ -17,13 +17,14 @@ data class TaskDetail(
     val locality: String = "",
     val reasonTimerDisplay: String,
     val timerState: TimerState = TimerState.NORMAL,
-    val ctaLabelKey: String? = null,
-    val executionMode: ExecutionMode = ExecutionMode.DIRECT,
-    val isPassive: Boolean = false,
-    val autoDismiss: Boolean = false,
-    val dismissAfterSeconds: Int = 0,
+    val updateCount: Int = 0,         // Badge — state transitions since last opened
+    val lastUpdateTime: String = "",   // Timestamp of last state change (e.g. "2:30 PM")
+    val executorName: String? = null,  // For delegation context in Line 2
 
     // === Drilldown-level fields (rendered by drilldown screen) ===
+    // Note: executionMode + ctaLabelKey are drilldown-internal only. NOT rendered on card.
+    val executionMode: ExecutionMode = ExecutionMode.DRILLDOWN_REQUIRED,
+    val ctaLabelKey: String? = null,
     val serviceAddress: String = "",
     val nearestConnection: String = "",
     val issueType: String = "",

@@ -1,5 +1,6 @@
 package com.wiom.csp.feature.home.ui.drilldowns.install
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -62,6 +63,15 @@ fun InstallDrilldownContent(
             .padding(horizontal = WiomSpacing.lg)
             .padding(top = WiomSpacing.lg),
     ) {
+            // -- Timeline always at top. Expanded if updates, collapsed if caught up. Highlighting conditional. --
+            if (task.timeline.isNotEmpty()) {
+                TimelineSection(
+                    task = task,
+                    initiallyExpanded = task.updateCount > 0,
+                )
+                Spacer(Modifier.height(WiomSpacing.lg))
+            }
+
             // -- Location section (always visible) --
             SectionHeader(WiomLabels.get("drilldown.location_section"))
             Text(
@@ -104,9 +114,24 @@ fun InstallDrilldownContent(
                 InstallState.SCHEDULING_FAILED -> "reason.scheduling_failed"
                 InstallState.IN_PROGRESS -> "reason.in_progress"
                 InstallState.INSTALL_SUBMITTED -> "reason.submitted"
+                InstallState.DELEGATED_NOT_STARTED -> "reason.delegated"
+                InstallState.DELEGATED_IN_PROGRESS -> "reason.delegated_working"
+                InstallState.DELEGATED_OVERDUE -> "reason.delegated_overdue"
+                InstallState.VERIFICATION_PENDING -> "reason.verifying"
+                InstallState.RESOLVED -> "reason.resolved"
+            }
+            // Resolve status label. Delegation labels contain an {executor} placeholder
+            // which must be substituted before passing to the status_prefix format.
+            val resolvedStatus = if (statusLabelKey.startsWith("reason.delegated")) {
+                WiomLabels.format(
+                    statusLabelKey,
+                    mapOf("executor" to (task.executorName ?: task.executor?.name ?: "")),
+                )
+            } else {
+                WiomLabels.get(statusLabelKey)
             }
             Text(
-                text = WiomLabels.format("drilldown.status_prefix", mapOf("status" to WiomLabels.get(statusLabelKey))),
+                text = WiomLabels.format("drilldown.status_prefix", mapOf("status" to resolvedStatus)),
                 style = WiomTextStyle.body,
                 color = WiomColors.textPrimary,
             )
@@ -190,9 +215,18 @@ fun InstallDrilldownContent(
 
             Spacer(Modifier.height(WiomSpacing.lg))
 
-            // -- Primary CTA (active states only) — entry-point parity --
-            val isActive = installState != InstallState.AWAITING_CUSTOMER_SELECTION
-                && installState != InstallState.SCHEDULING_FAILED
+            // -- Primary CTA (states where CSP can act) --
+            val isActive = installState !in listOf(
+                InstallState.AWAITING_CUSTOMER_SELECTION,
+                InstallState.SCHEDULING_FAILED,
+                InstallState.DELEGATED_NOT_STARTED,
+                InstallState.DELEGATED_IN_PROGRESS,
+                InstallState.DELEGATED_OVERDUE,
+                InstallState.VERIFICATION_PENDING,
+                InstallState.RESOLVED,
+                InstallState.IN_PROGRESS,
+                InstallState.INSTALL_SUBMITTED,
+            )
             val ctaKey = task.ctaLabelKey
             if (isActive && ctaKey != null) {
                 Button(
@@ -215,35 +249,7 @@ fun InstallDrilldownContent(
 
             Spacer(Modifier.height(WiomSpacing.lg))
 
-            // -- Timeline (collapsed — Layer 3) --
-            var timelineExpanded by remember { mutableStateOf(false) }
-            if (task.timeline.isNotEmpty()) {
-                DrilldownBlock(
-                    title = WiomLabels.get("scheduling_timeline"),
-                    expanded = timelineExpanded,
-                    onToggle = { timelineExpanded = !timelineExpanded },
-                ) {
-                    task.timeline.forEach { event ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = WiomSpacing.xs),
-                        ) {
-                            Text(
-                                text = event.timestamp,
-                                style = WiomTextStyle.bodySmall,
-                                color = WiomColors.textSecondary,
-                                modifier = Modifier.width(120.dp),
-                            )
-                            Text(
-                                text = event.description,
-                                style = WiomTextStyle.bodySmall,
-                                color = WiomColors.textPrimary,
-                            )
-                        }
-                    }
-                }
-            }
+            // Timeline is always at top now (see above). No bottom section.
 
             // -- Exit link (below timeline, above safe area) --
             if (task.exitAvailable) {
@@ -295,4 +301,67 @@ private fun SectionHeader(title: String) {
         )
     }
     Spacer(Modifier.height(WiomSpacing.sm))
+}
+
+/**
+ * Timeline section — position and state depend on updateCount.
+ * When expanded at top: new items highlighted with brandTint. Capped at 5 visible.
+ * When collapsed at bottom: plain, no highlight.
+ */
+@Composable
+private fun TimelineSection(
+    task: TaskDetail,
+    initiallyExpanded: Boolean,
+) {
+    val maxVisible = 5
+    var expanded by remember { mutableStateOf(initiallyExpanded) }
+    var showAll by remember { mutableStateOf(false) }
+    val headerText = if (task.updateCount > 0 && initiallyExpanded) {
+        "${WiomLabels.get("scheduling_timeline")} (${task.updateCount} \u0928\u090F)"
+    } else {
+        WiomLabels.get("scheduling_timeline")
+    }
+    val reversedTimeline = task.timeline.reversed()
+    val visibleItems = if (showAll) reversedTimeline else reversedTimeline.take(maxVisible)
+    val remaining = reversedTimeline.size - maxVisible
+
+    DrilldownBlock(
+        title = headerText,
+        expanded = expanded,
+        onToggle = { expanded = !expanded },
+    ) {
+        visibleItems.forEachIndexed { index, event ->
+            val isNew = initiallyExpanded && index < task.updateCount
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .then(
+                        if (isNew) Modifier.background(WiomColors.bgBrandTint) else Modifier
+                    )
+                    .padding(vertical = WiomSpacing.xs, horizontal = WiomSpacing.xs),
+            ) {
+                Text(
+                    text = event.timestamp,
+                    style = WiomTextStyle.bodySmall,
+                    color = WiomColors.textSecondary,
+                    modifier = Modifier.width(120.dp),
+                )
+                Text(
+                    text = event.description,
+                    style = WiomTextStyle.bodySmall,
+                    color = WiomColors.textPrimary,
+                )
+            }
+        }
+        if (!showAll && remaining > 0) {
+            Text(
+                text = "\u0914\u0930 \u0926\u0947\u0916\u0947\u0902 ($remaining \u0914\u0930)",
+                style = WiomTextStyle.bodySmall,
+                color = WiomColors.brandPrimary,
+                modifier = Modifier
+                    .padding(vertical = WiomSpacing.xs, horizontal = WiomSpacing.xs)
+                    .clickable { showAll = true },
+            )
+        }
+    }
 }

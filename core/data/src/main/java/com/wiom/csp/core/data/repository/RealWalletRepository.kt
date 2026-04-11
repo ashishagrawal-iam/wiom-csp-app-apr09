@@ -29,6 +29,7 @@ import com.wiom.csp.core.network.service.WithdrawRequest
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import timber.log.Timber
+import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -113,7 +114,7 @@ class RealWalletRepository @Inject constructor(
 
     override suspend fun withdraw(amountPaise: Long): Result<WithdrawResponse> {
         return try {
-            val apiResponse = api.withdraw(WithdrawRequest(amountPaise = amountPaise))
+            val apiResponse = api.withdraw(WithdrawRequest(amountPaise = amountPaise, idempotencyKey = UUID.randomUUID().toString()))
             val w = apiResponse.withdrawal
             Result.success(
                 WithdrawResponse(
@@ -166,7 +167,7 @@ class RealWalletRepository @Inject constructor(
 
     override suspend fun transferToDeposit(amountPaise: Long): Result<TransferResponse> {
         return try {
-            val apiResponse = api.transferToDeposit(TransferRequest(amountPaise = amountPaise))
+            val apiResponse = api.transferToDeposit(TransferRequest(amountPaise = amountPaise, idempotencyKey = UUID.randomUUID().toString()))
             val t = apiResponse.transfer
             Result.success(
                 TransferResponse(
@@ -190,7 +191,9 @@ class RealWalletRepository @Inject constructor(
             LedgerEntry(
                 id = lc.sourceEventRef ?: "",
                 entryType = parseWalletEntryType(lc.entryType),
-                typeLabel = lc.entryType,
+                // ENG-11 fix: store label KEY, not raw enum. UI resolves via WiomLabels.
+                // If server sends unknown entryType, WiomLabels.get shows [ledger.type.X] in debug.
+                typeLabel = "ledger.type.${lc.entryType}",
                 amountDisplay = lc.amountDisplay,
                 amountPaise = lc.amountPaise,
                 direction = TransactionDirection.CREDIT,
@@ -232,7 +235,9 @@ class RealWalletRepository @Inject constructor(
     private fun LedgerApiEntry.toLedgerEntry(): LedgerEntry = LedgerEntry(
         id = entrySequence.toString(),
         entryType = parseWalletEntryType(entryType),
-        typeLabel = reasonLabelKey ?: "",
+        // ENG-11 fix: prefer server's reason_label_key if present, otherwise fall back
+        // to enum-based key. UI resolves via WiomLabels.
+        typeLabel = reasonLabelKey ?: "ledger.type.$entryType",
         amountDisplay = amountDisplay,
         amountPaise = amountPaise,
         direction = parseDirection(direction),
@@ -249,7 +254,8 @@ class RealWalletRepository @Inject constructor(
     private fun DepositApiEntry.toDepositEntry(): DepositEntry = DepositEntry(
         id = entrySequence.toString(),
         entryType = parseDepositEntryType(entryType),
-        typeLabel = reasonLabelKey ?: "",
+        // ENG-11 fix: prefer server key, fall back to enum-based key
+        typeLabel = reasonLabelKey ?: "deposit.type.$entryType",
         amountDisplay = amountDisplay,
         direction = parseDirection(direction),
         occurredAtDisplay = occurredAt ?: "",

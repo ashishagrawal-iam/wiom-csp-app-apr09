@@ -54,7 +54,7 @@ class RestoreViewModel @Inject constructor(
                         _executors.value = feed.restoreExecutors.map {
                             RestoreExecutorData(it.id, it.name, it.isSelf)
                         }
-                        scheduleTerminalDismissals()
+                        // No auto-dismiss — terminal cards stay until acknowledged
                     },
                     onFailure = { /* empty stays */ },
                 )
@@ -62,16 +62,8 @@ class RestoreViewModel @Inject constructor(
         }
     }
 
-    private fun scheduleTerminalDismissals() {
-        viewModelScope.launch {
-            _cards.value.filter { it.autoDismiss && it.dismissAfterSeconds > 0 }.forEach { card ->
-                launch {
-                    delay(card.dismissAfterSeconds * 1000L)
-                    _cards.value = _cards.value.filter { it.id != card.id }
-                }
-            }
-        }
-    }
+    // Terminal cards (RESOLVED, RECLASSIFIED) now stay until CSP acknowledges.
+    // No auto-dismiss. Per Spec Amendment v1 §5.
 
     fun onCardCtaClick(card: TaskDetail) {
         when (card.executionMode) {
@@ -90,8 +82,6 @@ class RestoreViewModel @Inject constructor(
     }
 
     fun onCardBodyClick(card: TaskDetail) {
-        if (card.autoDismiss) return
-        if (card.currentState == "ESCALATED_PLATFORM_TAKEOVER") return
         openDrilldown(card)
     }
 
@@ -154,7 +144,6 @@ class RestoreViewModel @Inject constructor(
                         currentState = "VERIFICATION_PENDING",
                         reasonTimerDisplay = "जाँच हो रही है",
                         ctaLabelKey = null,
-                        isPassive = true,
                     )
                 } else it
             }
@@ -243,9 +232,6 @@ class RestoreViewModel @Inject constructor(
                             currentState = "RECLASSIFIED",
                             reasonTimerDisplay = "Device issue — प्लेटफ़ॉर्म देखेगा",
                             ctaLabelKey = null,
-                            isPassive = true,
-                            autoDismiss = true,
-                            dismissAfterSeconds = 4,
                         )
                     } else it
                 }

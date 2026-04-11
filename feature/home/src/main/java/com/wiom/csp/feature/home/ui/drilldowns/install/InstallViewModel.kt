@@ -117,7 +117,7 @@ class InstallViewModel @Inject constructor(
                     currentState = "IN_PROGRESS",
                     reasonTimerDisplay = "इंस्टॉल चल रहा है",
                     ctaLabelKey = null,
-                    isPassive = true,
+                    // Card no longer has passive state — all cards behave identically
                 )
             } else it
         }
@@ -162,7 +162,7 @@ class InstallViewModel @Inject constructor(
                         currentState = "AWAITING_CUSTOMER_SELECTION",
                         reasonTimerDisplay = "ग्राहक चुन रहा है",
                         ctaLabelKey = null,
-                        isPassive = true,
+                        // Card no longer has passive state — all cards behave identically
                     )
                 } else it
             }

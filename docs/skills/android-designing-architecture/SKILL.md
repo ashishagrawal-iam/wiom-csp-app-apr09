@@ -192,6 +192,148 @@ class MyViewModel @Inject constructor(...) : ViewModel()
 
 ---
 
+## Hilt provider rules
+
+### Rule: Never construct dependencies inside a `@Provides` lambda
+
+A `@Singleton` provider runs once and caches the result. Any object created *inside* the
+lambda is also created once — but it is **invisible to Hilt**, so it cannot be injected
+elsewhere, cannot be replaced in tests, and bypasses the DI graph entirely.
+
+```kotlin
+// ❌ WRONG — SharedPreferences constructed inside the lambda.
+// Every consumer of this interceptor shares a prefs handle that nobody else can inject or mock.
+@Provides @Singleton
+fun provideAuthInterceptor(@ApplicationContext context: Context): Interceptor = Interceptor { chain ->
+    val prefs = context.getSharedPreferences("session", Context.MODE_PRIVATE)  // ← hidden construction
+    val token = prefs.getString("auth_token", null)
+    ...
+}
+
+// ✅ CORRECT — SharedPreferences is its own @Provides, injected as a parameter.
+// Any other module that needs the same prefs gets the same singleton.
+@Provides @Singleton @Named("session")
+fun provideSessionPrefs(@ApplicationContext context: Context): SharedPreferences =
+    context.getSharedPreferences("session", Context.MODE_PRIVATE)
+
+@Provides @Singleton
+fun provideAuthInterceptor(@Named("session") prefs: SharedPreferences): Interceptor = Interceptor { chain ->
+    val token = prefs.getString("auth_token", null)
+    ...
+}
+```
+
+**Rule:** Every dependency a `@Provides` method needs must arrive as a **parameter**, never
+be constructed inside the method body or its lambda. If you find yourself writing
+`SomeClass(...)` or `context.getSomething(...)` inside a provider body, extract it into its
+own `@Provides` method and inject it.
+
+**Why it matters:**
+- Hidden construction = hidden singleton. Two modules creating their own `SharedPreferences`
+  handle for the same file is safe on Android, but two modules creating their own
+  `OkHttpClient` or `Retrofit` instance is a resource and consistency bug.
+- Untestable. You cannot replace an object constructed inside a lambda with a test double.
+- Violates the single-responsibility of a provider — a provider should wire, not construct.
+
+**Common offenders to check:**
+```kotlin
+// All of these inside a @Provides body are red flags:
+context.getSharedPreferences(...)   // → own @Provides @Named
+context.getSystemService(...)       // → own @Provides
+SomeClass(context, ...)             // → inject SomeClass directly
+File(context.filesDir, ...)         // → own @Provides @Named
+```
+
+---
+
+## Analytics & Logging abstractions
+
+### Rule: Feature code never imports an analytics or logging SDK directly
+
+All analytics calls go through `AnalyticsTracker`. All logging goes through `Timber`.
+Feature modules must never import `com.clevertap.*`, `com.google.firebase.analytics.*`,
+`com.google.firebase.crashlytics.*`, or any other analytics SDK directly.
+
+**Why:** The SDK is wired once in `core/data`. If we swap CleverTap for Amplitude tomorrow,
+we change one Hilt binding — no feature code changes. If feature modules import CleverTap
+directly, every one of them becomes a migration task.
+
+```kotlin
+// ❌ WRONG — CleverTap imported directly in a ViewModel
+import com.clevertap.android.sdk.CleverTapAPI
+
+class HomeViewModel @Inject constructor(...) {
+    fun onCardOpen() {
+        CleverTapAPI.getDefaultInstance(context)?.pushEvent("card_open")  // hardwired to CleverTap
+    }
+}
+
+// ✅ CORRECT — AnalyticsTracker injected; SDK is invisible to feature code
+class HomeViewModel @Inject constructor(
+    val analytics: AnalyticsTracker,
+    ...
+) {
+    fun onCardOpen() {
+        analytics.track(Events.CARD_OPEN)  // works with CleverTap, Amplitude, or any future SDK
+    }
+}
+```
+
+### How the analytics stack is wired
+
+```
+AnalyticsTracker (interface, core/data)
+    ↑ @Binds
+CleverTapAnalyticsTracker (implementation, core/data)
+    ↑ @Inject
+CleverTapAPI (singleton, provided by AnalyticsModule)
+
+// To swap SDK: change one @Binds line in AnalyticsModule. Zero feature changes.
+```
+
+### Adding a new analytics provider
+
+1. Create `<Provider>AnalyticsTracker` in `core/data/analytics/` implementing `AnalyticsTracker`
+2. Add `@Provides @Singleton fun provide<Provider>(...)` in `AnalyticsModule`
+3. Change `@Binds` in `AnalyticsModule` to point to the new implementation
+4. Init the SDK in `WiomCspApplication.onCreate()` — nowhere else
+
+Never init an analytics SDK in a Fragment, Activity, ViewModel, or Repository.
+
+### `identifyUser` — call once after login
+
+```kotlin
+// In AuthRepository, after token is stored:
+analyticsTracker.identifyUser(
+    userId = response.user.id.toString(),
+    name  = fullName,
+    phone = response.user.phoneNumber,
+)
+```
+
+Every `AnalyticsTracker` implementation must handle `identifyUser`. If a provider doesn't
+support identity, implement it as `= Unit`.
+
+### Logging rule
+
+`Timber` is the logging abstraction. Never use `android.util.Log` directly.
+
+```kotlin
+// ❌ WRONG
+Log.d("HomeViewModel", "task loaded")
+Log.e("HomeViewModel", "error", e)
+
+// ✅ CORRECT
+Timber.d("task loaded")
+Timber.e(e, "error loading tasks")
+```
+
+`Timber.DebugTree` is planted only in debug builds (`WiomCspApplication`). Release builds
+are silent by default. If a production logging backend (Datadog, Sentry) is added later,
+plant a custom `Timber.Tree` — no feature code changes needed.
+
+---
+
 ## Repository pattern
 
 ```kotlin

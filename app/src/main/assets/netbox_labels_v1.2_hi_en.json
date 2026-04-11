@@ -335,6 +335,14 @@
     "hi": "कोई कार्रवाई नहीं",
     "en": "No actions needed"
   },
+  "device.actionable.count": {
+    "hi": "{n} NetBox ध्यान चाहते हैं",
+    "en": "{n} NetBox need attention"
+  },
+  "device.actionable.detailsPending": {
+    "hi": "विवरण अपडेट हो रहे हैं",
+    "en": "Details updating, check back soon"
+  },
   "device.nav.acceptReturn": {
     "hi": "NetBox वापसी दर्ज करें",
     "en": "Accept NetBox return"
@@ -382,5 +390,13 @@
   "inventory.filter.all": {
     "hi": "सभी",
     "en": "All"
+  },
+  "netbox.error.deviceLoadFailed": {
+    "hi": "डिवाइस की जानकारी नहीं मिली। फिर से कोशिश करें।",
+    "en": "Device details could not be loaded. Try again."
+  },
+  "netbox.error.retry": {
+    "hi": "फिर कोशिश करें",
+    "en": "Try again"
   }
 }

@@ -46,7 +46,7 @@ feature/<name>/  ← Feature UI + ViewModel (one per independent screen entry po
 2. `docs/skills/ARCHITECTURE_CONTEXT.md` — understand 3 tiers before writing any code
 3. The relevant skill in `docs/skills/` for what you're building
 4. The feature's visual spec in `docs/features/<feature>/`
-5. `docs/features/foundation/CSP_App_Component_Registry_v1_0.md` — shared patterns (tokens, components, drilldowns, blocks, ▸/▾, exception links, progressive disclosure)
+5. `docs/features/foundation/CSP_App_Component_Registry_v1_1.md` — shared patterns (tokens, components, drilldowns, blocks, ▸/▾, exception links, progressive disclosure)
 
 ## Pre-Build Extraction Gate (MANDATORY — every feature version)
 
@@ -119,6 +119,21 @@ grep -rn 'Color(0x' feature/ --include="*Screen.kt" --include="*Content.kt" && e
 
 # 5. ASCII layout row count verification
 For every component with an ASCII diagram in the spec: count rows in diagram, count Row/composable children in code. Report mismatches.
+
+# 6. No bare getBackStackEntry inside composable lambdas (must be wrapped in remember)
+grep -rn 'getBackStackEntry' feature/ --include="*.kt" | grep -v 'remember' && echo "FAIL: getBackStackEntry without remember — crashes on exit-animation recomposition" || echo "PASS"
+
+# 7. Bottom-anchored content in non-Scaffold screens must have navigationBarsPadding()
+grep -rn 'BottomCenter\|Arrangement.Bottom' feature/ --include="*.kt" -l | while read f; do
+  grep -q 'Scaffold' "$f" || grep -q 'navigationBarsPadding\|WindowInsets.navigationBars' "$f" || echo "FAIL: $f has bottom-anchored content but no navigationBarsPadding"
+done
+
+# 8. No hidden object construction inside @Provides methods (must be injected as parameters)
+grep -rn 'getSharedPreferences\|getSystemService\|context\.get' core/ --include="*.kt" | grep -v '@Provides' | grep -v 'fun provide' && echo "WARN: review — possible hidden construction inside provider" || true
+grep -A5 'fun provide' core/ -rn --include="*.kt" | grep 'getSharedPreferences\|getSystemService\|File(context' && echo "FAIL: object constructed inside @Provides — extract to its own provider" || echo "PASS"
+
+# 9. No direct analytics/logging SDK imports in feature modules (must use AnalyticsTracker + Timber)
+grep -rn 'import com.clevertap\|import com.google.firebase.analytics\|import com.google.firebase.crashlytics\|import android.util.Log' feature/ --include="*.kt" && echo "FAIL: direct SDK import in feature — use AnalyticsTracker or Timber" || echo "PASS"
 ```
 
 **Why this exists:** Agent prompts said "follow rules" and "read skills" but agents didn't run verification. Hardcoded Hindi, empty lambdas, and layout mismatches went undetected because checks were described in skills but never executed.

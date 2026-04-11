@@ -15,7 +15,7 @@ repository: N/A (uses HomeViewModel — card flow, not independent module)
 |---|---|
 | v1 | RestoreDrilldownContent (RESPOND_NOW minimal + WORKING resolve-focused), StatusSection, LocationSection |
 | v2 | GuidedProofFlow, ProofStepResult, DiagnoseFaultSheet, EscalationBadge, RestoreExecutorSheet |
-| v3 | State routing (currentState → correct drilldown variant), CTA routing, diagnose wiring |
+| v3 | State routing (currentState → correct drilldown variant), CTA routing, diagnose wiring. **Note: v1.1 spec removes CTA from cards — code needs update.** |
 
 ## Known Issues
 - Escalation badge renders in code but visual verification needed

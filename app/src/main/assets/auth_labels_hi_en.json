@@ -1,0 +1,90 @@
+{
+  "auth.title": {
+    "hi": "Wiom Partner",
+    "en": "Wiom Partner"
+  },
+  "auth.tagline": {
+    "hi": "सपनों से ज्यादा",
+    "en": "More than dreams"
+  },
+  "auth.phone.label": {
+    "hi": "मोबाइल नंबर दर्ज करें",
+    "en": "Enter phone number"
+  },
+  "auth.phone.hint": {
+    "hi": "जैसे: 9876543210",
+    "en": "E.g. 9876543210"
+  },
+  "auth.phone.error.invalid": {
+    "hi": "सही मोबाइल नंबर दर्ज करें",
+    "en": "Enter a valid phone number"
+  },
+  "auth.otp.send": {
+    "hi": "OTP भेजें",
+    "en": "Get OTP"
+  },
+  "auth.otp.label": {
+    "hi": "SMS से मिला 6 अंकों का OTP दर्ज करें",
+    "en": "Enter the 6 digit OTP sent via SMS"
+  },
+  "auth.otp.verify": {
+    "hi": "सत्यापित करें",
+    "en": "Verify"
+  },
+  "auth.otp.wrong": {
+    "hi": "गलत OTP। सही OTP दर्ज करें",
+    "en": "Wrong OTP. Enter correct OTP"
+  },
+  "auth.otp.user_not_found": {
+    "hi": "उपयोगकर्ता नहीं मिला",
+    "en": "User does not exist"
+  },
+  "auth.otp.loading": {
+    "hi": "सत्यापित कर रहे हैं...",
+    "en": "Verifying..."
+  },
+  "auth.otp.sending": {
+    "hi": "OTP भेजा जा रहा है...",
+    "en": "Sending OTP..."
+  },
+  "auth.otp.change_number": {
+    "hi": "नंबर बदलें",
+    "en": "Change Number"
+  },
+  "auth.help": {
+    "hi": "सहायता",
+    "en": "Help"
+  },
+  "auth.login_with_id": {
+    "hi": "User ID से लॉगिन करें",
+    "en": "Login with user ID"
+  },
+  "auth.id.label": {
+    "hi": "User ID दर्ज करें",
+    "en": "Enter User ID"
+  },
+  "auth.id.hint": {
+    "hi": "अपना User ID डालें",
+    "en": "Enter your User ID"
+  },
+  "auth.password.label": {
+    "hi": "पासवर्ड दर्ज करें",
+    "en": "Enter Password"
+  },
+  "auth.password.hint": {
+    "hi": "पासवर्ड",
+    "en": "Password"
+  },
+  "auth.id.login.cta": {
+    "hi": "लॉगिन करें",
+    "en": "Login"
+  },
+  "auth.id.back_to_otp": {
+    "hi": "OTP से लॉगिन करें",
+    "en": "Login with OTP instead"
+  },
+  "auth.id.error.fields_empty": {
+    "hi": "User ID और पासवर्ड दर्ज करें",
+    "en": "Enter User ID and password"
+  }
+}

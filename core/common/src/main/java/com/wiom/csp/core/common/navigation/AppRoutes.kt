@@ -6,4 +6,7 @@ object AppRoutes {
 
     fun taskDrilldown(taskId: String, taskType: String, currentState: String) =
         "task_drilldown/$taskId/$taskType/$currentState"
+
+    // Auth routes — handled by feature:auth module's authNavGraph()
+    const val AUTH_GRAPH = "auth_graph"
 }

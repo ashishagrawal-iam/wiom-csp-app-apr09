@@ -11,7 +11,12 @@ enum class InstallState {
     NEEDS_RESCHEDULING,
     SCHEDULING_FAILED,
     IN_PROGRESS,
-    INSTALL_SUBMITTED;
+    INSTALL_SUBMITTED,
+    DELEGATED_NOT_STARTED,
+    DELEGATED_IN_PROGRESS,
+    DELEGATED_OVERDUE,
+    VERIFICATION_PENDING,
+    RESOLVED;
 
     companion object {
         fun fromString(state: String): InstallState =

@@ -65,6 +65,7 @@ data class NetBoxHomeData(
     val returnableCount: Int,
     val deployedCount: Int,
     val maxRequestCap: Int,
+    val isOwner: Boolean = false,
 )
 
 data class CarryFeeData(

@@ -15,8 +15,8 @@
 README.md                           ← Start here. Precedence rules.
 01-foundation/Constitution_v2.1     ← System principles. Don't violate.
 01-foundation/Brand_Guardrails_v1.1 ← Visual rules. Don't violate.
-CSP_App_Component_Registry_v1_0     ← §1 tokens (ALL colors, spacing, type). §2 shared components. §3 rendering + a11y.
-Home_Visual_Spec_v3_0_Refactored    ← Home screen layout only.
+CSP_App_Component_Registry_v1_1     ← §1 tokens (ALL colors, spacing, type). §2 shared components. §3 rendering + a11y.
+Home_Visual_Spec_v3_1    ← Home screen layout only.
 Module specs                        ← Consume Component Registry. Module-specific behavior.
 Build instructions                  ← Per-module engineer handoff.
 08-skills/UX_Agent_Skills_v1.0      ← Design doctrine. Apply everywhere.
@@ -63,7 +63,7 @@ Output: Token file + 8 shared components
 
 Extract ALL values from Component Registry §1 into a single Kotlin tokens file.
 
-Source: `02-home/CSP_App_Component_Registry_v1_0.md` → Section 1. Theme Token Sheet.
+Source: `02-home/CSP_App_Component_Registry_v1_1.md` → Section 1. Theme Token Sheet.
 
 What to extract:
 
@@ -154,7 +154,7 @@ Labels: 05-assurance-strip/assurance_strip_labels_v1.0_hi_en.json (76 keys)
 Duration: 4-5 days
 Dependencies: Phase 0 + Phase 1
 Output: Install cards on feed + drilldown + 3 action sheets
-Source: 03-install/Install_Flow_Visual_Spec_v1.4.md
+Source: 03-install/Install_Flow_Visual_Spec_v1.5.md
 Build ref: 03-install/Install_Flow_Build_Instructions_v1.4.md
 Labels: 03-install/install_labels_v1.4_hi_en.json (49 keys)
 ```
@@ -187,7 +187,7 @@ Labels: 03-install/install_labels_v1.4_hi_en.json (49 keys)
 Duration: 4-5 days
 Dependencies: Phase 0 + Phase 1
 Output: Restore cards on feed + drilldown (2 variants) + 2 action sheets
-Source: 04-restore/Restore_Flow_Visual_Spec_v1.0.md
+Source: 04-restore/Restore_Flow_Visual_Spec_v1.1.md
 Build ref: 04-restore/Restore_Flow_Build_Instructions_v1.0.md
 Labels: 04-restore/restore_labels_v1.0_hi_en.json (42 keys)
 ```
@@ -345,16 +345,16 @@ After each phase, the agent runs the test cases from the build instructions:
 
 | Phase | Files to read |
 |---|---|
-| 0 | `02-home/CSP_App_Component_Registry_v1_0.md` (§1 only, §2), `01-foundation/Brand_Guardrails_v1.1.md` |
-| 1 | `02-home/CSP_App_Component_Registry_v1_0.md` (§2.1, §2.5, §2.10) |
+| 0 | `02-home/CSP_App_Component_Registry_v1_1.md` (§1 only, §2), `01-foundation/Brand_Guardrails_v1.1.md` |
+| 1 | `02-home/CSP_App_Component_Registry_v1_1.md` (§2.1, §2.5, §2.10) |
 | 2 | `05-assurance-strip/Assurance_Strip_Visual_Spec_v1.0.md`, `05-assurance-strip/Assurance_Strip_Build_Instructions_v1.0.md`, `05-assurance-strip/assurance_strip_labels_v1.0_hi_en.json` |
-| 3 | `03-install/Install_Flow_Visual_Spec_v1.4.md`, `03-install/Install_Flow_Build_Instructions_v1.4.md`, `03-install/install_labels_v1.4_hi_en.json` |
-| 4 | `04-restore/Restore_Flow_Visual_Spec_v1.0.md`, `04-restore/Restore_Flow_Build_Instructions_v1.0.md`, `04-restore/restore_labels_v1.0_hi_en.json` |
-| 5 | `02-home/CSP_App_Component_Registry_v1_0.md` (§2.4, §2.8, §12) |
+| 3 | `03-install/Install_Flow_Visual_Spec_v1.5.md`, `03-install/Install_Flow_Build_Instructions_v1.4.md`, `03-install/install_labels_v1.4_hi_en.json` |
+| 4 | `04-restore/Restore_Flow_Visual_Spec_v1.1.md`, `04-restore/Restore_Flow_Build_Instructions_v1.0.md`, `04-restore/restore_labels_v1.0_hi_en.json` |
+| 5 | `02-home/CSP_App_Component_Registry_v1_1.md` (§2.4, §2.8, §12) |
 | 6 | `06-netbox/NetBox_Visual_Spec_v2.2_FROZEN.md`, `06-netbox/netbox_labels_v1.2_hi_en.json` |
 | 7 | `07-wallet/Wallet_Visual_Spec_v1.2_LOCKED.md`, `07-wallet/wallet_labels_v1.2_hi_en.json` |
 
-**Always also read:** `README.md` (authority chain), `02-home/CSP_App_Component_Registry_v1_0.md` (shared patterns — Component Registry is consumed by EVERY phase).
+**Always also read:** `README.md` (authority chain), `02-home/CSP_App_Component_Registry_v1_1.md` (shared patterns — Component Registry is consumed by EVERY phase).
 
 ---
 

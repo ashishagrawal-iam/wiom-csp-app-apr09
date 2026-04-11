@@ -1,5 +1,6 @@
 package com.wiom.csp.feature.wallet.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,8 +23,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
@@ -63,9 +64,20 @@ fun WalletHomeScreen(
     navController: NavController,
     viewModel: WalletViewModel = hiltViewModel(),
 ) {
-    val homeState by viewModel.homeState.collectAsState()
-    val actorRole by viewModel.actorRole.collectAsState()
-    val toastMessage by viewModel.toastMessage.collectAsState()
+    val homeState by viewModel.homeState.collectAsStateWithLifecycle()
+    val actorRole by viewModel.actorRole.collectAsStateWithLifecycle()
+    val toastMessage by viewModel.toastMessage.collectAsStateWithLifecycle()
+
+    // ENG-12 fix (retry): system back must always return to Home, not close the app.
+    // The drawer navigates into a nested graph ("wallet_graph"), and back-stack bubbling
+    // through the graph entry is unreliable across Compose Navigation versions. BackHandler
+    // here is explicit and version-independent.
+    BackHandler {
+        navController.popBackStack(
+            route = com.wiom.csp.core.common.navigation.AppRoutes.HOME,
+            inclusive = false,
+        )
+    }
 
     Scaffold(
         topBar = {

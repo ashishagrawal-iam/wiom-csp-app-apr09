@@ -1,13 +1,13 @@
 # Phase 1: Home Shell + Generic Renderers
 
 ## Read
-1. `docs/phase-0/CSP_App_Component_Registry_v1_0.md` — §2 (Shared Components: Header, CTA atoms, Card, Banner, Toast, ActionSheet, Type Icons, State Icons, Empty States)
-2. `docs/phase-1/Home_Visual_Spec_v3_0_Refactored.md` — Home screen layout, Assurance Strip, Task Card, Batch, Drilldown, Interaction Rules. Key:
-   - CTA execution modes (DIRECT / ACTION_SHEET / DRILLDOWN_REQUIRED)
-   - Card morphing, optimistic rollback + toast
-   - Passive, time-limited, backward transitions
-   - Type icons, zero secondary CTA, card lifecycle, timer stacking
-   - "देखें ›", drilldown hierarchy
+1. `docs/phase-0/CSP_App_Component_Registry_v1_1.md` — §2 (Shared Components: Header, CTA atoms, Card, Banner, Toast, ActionSheet, Type Icons, State Icons, Empty States)
+2. `docs/phase-1/Home_Visual_Spec_v3_1.md` — Home screen layout, Assurance Strip, Task Card, Batch, Drilldown, Interaction Rules. Key:
+   - Card = 2 lines (identity + context/urgency), no CTA on card, tap → drilldown
+   - Update badge `(N)`, no passive/active distinction, no auto-dismiss
+   - Card morphing, backward transitions
+   - Type icons, card lifecycle, timer stacking
+   - Drilldown hierarchy (read-only bottom sheet vs full-screen action drilldown)
    - Assurance Strip = 2×2 grid
 3. `skills/android-rendering/SKILL.md` — 6 build rules
 4. `skills/android-generating-ui/SKILL.md` — composable patterns

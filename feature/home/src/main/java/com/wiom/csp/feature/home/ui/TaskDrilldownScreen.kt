@@ -33,7 +33,7 @@ fun TaskDrilldownScreen(
     installExecutors: List<ExecutorInfo> = emptyList(),
     onBack: () -> Unit,
     onSlotSubmitted: (String) -> Unit = {},
-    onExecutorAssigned: (String) -> Unit = {},
+    onExecutorAssigned: (String, String, Boolean) -> Unit = { _, _, _ -> },  // taskId, executorName, isSelf
     onExitConfirmed: (String) -> Unit = {},
 ) {
     val typeLabel = when (task.taskType) {
@@ -99,17 +99,19 @@ fun TaskDrilldownScreen(
 
     WiomToast(message = toastMessage, onDismiss = { toastMessage = null })
 
+    // Action sheets — CSP stays inside drilldown after action. No auto-back.
+    // Sheet closes → drilldown shows updated state → CSP presses back when ready.
     if (showSlotSheet) {
         SlotProposalSheet(
             onDismiss = { showSlotSheet = false },
-            onSubmit = { _, _, _, _ -> showSlotSheet = false; onSlotSubmitted(task.id); onBack() },
+            onSubmit = { _, _, _, _ -> showSlotSheet = false; onSlotSubmitted(task.id) },
         )
     }
     if (showExecutorSheet) {
         ExecutorAssignmentSheet(
             executors = installExecutors.map { ExecutorData(it.id, it.name, it.isSelf) },
             onDismiss = { showExecutorSheet = false },
-            onAssign = { showExecutorSheet = false; onExecutorAssigned(task.id); onBack() },
+            onAssign = { executor -> showExecutorSheet = false; onExecutorAssigned(task.id, executor.name, executor.isSelf) },
         )
     }
     if (showExitSheet) {
@@ -121,7 +123,7 @@ fun TaskDrilldownScreen(
     if (showDiagnoseSheet) {
         DiagnoseFaultSheet(
             onDismiss = { showDiagnoseSheet = false },
-            onSubmit = { _, _ -> showDiagnoseSheet = false; onBack() },
+            onSubmit = { _, _ -> showDiagnoseSheet = false },
         )
     }
 }

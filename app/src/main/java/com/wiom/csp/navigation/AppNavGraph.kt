@@ -10,6 +10,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.wiom.csp.core.common.navigation.AppRoutes
+import com.wiom.csp.feature.auth.navigation.AUTH_GRAPH_ROUTE
+import com.wiom.csp.feature.auth.navigation.authNavGraph
 import com.wiom.csp.feature.home.ui.HomeScreen
 import com.wiom.csp.feature.home.ui.HomeUiState
 import com.wiom.csp.feature.home.ui.TaskDrilldownScreen
@@ -23,14 +25,29 @@ import com.wiom.csp.feature.support.navigation.supportNavGraph
 import com.wiom.csp.feature.wallet.navigation.walletNavGraph
 
 @Composable
-fun AppNavGraph(navController: NavHostController) {
+fun AppNavGraph(
+    navController: NavHostController,
+    isLoggedIn: Boolean,
+) {
+    val startDestination = if (isLoggedIn) AppRoutes.HOME else AUTH_GRAPH_ROUTE
+
     // Shared HomeViewModel scoped to nav graph so drilldown can call state machine
     val homeViewModel: HomeViewModel = hiltViewModel()
 
     NavHost(
         navController = navController,
-        startDestination = AppRoutes.HOME,
+        startDestination = startDestination,
     ) {
+        // Auth flow — entry point when not logged in
+        authNavGraph(
+            navController = navController,
+            onAuthenticated = {
+                navController.navigate(AppRoutes.HOME) {
+                    popUpTo(AUTH_GRAPH_ROUTE) { inclusive = true }
+                }
+            },
+        )
+
         composable(AppRoutes.HOME) {
             HomeScreen(
                 navController = navController,
@@ -51,17 +68,20 @@ fun AppNavGraph(navController: NavHostController) {
             val selectedTask by homeViewModel.selectedTask.collectAsStateWithLifecycle()
             val uiState by homeViewModel.uiState.collectAsStateWithLifecycle()
             val installExecutors = (uiState as? HomeUiState.Success)?.installExecutors ?: emptyList()
-            val task = selectedTask
-            if (task != null) {
+            // Observe live task from the list — not the snapshot.
+            // After morph, the task in the list is updated; drilldown re-renders.
+            val taskId = selectedTask?.id
+            val liveTask = (uiState as? HomeUiState.Success)?.tasks?.find { it.id == taskId } ?: selectedTask
+            if (liveTask != null) {
                 TaskDrilldownScreen(
-                    task = task,
+                    task = liveTask,
                     installExecutors = installExecutors,
                     onBack = {
                         homeViewModel.onDismissTaskDrilldown()
                         navController.popBackStack()
                     },
                     onSlotSubmitted = { id -> homeViewModel.onSlotSubmitted(id) },
-                    onExecutorAssigned = { id -> homeViewModel.onExecutorAssigned(id) },
+                    onExecutorAssigned = { id, name, isSelf -> homeViewModel.onExecutorAssigned(id, name, isSelf) },
                     onExitConfirmed = { id -> homeViewModel.onExitConfirmed(id) },
                 )
             }

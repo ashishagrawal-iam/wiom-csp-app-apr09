@@ -15,7 +15,7 @@ repository: N/A (uses HomeViewModel — card flow, not independent module)
 |---|---|
 | v1 | InstallDrilldownContent (location, scheduling with slot badges, executor, deadline, contact, timeline, exit link) |
 | v2 | SlotProposalSheet, ExecutorAssignmentSheet, ExitReasonSheet |
-| v3 | CTA routing by execution mode, state machine (AWAITING_SLOT → SLOT_CONFIRMED → SCHEDULED → IN_PROGRESS), card morphing |
+| v3 | CTA routing by execution mode, state machine (AWAITING_SLOT → SLOT_CONFIRMED → SCHEDULED → IN_PROGRESS), card morphing. **Note: v1.5 spec removes CTA from cards — code needs update.** |
 
 ## Known Issues
 - Hardcoded Hindi removed from UI composables — all from labels JSON
