@@ -134,6 +134,18 @@ grep -A5 'fun provide' core/ -rn --include="*.kt" | grep 'getSharedPreferences\|
 
 # 9. No direct analytics/logging SDK imports in feature modules (must use AnalyticsTracker + Timber)
 grep -rn 'import com.clevertap\|import com.google.firebase.analytics\|import com.google.firebase.crashlytics\|import android.util.Log' feature/ --include="*.kt" && echo "FAIL: direct SDK import in feature — use AnalyticsTracker or Timber" || echo "PASS"
+
+# 10. Repository flows must have flowOn(Dispatchers.IO) — no main-thread I/O
+for f in $(grep -rl 'fun.*Flow<' core/data/ --include="*.kt" 2>/dev/null); do
+    grep -q 'fun.*Flow<' "$f" && ! grep -q 'flowOn' "$f" && echo "FAIL: $f has Flow functions without flowOn(Dispatchers.IO)"
+done
+echo "CHECK 10 DONE"
+
+# 11. No Column + verticalScroll in screen files (use LazyColumn)
+grep -rl 'verticalScroll' feature/ --include="*Screen.kt" --include="*Content.kt" 2>/dev/null && echo "FAIL: verticalScroll in screen file — use LazyColumn" || echo "PASS"
+
+# 12. No animateContentSize on list/row items
+grep -rn 'animateContentSize' feature/ --include="*.kt" | grep -i 'Row\|Item\|Entry\|Card' && echo "FAIL: animateContentSize on list item — causes layout thrashing" || echo "PASS"
 ```
 
 **Why this exists:** Agent prompts said "follow rules" and "read skills" but agents didn't run verification. Hardcoded Hindi, empty lambdas, and layout mismatches went undetected because checks were described in skills but never executed.

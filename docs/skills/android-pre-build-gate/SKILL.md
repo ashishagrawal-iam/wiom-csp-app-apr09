@@ -108,13 +108,44 @@ done
 echo "CHECK 6 DONE"
 ```
 
+### Check 7: Repository flows have flowOn(Dispatchers.IO) (Rule 12)
+
+```bash
+# Every Flow-returning function in a repository must have flowOn
+violations=0
+for f in $(grep -rl 'fun.*Flow<' core/data/ --include="*.kt" 2>/dev/null); do
+    missing=$(grep -n 'fun.*Flow<' "$f" | while read line; do
+        linenum=$(echo "$line" | cut -d: -f1)
+        # Check if flowOn appears anywhere in the function body (next 20 lines)
+        tail -n +"$linenum" "$f" | head -20 | grep -q 'flowOn' || echo "$f:$linenum"
+    done)
+    if [ -n "$missing" ]; then
+        echo "BLOCKED — Flow without flowOn: $missing"
+        violations=1
+    fi
+done
+[ "$violations" -eq 0 ] && echo "CHECK 7 PASSED: All repository flows have flowOn(Dispatchers.IO)"
+```
+
+### Check 8: No Column + verticalScroll in screen files (Rule 14)
+
+```bash
+grep -rl 'verticalScroll' feature/ --include="*Screen.kt" --include="*Content.kt" 2>/dev/null && echo "BLOCKED — verticalScroll found in screen file. Use LazyColumn for screens with multiple cards." || echo "CHECK 8 PASSED: No verticalScroll in screen files"
+```
+
+### Check 9: No animateContentSize on list items (Rule 15)
+
+```bash
+grep -rn 'animateContentSize' feature/ --include="*.kt" | grep -i 'Row\|Item\|Entry\|Card' && echo "BLOCKED — animateContentSize on list/row item causes layout thrashing" || echo "CHECK 9 PASSED: No animateContentSize on list items"
+```
+
 ---
 
 ## Agent Workflow (mandatory)
 
 ```
 1. Write/modify code
-2. Run ALL 6 checks above
+2. Run ALL 9 checks above
 3. Fix every BLOCKED violation
 4. Re-run checks — all must PASS
 5. ONLY THEN: ./gradlew assembleDebug
