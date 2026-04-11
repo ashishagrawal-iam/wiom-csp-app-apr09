@@ -38,6 +38,7 @@ fun ConnectionsDrilldown(
     activeCount: Int,
     totalCount: Int,
     onDismiss: () -> Unit,
+    onConnectionRowClick: (ConnectionRow) -> Unit = {},  // ENG-07 fix
 ) {
     val expandedGroup = remember { mutableStateOf("Active") }
 
@@ -81,7 +82,10 @@ fun ConnectionsDrilldown(
                     if (index > 0) {
                         Divider(color = WiomColors.strokePrimary, thickness = 1.dp)
                     }
-                    ConnectionRowItem(row = row)
+                    ConnectionRowItem(
+                        row = row,
+                        onClick = { onConnectionRowClick(row) },
+                    )
                 }
                 if (group.connections.size > 20) {
                     Text(
@@ -109,7 +113,10 @@ fun ConnectionsDrilldown(
 }
 
 @Composable
-private fun ConnectionRowItem(row: ConnectionRow) {
+private fun ConnectionRowItem(
+    row: ConnectionRow,
+    onClick: () -> Unit,
+) {
     val statusColor = when (row.statusColor) {
         "warning" -> WiomColors.stateWarning
         "info" -> WiomColors.stateInfo
@@ -117,10 +124,22 @@ private fun ConnectionRowItem(row: ConnectionRow) {
         else -> WiomColors.textPrimary
     }
 
-    Row(
-        modifier = Modifier
+    // ENG-07 fix: row is clickable only when it has an active task (deterministic destination).
+    // Per §2.14 Navigate Chevron rule: chevron shown = row MUST be clickable.
+    // Material 3 ripple appears automatically on .clickable().
+    val rowModifier = if (row.hasActiveTask) {
+        Modifier
             .fillMaxWidth()
-            .padding(vertical = WiomSpacing.sm),
+            .clickable(onClick = onClick)
+            .padding(vertical = WiomSpacing.sm)
+    } else {
+        Modifier
+            .fillMaxWidth()
+            .padding(vertical = WiomSpacing.sm)
+    }
+
+    Row(
+        modifier = rowModifier,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -135,10 +154,11 @@ private fun ConnectionRowItem(row: ConnectionRow) {
             color = statusColor,
         )
         if (row.hasActiveTask) {
+            // §2.14 Navigate Chevron: 20dp, text.hint
             Icon(
                 imageVector = Icons.Filled.ChevronRight,
-                contentDescription = null,
-                tint = WiomColors.textSecondary,
+                contentDescription = "Open task",
+                tint = WiomColors.textHint,
                 modifier = Modifier
                     .size(20.dp)
                     .padding(start = WiomSpacing.xs),

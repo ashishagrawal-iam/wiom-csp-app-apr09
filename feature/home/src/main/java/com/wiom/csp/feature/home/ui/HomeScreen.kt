@@ -81,7 +81,16 @@ fun HomeScreen(
                                 scope.launch { drawerState.close() }
                                 val route = item.route
                                 if (route != null && navController != null) {
-                                    navController.navigate(route)
+                                    // ENG-12 fix: Material 3 standard drawer navigation pattern.
+                                    // Without these options, pressing back from a drawer module
+                                    // (wallet/netbox) closes the app instead of returning to home.
+                                    navController.navigate(route) {
+                                        popUpTo(navController.graph.startDestinationId) {
+                                            saveState = true
+                                        }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
                                 }
                             },
                         )
@@ -205,6 +214,7 @@ fun HomeScreen(
                         activeCount = 45,
                         totalCount = 51,
                         onDismiss = viewModel::onDismissDrilldown,
+                        onConnectionRowClick = { row -> viewModel.onConnectionRowClick(row) },
                     )
                     "earnings" -> if (state.earningsData != null) EarningsDrilldown(
                         data = state.earningsData!!,

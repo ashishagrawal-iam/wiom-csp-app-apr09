@@ -119,6 +119,8 @@ class CachingTaskRepository @Inject constructor(
         feedMetaCache.value = feed
 
         // Write to Room — triggers observeAll() Flow emission → UI re-renders
+        // Clear first so stale cached tasks (from previous app versions) are removed.
+        taskDao.deleteAll()
         val entities = feed.tasks.map { task ->
             TaskEntity(
                 id = task.id,

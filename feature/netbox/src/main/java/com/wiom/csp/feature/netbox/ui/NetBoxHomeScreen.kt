@@ -1,5 +1,6 @@
 package com.wiom.csp.feature.netbox.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -64,6 +65,16 @@ fun NetBoxHomeScreen(
     viewModel: NetBoxViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.homeState.collectAsStateWithLifecycle()
+
+    // ENG-12 fix (retry): system back must always return to Home, not close the app.
+    // The drawer navigates into a nested graph ("netbox_graph"), and back-stack bubbling
+    // through the graph entry is unreliable across Compose Navigation versions.
+    BackHandler {
+        navController.popBackStack(
+            route = com.wiom.csp.core.common.navigation.AppRoutes.HOME,
+            inclusive = false,
+        )
+    }
 
     NetBoxHomeContent(
         uiState = uiState,

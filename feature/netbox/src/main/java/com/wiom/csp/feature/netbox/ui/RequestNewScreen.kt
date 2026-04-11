@@ -1,6 +1,7 @@
 package com.wiom.csp.feature.netbox.ui
 
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -207,11 +208,17 @@ fun RequestNewScreen(
 
                     Spacer(Modifier.height(WiomSpacing.sm))
 
-                    // Pay deposit hint
+                    // Pay deposit link — tappable (ENG-08 fix).
+                    // Navigates to Wallet deposit screen. Hardcoded route string because
+                    // feature modules should not directly depend on other feature modules.
+                    // Material 3 ripple appears automatically via .clickable().
                     Text(
                         text = WiomLabels.get("request.payDeposit"),
                         style = WiomTextStyle.bodySmall,
                         color = WiomColors.brandPrimary,
+                        modifier = Modifier.clickable {
+                            navController.navigate("wallet_deposit")
+                        },
                     )
                 }
             }
