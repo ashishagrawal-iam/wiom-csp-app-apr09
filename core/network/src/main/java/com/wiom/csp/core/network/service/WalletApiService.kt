@@ -53,11 +53,13 @@ interface WalletApiService {
 @Serializable
 data class WithdrawRequest(
     @SerialName("amount_paise") val amountPaise: Long,
+    @SerialName("idempotency_key") val idempotencyKey: String,
 )
 
 @Serializable
 data class TransferRequest(
     @SerialName("amount_paise") val amountPaise: Long,
+    @SerialName("idempotency_key") val idempotencyKey: String,
 )
 
 // ── §1.1 wallet/home API response (SC nests cycle/eligibility inside wallet) ──

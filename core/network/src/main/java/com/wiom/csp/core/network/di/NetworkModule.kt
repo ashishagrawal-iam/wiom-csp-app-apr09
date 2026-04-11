@@ -1,12 +1,20 @@
 package com.wiom.csp.core.network.di
 
+import android.content.Context
 import com.wiom.csp.core.network.BuildConfig
+import com.wiom.csp.core.network.service.AuthApiService
+import com.wiom.csp.core.network.service.HomeApiService
+import com.wiom.csp.core.network.service.NetBoxApiService
 import com.wiom.csp.core.network.service.WalletApiService
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.serialization.json.Json
+import com.chuckerteam.chucker.api.ChuckerInterceptor
+import com.wiom.csp.core.network.interceptor.IdempotencyInterceptor
+import android.content.SharedPreferences
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -21,10 +29,6 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
 
-    // Hardcoded QA token — will be replaced with SessionManager (see TODO.md #1)
-    private const val AUTH_TOKEN =
-        "eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJyYWh1bC5uaWpoYXdhbkB3aW9tLmluIiwiY3NwSWQiOiJjNWEwMDAwMS0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJpZGVudGl0eSI6InJhaHVsLm5pamhhd2FuQHdpb20uaW4iLCJ0ZW5hbnQiOiJwYXJ0bmVyIiwidXNlcklkIjoicmFodWwubmlqaGF3YW5Ad2lvbS5pbiIsInJvbGVzIjpbIk9XTkVSIl0sInR5cGUiOiJVU0VSIiwiaXNzIjoiY3NwLWdhdGV3YXkiLCJleHAiOjE3NzgzMzMzMzUsImlhdCI6MTc3NTc0MTMzNX0.fwQWqQWsjqGAvvzw7MVw35aPi67AxCCmc59Uk0AWXpgWNc0OMa97avL77XajkEwuDXe_UoyyVe3IvsulxQMP89_leH0l7U_pYrvJvb7SE_itTGnaQDLy55HXcsn29SKSavs-iT4o2SctC4kAwJG81UG1xszRFoaE3U2OqmEIFa-MtxTGsWYJ3j_A2Z7QcJEI6PigsSEbPm1EQgW7Om13Ii3_vQI847B07kptTM4L_twK6DsTpPgyYZ5kNghKXbaOzsIivJK_VQxXS2u2DBDSQpDhiEMg7BRz7OrJ6-6A4qgt5hLjkdLDDxVcrLrivhWu2qO_hGdPakXX1f0A5mMi5A"
-
     @Provides
     @Singleton
     fun provideJson(): Json = Json {
@@ -34,22 +38,36 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideAuthInterceptor(): Interceptor = Interceptor { chain ->
-        val request = chain.request().newBuilder()
-            .addHeader("Authorization", "Bearer $AUTH_TOKEN")
-            .build()
-        chain.proceed(request)
+    @Named("session")
+    fun provideSessionPrefs(@ApplicationContext context: Context): SharedPreferences =
+        context.getSharedPreferences("session", Context.MODE_PRIVATE)
+
+    // Token is read fresh on every request so token rotation is picked up without restart.
+    @Provides
+    @Singleton
+    fun provideAuthInterceptor(@Named("session") prefs: SharedPreferences): Interceptor = Interceptor { chain ->
+        val token = prefs.getString("auth_token", null)
+        val builder = chain.request().newBuilder()
+        if (token != null) {
+            builder.addHeader("Authorization", "Bearer $token")
+        }
+        chain.proceed(builder.build())
     }
 
     @Provides
     @Singleton
-    fun provideOkHttpClient(authInterceptor: Interceptor): OkHttpClient = OkHttpClient.Builder()
+    fun provideOkHttpClient(
+        authInterceptor: Interceptor,
+        @ApplicationContext context: Context,
+    ): OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(30, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
         .writeTimeout(30, TimeUnit.SECONDS)
         .addInterceptor(authInterceptor)
+        .addInterceptor(IdempotencyInterceptor())
         .apply {
             if (BuildConfig.DEBUG) {
+                addInterceptor(ChuckerInterceptor.Builder(context).build())
                 addInterceptor(
                     HttpLoggingInterceptor().apply {
                         level = HttpLoggingInterceptor.Level.BODY
@@ -75,4 +93,19 @@ object NetworkModule {
     @Singleton
     fun provideWalletApiService(retrofit: Retrofit): WalletApiService =
         retrofit.create(WalletApiService::class.java)
+
+    @Provides
+    @Singleton
+    fun provideAuthApiService(retrofit: Retrofit): AuthApiService =
+        retrofit.create(AuthApiService::class.java)
+
+    @Provides
+    @Singleton
+    fun provideNetBoxApiService(retrofit: Retrofit): NetBoxApiService =
+        retrofit.create(NetBoxApiService::class.java)
+
+    @Provides
+    @Singleton
+    fun provideHomeApiService(retrofit: Retrofit): HomeApiService =
+        retrofit.create(HomeApiService::class.java)
 }

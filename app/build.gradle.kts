@@ -60,6 +60,8 @@ android {
         debug {
             isMinifyEnabled = false
             signingConfig = signingConfigs.getByName("debug")
+            // Debug always hits QA — overrides any flavor's BASE_URL
+            buildConfigField("String", "BASE_URL", "\"https://csp-gateway-service-qa.i2e1agents.in/\"")
         }
         release {
             isMinifyEnabled = true
@@ -83,10 +85,12 @@ dependencies {
     implementation(project(":core:model"))
     implementation(project(":core:data"))
     implementation(project(":core:network"))
+    implementation(libs.clevertap.android.sdk)
     implementation(project(":core:database"))
     implementation(project(":feature:home"))
     implementation(project(":feature:netbox"))
     implementation(project(":feature:wallet"))
+    implementation(project(":feature:auth"))
 
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)

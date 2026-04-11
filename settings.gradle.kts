@@ -23,4 +23,5 @@ include(
     ":feature:home",
     ":feature:netbox",
     ":feature:wallet",
+    ":feature:auth",
 )

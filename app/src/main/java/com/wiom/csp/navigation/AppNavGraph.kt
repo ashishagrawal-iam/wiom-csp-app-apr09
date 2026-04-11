@@ -10,6 +10,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.wiom.csp.core.common.navigation.AppRoutes
+import com.wiom.csp.feature.auth.navigation.AUTH_GRAPH_ROUTE
+import com.wiom.csp.feature.auth.navigation.authNavGraph
 import com.wiom.csp.feature.home.ui.HomeScreen
 import com.wiom.csp.feature.home.ui.HomeUiState
 import com.wiom.csp.feature.home.ui.TaskDrilldownScreen
@@ -18,14 +20,29 @@ import com.wiom.csp.feature.netbox.navigation.netBoxNavGraph
 import com.wiom.csp.feature.wallet.navigation.walletNavGraph
 
 @Composable
-fun AppNavGraph(navController: NavHostController) {
+fun AppNavGraph(
+    navController: NavHostController,
+    isLoggedIn: Boolean,
+) {
+    val startDestination = if (isLoggedIn) AppRoutes.HOME else AUTH_GRAPH_ROUTE
+
     // Shared HomeViewModel scoped to nav graph so drilldown can call state machine
     val homeViewModel: HomeViewModel = hiltViewModel()
 
     NavHost(
         navController = navController,
-        startDestination = AppRoutes.HOME,
+        startDestination = startDestination,
     ) {
+        // Auth flow — entry point when not logged in
+        authNavGraph(
+            navController = navController,
+            onAuthenticated = {
+                navController.navigate(AppRoutes.HOME) {
+                    popUpTo(AUTH_GRAPH_ROUTE) { inclusive = true }
+                }
+            },
+        )
+
         composable(AppRoutes.HOME) {
             HomeScreen(
                 navController = navController,

@@ -92,7 +92,7 @@ class NetBoxViewModel @Inject constructor(
                             returnableCount = data.returnableCount,
                             deployedCount = data.deployedCount,
                             hasActiveOrder = data.activeOrder != null,
-                            isOwner = true,
+                            isOwner = data.isOwner,
                         )
                         // Derived states from home data
                         _batchState.value = BatchSelectionState(

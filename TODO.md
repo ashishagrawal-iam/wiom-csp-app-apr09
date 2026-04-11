@@ -1,6 +1,6 @@
 # TODO — Production Readiness Stubs & Pending Items
 
-**Last updated:** April 10, 2026
+**Last updated:** April 10, 2026 (rev 2)
 **Repo:** satyamdarmora/wiom-csp-app-apr09
 
 ---
@@ -180,6 +180,111 @@ These are fully wired in the UI. The code runs. They're neutered only because mo
 - New states (DELEGATED_*, VERIFICATION_PENDING, RESOLVED) need label keys in `home_labels_hi_en.json`
 - Keys: `reason.delegated`, `reason.delegated_working`, `reason.delegated_overdue`, `reason.verifying`, `reason.resolved`
 - **Action:** Add to JSON before next APK
+
+---
+
+---
+
+## CODE QUALITY — Fix before release
+
+### 25. collectAsState → collectAsStateWithLifecycle (Wallet module)
+- **Problem:** All 8 Wallet screens use `.collectAsState()` instead of `.collectAsStateWithLifecycle()`. This keeps the Flow active even when the screen is in the background (e.g. screen off, app backgrounded), causing unnecessary work and potential state delivery to an invisible UI.
+- **Affected files:**
+  - `WalletHomeScreen.kt` — `homeState`, `actorRole`, `toastMessage`
+  - `WalletLedgerScreen.kt` — `ledgerState`, `currentFilter`
+  - `BankAccountScreen.kt` — `bankState`, `actorRole`
+  - `DepositDetailScreen.kt` — `depositState`, `homeState`
+  - `WithdrawFlowScreen.kt` — `state`
+  - `TransferFlowScreen.kt` — `state`
+  - `AddBankFlowScreen.kt` — `state`
+  - `DeactivateBankSheet.kt` — `state`
+- **Action:** Replace all `.collectAsState()` calls with `.collectAsStateWithLifecycle()`. Home and NetBox modules already do this correctly.
+
+---
+
+## MANIFEST — Missing permissions
+
+### 26. POST_NOTIFICATIONS permission (Android 13+)
+- **File:** `app/src/main/AndroidManifest.xml`
+- **Current:** Only `INTERNET` is declared.
+- **Problem:** `WiomFirebaseMessagingService` attempts to show local notifications. On Android 13+ (API 33+), this requires a runtime-requestable permission. The service already has a `SecurityException` catch (line 89-91) indicating awareness — but the permission is not declared, so the catch fires silently every time.
+- **Action:** Add `<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>`. Request it at runtime on first app open (or before first meaningful notification moment).
+
+### 27. ACCESS_NETWORK_STATE permission
+- **File:** `app/src/main/AndroidManifest.xml`
+- **Problem:** The app needs to check connectivity before making API calls and to drive the "No Network" UI state (open item). `ConnectivityManager.getNetworkCapabilities()` requires this permission.
+- **Action:** Add `<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>`.
+
+---
+
+## ARCHITECTURE — Dependency hygiene
+
+### 28. Transitive dependency leak: core:network exposed via core:data
+- **File:** `core/data/build.gradle.kts` (line 21)
+- **Current:** `api(project(":core:network"))` — leaks all Retrofit service interfaces transitively to every module that depends on `core:data` (i.e. all feature modules).
+- **Risk:** Feature modules can currently import and call `WalletApiService` directly, bypassing the repository layer. This won't cause a runtime crash today but breaks the architectural contract.
+- **Action:** Change to `implementation(project(":core:network"))`. Feature modules that need network-adjacent types should receive them through repository return types only.
+
+---
+
+## FEATURES — Not yet built (continued)
+
+### 29. Deep links
+- **Files:** `app/src/main/AndroidManifest.xml`, `app/.../navigation/AppNavGraph.kt`
+- **Current:** Only `MAIN/LAUNCHER` intent filter. No `android:autoVerify`, no `https` scheme intent filter. NavGraph has no `deepLinks` parameter on any `composable()` call.
+- **Needed for:** FCM notification taps (open specific task drilldown), potential agent-to-CSP share links.
+- **Action:** Add `<intent-filter android:autoVerify="true">` with `https` scheme to `MainActivity`. Add `navDeepLink { uriPattern = "..." }` to relevant composable destinations in `AppNavGraph`.
+
+### 30. Background sync worker (WorkManager) — offline queue replay
+- **Depends on:** #14 (PendingActionEntity wired), #5/#6 (real API endpoints)
+- **Current:** No background sync mechanism exists. Pending actions (once wired) have no replay path when network returns.
+- **Action:** Implement a `SyncWorker` (WorkManager `CoroutineWorker`) that: reads `PendingActionDao.getAll()` → dispatches each to the appropriate API → deletes on success → retries with exponential backoff on failure. Schedule with `Constraints.Builder().setRequiredNetworkType(CONNECTED)` so it triggers automatically when network is restored.
+- **Note:** A Foreground Service is NOT needed for this. WorkManager handles it correctly within OS battery and background execution limits. A Foreground Service becomes relevant only when file upload (Install proof photos) lands — that's a separate item.
+
+### 31. Error states — shared Visual Spec + composables
+- **Current:** Error handling is inconsistent across modules. `HomeUiState.Error` is never triggered. Wallet emits per-call errors with no consistent UI treatment. NetBox has no error states.
+- **Action:** Define a shared Error States Visual Spec (analogous to `WiomTokens`) covering: no-network banner, write-action failure toast, server error with retry, session expired, empty state per module. Add corresponding composables to `core:common/composables/`. This prevents each module spec from defining its own error UI independently.
+
+---
+
+## BUILD & SECURITY — Incomplete items
+
+### 32. ProGuard rules — expand coverage
+- **File:** `app/proguard-rules.pro`
+- **Current:** Only 2 rules — `keepattributes *Annotation*` and `keep kotlinx.serialization.**`. This is insufficient for a release build.
+- **Missing rules for:**
+  - **Retrofit:** Interface methods stripped by R8 without explicit keep rules
+  - **Hilt/Dagger:** Generated component classes need protection
+  - **Room:** Entity and DAO classes
+  - **Firebase:** Crashlytics stack trace restoration requires source mapping upload + keep rules
+  - **Timber:** Can be stripped safely in release (intentional)
+- **Action:** Add rules for each library. Reference each library's official ProGuard documentation. Enable `mappingFileOutput` in release build config for Crashlytics stack deobfuscation.
+
+---
+
+---
+
+## INTEGRATIONS & PLATFORM
+
+### 33. 3rd party integrations
+- Payment gateway, maps, identity verification — not yet identified or scoped.
+- **Action:** List required integrations, confirm SDK choices, add to `libs.versions.toml`.
+
+### 34. 3rd party SDK integration
+- SDKs requiring native setup (e.g. Juspay, Clevertap, Branch) need `Application.onCreate` init, manifest entries, and ProGuard rules.
+- **Action:** Add per-SDK init in `WiomCspApplication.kt`. Do not init in any other class.
+
+### 35. NetBox scan library
+- NetBox device intake/return flows require barcode or QR scanning.
+- **Action:** Evaluate ML Kit Barcode Scanning (`com.google.mlkit:barcode-scanning`) vs ZXing. Add to `feature/netbox` build.gradle only — no other module needs it.
+
+### 36. Permission flow parity
+- `POST_NOTIFICATIONS` is requested on LoginScreen (added). `ACCESS_NETWORK_STATE` is declared but no runtime check exists. Camera permission needed for NetBox scan (#35) has no request flow.
+- **Action:** Audit all `<uses-permission>` entries in `AndroidManifest.xml`. For each, confirm there is a matching runtime request flow with rationale UI.
+
+### 37. Structured logging
+- `Timber` is wired but only used ad-hoc. No consistent log levels, no tag convention, no redaction of PII (phone numbers, tokens) in logs.
+- **Action:** Define a log wrapper in `core/common` that: enforces tag format (`[Module/Class]`), strips PII in release builds, and maps to `Timber.d/e/w` by severity. One-line swap for all existing `Timber.*` calls.
 
 ---
 

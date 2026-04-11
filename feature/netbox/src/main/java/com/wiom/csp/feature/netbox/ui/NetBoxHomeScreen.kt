@@ -209,7 +209,6 @@ fun NetBoxHomeContent(
 
                         // Action window: max 10 cards (Invariant 2)
                         if (uiState.actionableDevices.isEmpty()) {
-                            // Zero-actionable state (§1.7)
                             item {
                                 Column(
                                     modifier = Modifier
@@ -217,16 +216,31 @@ fun NetBoxHomeContent(
                                         .padding(vertical = 48.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                 ) {
-                                    Text(
-                                        text = WiomLabels.get("device.allClear"),
-                                        style = WiomTextStyle.batchCount,
-                                        color = WiomColors.textPrimary,
-                                    )
-                                    Text(
-                                        text = WiomLabels.get("device.allClearSub"),
-                                        style = WiomTextStyle.body,
-                                        color = WiomColors.textSecondary,
-                                    )
+                                    if (uiState.actionableCountTotal > 0) {
+                                        // Server reports actionable devices but none have IDs yet (QA/data sync)
+                                        Text(
+                                            text = WiomLabels.format("device.actionable.count", mapOf("n" to uiState.actionableCountTotal)),
+                                            style = WiomTextStyle.batchCount,
+                                            color = WiomColors.textPrimary,
+                                        )
+                                        Text(
+                                            text = WiomLabels.get("device.actionable.detailsPending"),
+                                            style = WiomTextStyle.body,
+                                            color = WiomColors.textSecondary,
+                                        )
+                                    } else {
+                                        // Genuine zero-actionable state (§1.7)
+                                        Text(
+                                            text = WiomLabels.get("device.allClear"),
+                                            style = WiomTextStyle.batchCount,
+                                            color = WiomColors.textPrimary,
+                                        )
+                                        Text(
+                                            text = WiomLabels.get("device.allClearSub"),
+                                            style = WiomTextStyle.body,
+                                            color = WiomColors.textSecondary,
+                                        )
+                                    }
                                 }
                             }
                         } else {

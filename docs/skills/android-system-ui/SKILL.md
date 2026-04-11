@@ -77,6 +77,43 @@ Scaffold automatically consumes `WindowInsets.systemBars` and exposes them as `p
 
 ---
 
+## Non-Scaffold screens with bottom-anchored content
+
+When a screen uses a raw `Box` or `Column` instead of `Scaffold`, Compose does **not**
+automatically apply navigation bar insets. Any element anchored to the bottom
+(`Alignment.BottomCenter`, `Arrangement.Bottom`) will render behind the gesture nav bar
+unless you add `navigationBarsPadding()` explicitly.
+
+```kotlin
+// ✅ CORRECT — navigationBarsPadding() before any fixed bottom padding
+Box(
+    modifier = Modifier
+        .fillMaxSize()
+        .imePadding(),          // keyboard handling
+) {
+    // scrollable content ...
+
+    TextButton(
+        modifier = Modifier
+            .align(Alignment.BottomCenter)
+            .navigationBarsPadding()        // ← clears the nav bar
+            .padding(bottom = WiomSpacing.lg),
+    ) { ... }
+}
+
+// ❌ WRONG — only fixed padding, nav bar clips the button
+TextButton(
+    modifier = Modifier
+        .align(Alignment.BottomCenter)
+        .padding(bottom = WiomSpacing.lg),
+) { ... }
+```
+
+**Rule:** Any composable positioned at the bottom of a non-Scaffold screen must use
+`.navigationBarsPadding()` before any fixed `padding(bottom = ...)`.
+
+---
+
 ## Bottom Sheets & Overlays
 
 Bottom sheets (`ModalBottomSheet`) handle navigation bar insets automatically when using M3. For custom overlays:

@@ -21,8 +21,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -47,8 +47,8 @@ fun WalletLedgerScreen(
     navController: NavController,
     viewModel: WalletViewModel = hiltViewModel(),
 ) {
-    val ledgerState by viewModel.ledgerState.collectAsState()
-    val currentFilter by viewModel.ledgerFilter.collectAsState()
+    val ledgerState by viewModel.ledgerState.collectAsStateWithLifecycle()
+    val currentFilter by viewModel.ledgerFilter.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
         viewModel.loadLedger()

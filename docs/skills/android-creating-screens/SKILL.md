@@ -158,8 +158,56 @@ private fun <Name>ContentPreview() {
 // In <Feature>Routes.kt
 object <Name>Screen : <Feature>Routes("<name>_screen")
 
-// In <Feature>NavGraph.kt
+// In <Feature>NavGraph.kt — standard screen (own ViewModel)
 composable(<Feature>Routes.<Name>Screen.route) { <Name>Screen(navController) }
+```
+
+### Shared ViewModel scoped to a nested NavGraph
+
+When all screens in a graph share one ViewModel (e.g. WalletViewModel across all wallet screens),
+retrieve the parent back stack entry via `remember(backStackEntry)` — ALWAYS.
+
+**Why:** Without `remember`, `getBackStackEntry` is called on every recomposition.
+Compose fires one final recomposition during the exit animation after the graph is popped.
+At that point the graph route is already off the back stack → `IllegalArgumentException` crash.
+`remember(backStackEntry)` executes the lambda only on first composition and returns the cached
+entry on all subsequent recompositions, including the exit-animation one.
+
+```kotlin
+// In <Feature>NavGraph.kt
+fun NavGraphBuilder.<feature>NavGraph(navController: NavController) {
+    navigation(
+        startDestination = <Feature>Routes.HOME,
+        route = <FEATURE>_GRAPH_ROUTE,
+    ) {
+        composable(route = <Feature>Routes.HOME) { backStackEntry ->
+            // ✅ remember(backStackEntry) — safe across exit-animation recompositions
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(<FEATURE>_GRAPH_ROUTE)
+            }
+            <Feature>HomeScreen(
+                navController = navController,
+                viewModel = hiltViewModel(parentEntry),
+            )
+        }
+
+        composable(route = <Feature>Routes.DETAIL) { backStackEntry ->
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(<FEATURE>_GRAPH_ROUTE)
+            }
+            <Feature>DetailScreen(
+                navController = navController,
+                viewModel = hiltViewModel(parentEntry),
+            )
+        }
+    }
+}
+
+// ❌ WRONG — crashes on back-navigation (exit-animation recomposition)
+composable(route = <Feature>Routes.HOME) { backStackEntry ->
+    val parentEntry = navController.getBackStackEntry(<FEATURE>_GRAPH_ROUTE)
+    ...
+}
 ```
 
 ---
