@@ -1,6 +1,5 @@
 package com.wiom.csp.feature.wallet.ui.components
 
-import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -141,7 +140,6 @@ fun TransactionRow(
             .fillMaxWidth()
             .clickable(onClick = onTap)
             .padding(vertical = WiomSpacing.sm)
-            .animateContentSize()
             .semantics { contentDescription = WiomLabels.get("ledger.row.detailTap") },
     ) {
         Row(

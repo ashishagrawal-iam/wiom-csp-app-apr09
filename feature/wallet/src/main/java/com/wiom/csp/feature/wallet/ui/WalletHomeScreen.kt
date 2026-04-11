@@ -13,9 +13,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.ErrorOutline
@@ -170,78 +169,88 @@ private fun WalletHomeLoaded(
     navController: NavController,
     viewModel: WalletViewModel,
 ) {
-    val scrollState = rememberScrollState()
+    val showBelowFold = data.wallet.state != WalletState.SETTLING && data.wallet.state != WalletState.CLOSED
 
-    Column(
+    LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(scrollState)
             .padding(horizontal = WiomSpacing.lg, vertical = WiomSpacing.lg),
     ) {
         // ── Wallet Card ──
-        WalletCardSection(data = data, actorRole = actorRole, navController = navController, viewModel = viewModel)
-
-        Spacer(Modifier.height(WiomSpacing.lg))
+        item(key = "wallet_card") {
+            WalletCardSection(data = data, actorRole = actorRole, navController = navController, viewModel = viewModel)
+            Spacer(Modifier.height(WiomSpacing.lg))
+        }
 
         // ── Deposit Card ──
-        DepositCardSection(data = data, navController = navController)
+        item(key = "deposit_card") {
+            DepositCardSection(data = data, navController = navController)
+        }
 
         // Below fold: only for ACTIVE, HOLD, FROZEN
-        if (data.wallet.state != WalletState.SETTLING && data.wallet.state != WalletState.CLOSED) {
-            Spacer(Modifier.height(WiomSpacing.lg))
-
+        if (showBelowFold) {
             // ── Recent Activity Card ──
             if (data.recentActivity.isNotEmpty()) {
-                RecentActivityCard(
-                    entries = data.recentActivity,
-                    onViewAll = { navController.navigate(WalletRoutes.LEDGER) },
-                )
-                Spacer(Modifier.height(WiomSpacing.lg))
+                item(key = "recent_activity") {
+                    Spacer(Modifier.height(WiomSpacing.lg))
+                    RecentActivityCard(
+                        entries = data.recentActivity,
+                        onViewAll = { navController.navigate(WalletRoutes.LEDGER) },
+                    )
+                }
             }
 
             // ── Cycle Card ──
-            data.currentCycleSummary?.let { cycle ->
-                CycleCard(cycle = cycle)
-                Spacer(Modifier.height(WiomSpacing.lg))
+            if (data.currentCycleSummary != null) {
+                item(key = "cycle_card") {
+                    Spacer(Modifier.height(WiomSpacing.lg))
+                    CycleCard(cycle = data.currentCycleSummary!!)
+                }
             }
 
             // ── Bank Account Card ──
             if (data.bankAccountSummary.hasActiveAccount) {
-                BankSummaryCard(
-                    data = data,
-                    onViewDetails = { navController.navigate(WalletRoutes.BANK_ACCOUNT) },
-                )
-                Spacer(Modifier.height(WiomSpacing.lg))
+                item(key = "bank_card") {
+                    Spacer(Modifier.height(WiomSpacing.lg))
+                    BankSummaryCard(
+                        data = data,
+                        onViewDetails = { navController.navigate(WalletRoutes.BANK_ACCOUNT) },
+                    )
+                }
             }
 
             // ── Deposit Top-up Nav Link ──
             if (data.wallet.state == WalletState.ACTIVE && data.ctas.transferToDeposit.available) {
                 if (actorRole == ActorRole.OWNER || actorRole == ActorRole.ADMIN) {
-                    DepositTopUpNavLink(
-                        onClick = {
-                            viewModel.initTransfer(
-                                walletBalanceDisplay = data.wallet.balanceDisplay,
-                                walletBalancePaise = data.wallet.balancePaise,
-                                depositBalanceDisplay = data.depositSummary.balanceDisplay,
-                            )
-                            navController.navigate(WalletRoutes.TRANSFER)
-                        },
-                    )
-                    Spacer(Modifier.height(WiomSpacing.lg))
+                    item(key = "topup_link") {
+                        Spacer(Modifier.height(WiomSpacing.lg))
+                        DepositTopUpNavLink(
+                            onClick = {
+                                viewModel.initTransfer(
+                                    walletBalanceDisplay = data.wallet.balanceDisplay,
+                                    walletBalancePaise = data.wallet.balancePaise,
+                                    depositBalanceDisplay = data.depositSummary.balanceDisplay,
+                                )
+                                navController.navigate(WalletRoutes.TRANSFER)
+                            },
+                        )
+                    }
                 }
             }
 
             // Debug panel link (debug builds only)
-            Spacer(Modifier.height(WiomSpacing.lg))
-            Text(
-                text = "🔧 Debug Panel",
-                style = WiomTextStyle.bodySmall,
-                color = WiomColors.textHint,
-                modifier = Modifier
-                    .clickable { navController.navigate(WalletRoutes.DEBUG) }
-                    .padding(WiomSpacing.sm),
-            )
-            Spacer(Modifier.height(WiomSpacing.lg))
+            item(key = "debug") {
+                Spacer(Modifier.height(WiomSpacing.lg))
+                Text(
+                    text = "🔧 Debug Panel",
+                    style = WiomTextStyle.bodySmall,
+                    color = WiomColors.textHint,
+                    modifier = Modifier
+                        .clickable { navController.navigate(WalletRoutes.DEBUG) }
+                        .padding(WiomSpacing.sm),
+                )
+                Spacer(Modifier.height(WiomSpacing.lg))
+            }
         }
     }
 }
@@ -603,8 +612,9 @@ private fun BankSummaryCard(
         Spacer(Modifier.height(WiomSpacing.xs))
 
         // Active pill
+        val bankStateLabelKey = bank.stateKey?.let { "bank.state.${it.lowercase()}" } ?: "bank.state.active"
         Text(
-            text = WiomLabels.get(bank.stateKey ?: "bank.state.active"),
+            text = WiomLabels.get(bankStateLabelKey),
             style = WiomTextStyle.chipLabel,
             color = WiomColors.statePositive,
             modifier = Modifier
