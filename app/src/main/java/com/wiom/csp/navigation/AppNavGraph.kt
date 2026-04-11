@@ -2,12 +2,15 @@ package com.wiom.csp.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.navigation
 import androidx.navigation.navArgument
 import com.wiom.csp.core.common.navigation.AppRoutes
 import com.wiom.csp.feature.auth.navigation.AUTH_GRAPH_ROUTE
@@ -29,10 +32,9 @@ fun AppNavGraph(
     navController: NavHostController,
     isLoggedIn: Boolean,
 ) {
-    val startDestination = if (isLoggedIn) AppRoutes.HOME else AUTH_GRAPH_ROUTE
-
-    // Shared HomeViewModel scoped to nav graph so drilldown can call state machine
-    val homeViewModel: HomeViewModel = hiltViewModel()
+    // When already logged in, go straight to home_graph (ViewModel only created here,
+    // so getStrip() is never fired before the auth token exists).
+    val startDestination = if (isLoggedIn) AppRoutes.HOME_GRAPH else AUTH_GRAPH_ROUTE
 
     NavHost(
         navController = navController,
@@ -42,48 +44,65 @@ fun AppNavGraph(
         authNavGraph(
             navController = navController,
             onAuthenticated = {
-                navController.navigate(AppRoutes.HOME) {
+                // Navigate to HOME_GRAPH (not HOME directly) so HomeViewModel is only
+                // instantiated after the token has been written to SharedPreferences.
+                navController.navigate(AppRoutes.HOME_GRAPH) {
                     popUpTo(AUTH_GRAPH_ROUTE) { inclusive = true }
                 }
             },
         )
 
-        composable(AppRoutes.HOME) {
-            HomeScreen(
-                navController = navController,
-                viewModel = homeViewModel,
-            )
-        }
-
-        // Task drilldown — full screen (§2.11: action drilldown)
-        // Route kept for deep linking; actual data comes from shared ViewModel
-        composable(
-            route = AppRoutes.TASK_DRILLDOWN,
-            arguments = listOf(
-                navArgument("taskId") { type = NavType.StringType },
-                navArgument("taskType") { type = NavType.StringType },
-                navArgument("currentState") { type = NavType.StringType },
-            ),
+        // Home graph — HomeViewModel is scoped here so it's only created after auth.
+        // Both HOME and TASK_DRILLDOWN share the same ViewModel instance via parentEntry.
+        navigation(
+            startDestination = AppRoutes.HOME,
+            route = AppRoutes.HOME_GRAPH,
         ) {
-            val selectedTask by homeViewModel.selectedTask.collectAsStateWithLifecycle()
-            val uiState by homeViewModel.uiState.collectAsStateWithLifecycle()
-            val installExecutors = (uiState as? HomeUiState.Success)?.installExecutors ?: emptyList()
-            // Observe live task from the list — not the snapshot.
-            // After morph, the task in the list is updated; drilldown re-renders.
-            val taskId = selectedTask?.id
-            val liveTask = (uiState as? HomeUiState.Success)?.tasks?.find { it.id == taskId } ?: selectedTask
-            if (liveTask != null) {
-                TaskDrilldownScreen(
-                    task = liveTask,
-                    installExecutors = installExecutors,
-                    onBack = {
-                        homeViewModel.onDismissTaskDrilldown()
-                        navController.popBackStack()
-                    },
-                    onSlotSubmitted = { id -> homeViewModel.onSlotSubmitted(id) },
-                    onExecutorAssigned = { id, name, isSelf -> homeViewModel.onExecutorAssigned(id, name, isSelf) },
-                    onExitConfirmed = { id -> homeViewModel.onExitConfirmed(id) },
+            composable(AppRoutes.HOME) { backStackEntry: NavBackStackEntry ->
+                val parentEntry = remember(backStackEntry) {
+                    navController.getBackStackEntry(AppRoutes.HOME_GRAPH)
+                }
+                val homeViewModel: HomeViewModel = hiltViewModel(parentEntry)
+                HomeScreen(
+                    navController = navController,
+                    viewModel = homeViewModel,
                 )
+            }
+
+            // Task drilldown — full screen (§2.11: action drilldown)
+            // Route kept for deep linking; actual data comes from shared ViewModel
+            composable(
+                route = AppRoutes.TASK_DRILLDOWN,
+                arguments = listOf(
+                    navArgument("taskId") { type = NavType.StringType },
+                    navArgument("taskType") { type = NavType.StringType },
+                    navArgument("currentState") { type = NavType.StringType },
+                ),
+            ) { backStackEntry: NavBackStackEntry ->
+                val parentEntry = remember(backStackEntry) {
+                    navController.getBackStackEntry(AppRoutes.HOME_GRAPH)
+                }
+                val homeViewModel: HomeViewModel = hiltViewModel(parentEntry)
+                val selectedTask by homeViewModel.selectedTask.collectAsStateWithLifecycle()
+                val uiState by homeViewModel.uiState.collectAsStateWithLifecycle()
+                val installExecutors = (uiState as? HomeUiState.Success)?.installExecutors ?: emptyList()
+                // Observe live task from the list — not the snapshot.
+                // After morph, the task in the list is updated; drilldown re-renders.
+                val taskId = selectedTask?.id
+                val liveTask = (uiState as? HomeUiState.Success)?.tasks?.find { it.id == taskId } ?: selectedTask
+                if (liveTask != null) {
+                    TaskDrilldownScreen(
+                        task = liveTask,
+                        installExecutors = installExecutors,
+                        onBack = {
+                            homeViewModel.onDismissTaskDrilldown()
+                            navController.popBackStack()
+                        },
+                        onSlotSubmitted = { id -> homeViewModel.onSlotSubmitted(id) },
+                        onExecutorAssigned = { id, name, isSelf -> homeViewModel.onExecutorAssigned(id, name, isSelf) },
+                        onExitConfirmed = { id -> homeViewModel.onExitConfirmed(id) },
+                    )
+                }
             }
         }
 
