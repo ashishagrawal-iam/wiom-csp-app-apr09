@@ -253,11 +253,17 @@ class WalletViewModel @Inject constructor(
                         }
                     }
                 },
-                onFailure = {
+                onFailure = { error ->
+                    // Withdraw API already returns structured error via resp.failureReasonKey on success path.
+                    // This path fires only on network/server exceptions — map to specific error type.
+                    // TODO: No backend change needed for withdraw — this is correct behavior.
                     _withdrawState.update {
                         it.copy(
                             step = WithdrawStep.FAILURE,
-                            errorKey = "wallet.error.withdrawalFailedRetryManually",
+                            errorKey = mapExceptionToErrorKey(
+                                error,
+                                fallbackKey = "wallet.error.withdrawalFailedRetryManually",
+                            ),
                         )
                     }
                 },
@@ -322,11 +328,16 @@ class WalletViewModel @Inject constructor(
                         )
                     }
                 },
-                onFailure = {
+                onFailure = { error ->
+                    // TODO: Remove mapException when backend ships structured errors.
+                    // See TODO_2026-04-11.md §1.1 — AddBank API needs failure_reason field.
                     _addBankState.update {
                         it.copy(
                             step = AddBankStep.FAILURE,
-                            errorKey = "wallet.error.bankVerificationFailed",
+                            errorKey = mapExceptionToErrorKey(
+                                error,
+                                fallbackKey = "wallet.error.bankVerificationFailed",
+                            ),
                         )
                     }
                 },
@@ -355,9 +366,17 @@ class WalletViewModel @Inject constructor(
                     _toastMessage.value = "wallet.toast.bankDeactivated"
                     loadBankAccount() // Refresh to empty state
                 },
-                onFailure = {
+                onFailure = { error ->
+                    // TODO: Remove mapException when backend ships structured errors.
+                    // See TODO_2026-04-11.md §1.1 — Deactivate API needs failure_reason field.
                     _deactivateState.update {
-                        it.copy(isProcessing = false, errorKey = "wallet.error.bankOpsBlockedInSettling")
+                        it.copy(
+                            isProcessing = false,
+                            errorKey = mapExceptionToErrorKey(
+                                error,
+                                fallbackKey = "wallet.error.bankOpsBlockedInSettling",
+                            ),
+                        )
                     }
                 },
             )
@@ -414,9 +433,18 @@ class WalletViewModel @Inject constructor(
                         )
                     }
                 },
-                onFailure = {
+                onFailure = { error ->
+                    // ENG-02 fix: don't hardcode "insufficientBalance" — inspect exception type.
+                    // TODO: Remove mapException when backend ships structured errors.
+                    // See TODO_2026-04-11.md §1.1 — Transfer API needs failure_reason field.
                     _transferState.update {
-                        it.copy(step = TransferStep.FAILURE, errorKey = "wallet.error.insufficientBalance")
+                        it.copy(
+                            step = TransferStep.FAILURE,
+                            errorKey = mapExceptionToErrorKey(
+                                error,
+                                fallbackKey = "wallet.error.transferFailedRetryManually",
+                            ),
+                        )
                     }
                 },
             )
@@ -437,6 +465,45 @@ class WalletViewModel @Inject constructor(
     fun currentWalletState(): WalletState? {
         val home = _homeState.value
         return if (home is WalletHomeUiState.Loaded) home.data.wallet.state else null
+    }
+
+    /**
+     * Map a Throwable to a wallet error label key based on exception type.
+     *
+     * TEMPORARY WORKAROUND. Transfer/AddBank/Deactivate APIs don't return structured
+     * error responses (only Withdraw does). Until backend extends the other endpoints
+     * with `outcome` + `failure_reason` + `retry_guidance_key` fields, we inspect the
+     * exception type client-side.
+     *
+     * REMOVE WHEN: Backend ships structured errors for all write endpoints.
+     * See: TODO_2026-04-11.md §1.1 and §8 for the cleanup checklist.
+     *
+     * @param fallbackKey Error key to use when exception type is unknown
+     */
+    private fun mapExceptionToErrorKey(error: Throwable, fallbackKey: String): String {
+        // Network failures (no connection, timeout, DNS, etc.) — IOException catches them all
+        if (error is java.io.IOException) return "wallet.error.network"
+
+        // Retrofit HttpException carries HTTP status code.
+        // Referenced by class name instead of import so core:network dep isn't required here.
+        val className = error::class.qualifiedName ?: ""
+        if (className == "retrofit2.HttpException") {
+            // Use reflection to read code() without importing retrofit2
+            val code = try {
+                val method = error::class.java.getMethod("code")
+                method.invoke(error) as? Int ?: 0
+            } catch (_: Exception) {
+                0
+            }
+            return when (code) {
+                401, 403 -> "wallet.error.authExpired"
+                429 -> "wallet.error.rateLimit"
+                in 500..599 -> "wallet.error.server"
+                else -> fallbackKey
+            }
+        }
+
+        return fallbackKey
     }
 
     // --- Debug panel support ---

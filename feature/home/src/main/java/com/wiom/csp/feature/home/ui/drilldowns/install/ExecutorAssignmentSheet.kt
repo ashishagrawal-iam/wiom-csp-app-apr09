@@ -114,6 +114,10 @@ fun ExecutorAssignmentSheet(
                     .fillMaxWidth()
                     .height(WiomComponent.ctaHeight),
             ) {
+                // IMPORTANT: cta.assign = "चुनें" (the confirm button inside this sheet).
+                // Do NOT use cta.assign on task card/drilldown — that should use
+                // cta.assign_executor ("व्यक्ति चुनें"). Per Install Visual Spec v1.5 §10.
+                // ENG-09 context.
                 Text(
                     text = WiomLabels.get("cta.assign"),
                     style = WiomTextStyle.cta,

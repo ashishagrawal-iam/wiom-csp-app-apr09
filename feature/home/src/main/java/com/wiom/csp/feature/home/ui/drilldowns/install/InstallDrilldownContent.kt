@@ -120,8 +120,18 @@ fun InstallDrilldownContent(
                 InstallState.VERIFICATION_PENDING -> "reason.verifying"
                 InstallState.RESOLVED -> "reason.resolved"
             }
+            // Resolve status label. Delegation labels contain an {executor} placeholder
+            // which must be substituted before passing to the status_prefix format.
+            val resolvedStatus = if (statusLabelKey.startsWith("reason.delegated")) {
+                WiomLabels.format(
+                    statusLabelKey,
+                    mapOf("executor" to (task.executorName ?: task.executor?.name ?: "")),
+                )
+            } else {
+                WiomLabels.get(statusLabelKey)
+            }
             Text(
-                text = WiomLabels.format("drilldown.status_prefix", mapOf("status" to WiomLabels.get(statusLabelKey))),
+                text = WiomLabels.format("drilldown.status_prefix", mapOf("status" to resolvedStatus)),
                 style = WiomTextStyle.body,
                 color = WiomColors.textPrimary,
             )

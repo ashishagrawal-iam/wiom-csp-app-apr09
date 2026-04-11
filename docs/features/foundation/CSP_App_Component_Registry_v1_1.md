@@ -435,6 +435,78 @@ Signals "this is new information" inside drilldown timeline. NOT urgency, NOT ac
 
 **Order:** Latest event first (reversed chronological).
 
+### §2.14 — Navigate Chevron Atom
+
+Navigation disclosure — "tap this row to go to a new screen/sheet."
+
+| Property | Value |
+|---|---|
+| Icon | `Icons.Filled.ChevronRight` |
+| Size | **20dp** (Material 3 dense density) |
+| Default color | `text.hint` |
+| Urgent color | `state.warning` (when tapping reveals urgent/delayed action) |
+| Branded color | `brand.primary` (only in wallet/branded feature row headers) |
+| Position | Trailing end of row (right side in LTR) |
+| State layer | Material 3 ripple (automatic with `.clickable()` on parent row) |
+
+**Hard rule: chevron shown = row MUST have `.clickable()` modifier.**
+- Chevron without click handler is a visual lie.
+- If the destination is ambiguous (no single deterministic target), do NOT show a chevron. Use a text-only link or no affordance at all.
+- If `hasActiveTask` or equivalent condition is false → hide the chevron entirely (don't show it disabled).
+
+**Material 3 context:** This follows Material 3's list trailing icon pattern for navigation. 20dp is the "dense" size — chosen for Wiom's tight row layouts on budget phones. Not 24dp (standard) which crowds the 14sp row content.
+
+### §2.15 — Expand Disclosure Atom
+
+Expand-in-place disclosure — "tap to reveal more content in the same sheet/drilldown." Used in `DrilldownBlock` for collapsible sections.
+
+| Property | Value |
+|---|---|
+| Container | Circle (`FilledTonalIconButton`) |
+| Container size | **40dp** (Material 3 standard tap target) |
+| Container color | `bg.secondary` (`#E8E4F0`) — WhatsApp video call pattern |
+| Icon | `Icons.Filled.ExpandMore` (rotated 180° when expanded) |
+| Icon size | 20dp |
+| Icon color | `text.secondary` |
+| Rotation animation | 180° over 200ms ease-in-out when toggling |
+| State layer | Material 3 ripple (automatic on `FilledTonalIconButton`) |
+| Position | Trailing end of collapsible section header |
+
+**Why a circle instead of plain chevron:** WhatsApp uses a circular chevron button in its video call participant list expand/collapse. This is a familiar pattern for Indian semi-urban users who heavily use WhatsApp. The circle also makes the tap target obvious and distinct from navigation chevrons.
+
+**Why not Unicode `▸`/`▾` (previous implementation):**
+- Unicode glyphs don't scale with system font settings
+- Inconsistent rendering across Android versions / font fallbacks
+- Screen readers read literal Unicode names (e.g., "small triangle right"), not "expand"
+- No ripple/state layer — tap feedback is missing
+- No rotation animation — abrupt swap from one character to another
+
+**Distinction from §2.14 Navigate Chevron:**
+
+| | §2.14 Navigate | §2.15 Expand |
+|---|---|---|
+| Purpose | Go to new screen/sheet | Reveal content in same sheet |
+| Shape | Plain icon (no container) | Circular button |
+| Size | 20dp icon | 40dp container, 20dp icon |
+| Material 3 icon | `ChevronRight` | `ExpandMore` (rotated for expanded state) |
+| Animation | None (on tap, screen transitions) | 180° rotation on toggle |
+
+### §2.16 — Ripple and State Layers
+
+All tappable elements MUST show Material 3 ripple on press. This is automatic behavior — no code needed beyond using the correct Compose primitives.
+
+**Automatic ripple sources:**
+- Any composable with `.clickable { ... }` modifier
+- `Button`, `IconButton`, `FilledTonalIconButton`, `TextButton`, `OutlinedButton`
+- `Card { ... }` with `onClick` parameter
+- `ListItem` with `modifier = Modifier.clickable { ... }`
+
+**Hard rule: if it looks tappable, it MUST have one of the above.** Pink text (`brand.primary`) without a `.clickable()` ancestor is a bug.
+
+**Ripple color:** Uses Material 3 default (`onSurface` at 12% alpha). No custom override at this time. Future enhancement: branded pink ripple via `LocalRippleConfiguration` — requires design approval.
+
+**Sunlight visibility:** Default Material ripple can be weak on budget phones in direct sunlight. Mitigation: rely on state-layer + row elevation change on press, not just ripple alone. Branded ripple can be considered if field testing shows feedback is insufficient.
+
 ---
 
 ## §3 — Rendering & Accessibility

@@ -163,11 +163,14 @@ class NetBoxViewModel @Inject constructor(
     }
 
     fun loadDeviceDetail(deviceId: String) {
+        _deviceDetailState.value = DeviceDetailUiState.Loading
         viewModelScope.launch {
             repository.getDeviceDetail(deviceId).collect { result ->
                 result.fold(
                     onSuccess = { device -> _deviceDetailState.value = DeviceDetailUiState.Success(device) },
-                    onFailure = { /* Loading stays */ },
+                    // ENG-01 fix: previously onFailure was empty → infinite spinner.
+                    // Now sets Error state so the screen can show retry CTA.
+                    onFailure = { _deviceDetailState.value = DeviceDetailUiState.Error("netbox.error.deviceLoadFailed") },
                 )
             }
         }

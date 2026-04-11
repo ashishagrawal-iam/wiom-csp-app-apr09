@@ -382,5 +382,13 @@
   "inventory.filter.all": {
     "hi": "सभी",
     "en": "All"
+  },
+  "netbox.error.deviceLoadFailed": {
+    "hi": "डिवाइस की जानकारी नहीं मिली। फिर से कोशिश करें।",
+    "en": "Device details could not be loaded. Try again."
+  },
+  "netbox.error.retry": {
+    "hi": "फिर कोशिश करें",
+    "en": "Try again"
   }
 }

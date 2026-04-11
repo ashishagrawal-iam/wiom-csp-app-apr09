@@ -214,7 +214,7 @@ class MockWalletRepository @Inject constructor() : WalletRepository {
         LedgerEntry(
             id = "le_001",
             entryType = WalletEntryType.BASE_PAYOUT,
-            typeLabel = "Recharge se",
+            typeLabel = "ledger.type.BASE_PAYOUT",
             amountDisplay = "+\u20B9300",
             amountPaise = 30000L,
             direction = TransactionDirection.CREDIT,
@@ -234,7 +234,7 @@ class MockWalletRepository @Inject constructor() : WalletRepository {
         LedgerEntry(
             id = "le_002",
             entryType = WalletEntryType.CARRY_FEE,
-            typeLabel = "Carry fee \u2014 idle device",
+            typeLabel = "ledger.type.CARRY_FEE",
             amountDisplay = "-\u20B92",
             amountPaise = -200L,
             direction = TransactionDirection.DEBIT,
@@ -254,7 +254,7 @@ class MockWalletRepository @Inject constructor() : WalletRepository {
         LedgerEntry(
             id = "le_003",
             entryType = WalletEntryType.WITHDRAWAL,
-            typeLabel = "Bank me withdraw",
+            typeLabel = "ledger.type.WITHDRAWAL",
             amountDisplay = "-\u20B95,000",
             amountPaise = -500000L,
             direction = TransactionDirection.DEBIT,
@@ -278,7 +278,7 @@ class MockWalletRepository @Inject constructor() : WalletRepository {
             LedgerEntry(
                 id = "le_004",
                 entryType = WalletEntryType.BONUS_CREDIT,
-                typeLabel = "Bonus credit",
+                typeLabel = "ledger.type.BONUS_CREDIT",
                 amountDisplay = "+\u20B9500",
                 amountPaise = 50000L,
                 direction = TransactionDirection.CREDIT,
@@ -298,7 +298,7 @@ class MockWalletRepository @Inject constructor() : WalletRepository {
             LedgerEntry(
                 id = "le_005",
                 entryType = WalletEntryType.LIABILITY_AUTO_ADJUST,
-                typeLabel = "Liability auto adjust",
+                typeLabel = "ledger.type.LIABILITY_AUTO_ADJUST",
                 amountDisplay = "-\u20B9150",
                 amountPaise = -15000L,
                 direction = TransactionDirection.DEBIT,
@@ -341,7 +341,7 @@ class MockWalletRepository @Inject constructor() : WalletRepository {
             DepositEntry(
                 id = "de_001",
                 entryType = DepositEntryType.DEVICE_RETURN_CREDIT,
-                typeLabel = "Device wapas \u2014 security credit",
+                typeLabel = "deposit.type.DEVICE_RETURN_CREDIT",
                 amountDisplay = "+\u20B9200",
                 direction = TransactionDirection.CREDIT,
                 occurredAtDisplay = "7 \u0905\u092A\u094D\u0930\u0948\u0932",
@@ -353,7 +353,7 @@ class MockWalletRepository @Inject constructor() : WalletRepository {
             DepositEntry(
                 id = "de_002",
                 entryType = DepositEntryType.DAMAGE_CLAIM,
-                typeLabel = "Damage claim",
+                typeLabel = "deposit.type.DAMAGE_CLAIM",
                 amountDisplay = "-\u20B9350",
                 direction = TransactionDirection.DEBIT,
                 occurredAtDisplay = "5 \u0905\u092A\u094D\u0930\u0948\u0932",
@@ -365,7 +365,7 @@ class MockWalletRepository @Inject constructor() : WalletRepository {
             DepositEntry(
                 id = "de_003",
                 entryType = DepositEntryType.INITIAL_DEPOSIT,
-                typeLabel = "Shuruati deposit",
+                typeLabel = "deposit.type.INITIAL_DEPOSIT",
                 amountDisplay = "+\u20B915,000",
                 direction = TransactionDirection.CREDIT,
                 occurredAtDisplay = "15 \u091C\u0928\u0935\u0930\u0940 2026",
