@@ -49,8 +49,8 @@ import com.wiom.csp.core.common.theme.WiomElevation
 import com.wiom.csp.core.model.AssuranceChipData
 import com.wiom.csp.core.model.TaskDetail
 import com.wiom.csp.feature.home.viewmodel.HomeViewModel
-import androidx.activity.compose.BackHandler
 import kotlinx.coroutines.launch
+
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
@@ -70,9 +70,6 @@ fun HomeScreen(
         is HomeUiState.Loading -> ShimmerLoading()
         is HomeUiState.Error -> EmptyError(onRetry = viewModel::onRetry)
         is HomeUiState.Success -> {
-            BackHandler(enabled = drawerState.isOpen) {
-                scope.launch { drawerState.close() }
-            }
             ModalNavigationDrawer(
                 drawerState = drawerState,
                 drawerContent = {

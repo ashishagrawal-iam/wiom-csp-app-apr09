@@ -67,22 +67,26 @@ fun WalletHomeScreen(
     val actorRole by viewModel.actorRole.collectAsStateWithLifecycle()
     val toastMessage by viewModel.toastMessage.collectAsStateWithLifecycle()
 
-    // ENG-12 fix (retry): system back must always return to Home, not close the app.
-    // The drawer navigates into a nested graph ("wallet_graph"), and back-stack bubbling
-    // through the graph entry is unreliable across Compose Navigation versions. BackHandler
-    // here is explicit and version-independent.
-    BackHandler {
-        navController.popBackStack(
-            route = com.wiom.csp.core.common.navigation.AppRoutes.HOME,
-            inclusive = false,
-        )
+    // Navigate back to HOME using the same drawer-style pattern.
+    // Plain popBackStack fails because the drawer's popUpTo(saveState=true) removed HOME
+    // from the active back stack. We must navigate forward to HOME with restoreState.
+    val navigateHome: () -> Unit = {
+        navController.navigate(com.wiom.csp.core.common.navigation.AppRoutes.HOME) {
+            popUpTo(navController.graph.startDestinationId) {
+                saveState = true
+            }
+            launchSingleTop = true
+            restoreState = true
+        }
     }
+
+    BackHandler { navigateHome() }
 
     Scaffold(
         topBar = {
             ModuleHeader(
                 title = WiomLabels.get("wallet.screen.title"),
-                onBackClick = { navController.popBackStack() },
+                onBackClick = navigateHome,
             )
         },
     ) { paddingValues ->
