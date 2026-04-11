@@ -1313,6 +1313,95 @@ fun `no local sort calls on task or queue collections`() {
 
 ---
 
+## Performance Rules (Main Thread & Compose Layout)
+
+**Why these exist:** Wallet screen shipped with a white screen / blank page on budget devices. Root cause: repository flows ran API mapping on `Dispatchers.Main`, and `Column + verticalScroll` composed all cards in a single frame. Build succeeded, but the UI was unusable. These rules prevent that class of bug.
+
+### Rule 12: Repository flows MUST use `flowOn(Dispatchers.IO)`
+
+Every `Flow`-returning function in a repository that does network I/O or non-trivial mapping **must** end with `.flowOn(Dispatchers.IO)`. ViewModels collect flows via `viewModelScope.launch` which defaults to `Dispatchers.Main`. Without `flowOn`, the entire API call + JSON deserialization + DTO→model mapping runs on the main thread, blocking rendering.
+
+```kotlin
+// ✅ CORRECT
+override fun getWalletHome(): Flow<Result<WalletHomeResponse>> = flow {
+    val apiResponse = api.getWalletHome()
+    emit(Result.success(apiResponse.toModel()))
+}.flowOn(Dispatchers.IO)
+
+// ❌ WRONG — runs on Main, causes white screen on slow devices
+override fun getWalletHome(): Flow<Result<WalletHomeResponse>> = flow {
+    val apiResponse = api.getWalletHome()
+    emit(Result.success(apiResponse.toModel()))
+}
+```
+
+### Rule 13: Suspend repository functions MUST use `withContext(Dispatchers.IO)`
+
+Every `suspend fun` in a repository that performs network I/O must wrap its body in `withContext(Dispatchers.IO)`.
+
+```kotlin
+// ✅ CORRECT
+override suspend fun withdraw(amountPaise: Long): Result<WithdrawResponse> = withContext(Dispatchers.IO) {
+    val response = api.withdraw(request)
+    Result.success(response.toModel())
+}
+
+// ❌ WRONG — caller's dispatcher (Main) handles network call
+override suspend fun withdraw(amountPaise: Long): Result<WithdrawResponse> {
+    val response = api.withdraw(request)
+    return Result.success(response.toModel())
+}
+```
+
+### Rule 14: Scrollable screens with multiple cards MUST use `LazyColumn`
+
+Any screen that renders 3+ cards/sections in a scrollable container **must** use `LazyColumn`, not `Column(modifier = Modifier.verticalScroll(...))`. `Column + verticalScroll` composes ALL children in a single frame — on budget Android devices this blocks the main thread for 1–2 seconds, causing a white screen.
+
+```kotlin
+// ✅ CORRECT — items composed incrementally across frames
+LazyColumn {
+    item(key = "wallet_card") { WalletCardSection(...) }
+    item(key = "deposit_card") { DepositCardSection(...) }
+    item(key = "recent_activity") { RecentActivitySection(...) }
+}
+
+// ❌ WRONG — all children composed in one frame, blocks main thread
+Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+    WalletCardSection(...)
+    DepositCardSection(...)
+    RecentActivitySection(...)
+}
+```
+
+### Rule 15: No `animateContentSize()` on list items or repeated rows
+
+`animateContentSize()` forces extra measure passes on every frame for the item it's attached to. On list items (transaction rows, ledger entries, task cards) this causes layout thrashing. Use explicit `AnimatedVisibility` for expand/collapse if needed.
+
+```kotlin
+// ❌ WRONG — extra measure pass on every frame per row
+Row(modifier = Modifier.animateContentSize()) { ... }
+
+// ✅ OK — no animation overhead per row
+Row(modifier = Modifier.fillMaxWidth()) { ... }
+```
+
+### Performance check (run before every build):
+```bash
+# Rule 12: Repository flows must have flowOn(Dispatchers.IO)
+for f in $(grep -rl '\.flowOn\|fun.*Flow<' core/data/ --include="*.kt" | sort -u); do
+    grep -q 'fun.*Flow<' "$f" && ! grep -q 'flowOn' "$f" && echo "BLOCKED — $f has Flow functions without flowOn(Dispatchers.IO)"
+done
+echo "Performance check: flowOn — done"
+
+# Rule 14: No Column + verticalScroll in screens with multiple sections
+grep -rl 'verticalScroll' feature/ --include="*Screen.kt" --include="*Content.kt" && echo "BLOCKED — verticalScroll in screen file. Use LazyColumn." || echo "Performance check: LazyColumn — OK"
+
+# Rule 15: No animateContentSize on row/list items
+grep -rn 'animateContentSize' feature/ --include="*.kt" | grep -i 'row\|item\|entry\|card' && echo "BLOCKED — animateContentSize on list item" || echo "Performance check: animateContentSize — OK"
+```
+
+---
+
 ## Anti-patterns — Reject on Sight
 
 | Wrong | Right | Rule violated |
@@ -1325,6 +1414,9 @@ fun `no local sort calls on task or queue collections`() {
 | `if (chips.size == 4)` | `LazyRow` renders any count | Rule 4 |
 | `when (task.state) { "SCHEDULED" -> ... }` | `resolveTask()` in repository | Rule 1 |
 | Throwing on unknown schema token | `else` fallback + `Timber.w` | Crash prevention |
+| `flow { api.call() }` without `flowOn` | `.flowOn(Dispatchers.IO)` on every repo flow | Rule 12 |
+| `Column + verticalScroll` in screen with 3+ cards | `LazyColumn` with keyed `item()` blocks | Rule 14 |
+| `animateContentSize()` on list rows | Remove or use `AnimatedVisibility` for expand | Rule 15 |
 
 ---
 
@@ -1343,3 +1435,6 @@ fun `no local sort calls on task or queue collections`() {
 - [ ] Timer reads deadline from task data, threshold from schema
 - [ ] Schema sync is version-bumped, not every-sync
 - [ ] Automated build-rule check script passes
+- [ ] Repository flows use `flowOn(Dispatchers.IO)` — no main-thread I/O
+- [ ] Scrollable screens with 3+ cards use `LazyColumn`, not `Column + verticalScroll`
+- [ ] No `animateContentSize()` on repeated list items
