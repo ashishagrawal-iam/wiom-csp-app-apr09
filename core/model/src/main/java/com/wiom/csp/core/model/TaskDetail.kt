@@ -63,6 +63,10 @@ data class TaskDetail(
     // Exit (Install only)
     val exitAvailable: Boolean = false,
 
+    // Installation flow launch data (Install only)
+    val customerMobile: String = "",
+    val bookingPaid: Boolean = false,
+
     // Timeline
     val timeline: List<TimelineEventInfo> = emptyList(),
 )

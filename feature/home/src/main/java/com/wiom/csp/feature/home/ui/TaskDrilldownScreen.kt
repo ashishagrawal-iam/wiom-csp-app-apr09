@@ -35,6 +35,7 @@ fun TaskDrilldownScreen(
     onSlotSubmitted: (String) -> Unit = {},
     onExecutorAssigned: (String, String, Boolean) -> Unit = { _, _, _ -> },  // taskId, executorName, isSelf
     onExitConfirmed: (String) -> Unit = {},
+    onStartInstallation: (taskId: String, customerMobile: String, bookingPaid: Boolean) -> Unit = { _, _, _ -> },
 ) {
     val typeLabel = when (task.taskType) {
         "INSTALL" -> WiomLabels.get("drilldown.title.install")
@@ -68,7 +69,7 @@ fun TaskDrilldownScreen(
                             when (task.currentState) {
                                 "AWAITING_SLOT_PROPOSAL", "NEEDS_RESCHEDULING" -> showSlotSheet = true
                                 "SLOT_CONFIRMED" -> showExecutorSheet = true
-                                "SCHEDULED" -> toastMessage = WiomLabels.get("toast.dispatching")
+                                "SCHEDULED" -> onStartInstallation(task.id, task.customerMobile, task.bookingPaid)
                                 else -> showSlotSheet = true
                             }
                         },

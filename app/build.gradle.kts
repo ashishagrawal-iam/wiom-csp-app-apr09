@@ -96,6 +96,7 @@ dependencies {
     implementation(project(":feature:settings"))
     implementation(project(":feature:policies"))
     implementation(project(":feature:support"))
+    implementation(project(":feature:installation"))
 
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
