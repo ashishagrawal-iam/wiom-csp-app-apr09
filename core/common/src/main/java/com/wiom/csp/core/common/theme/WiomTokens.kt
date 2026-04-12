@@ -71,6 +71,10 @@ object WiomColors {
     val inputFieldBg = Color(0xFFFAF8FC)       // Warm purple-tinted — Action sheet input fields
     val inputFieldBorder = Color(0xFFD7D3E0)   // Normal border — Focused = brandPrimary, Error = stateNegative
     val dialogBg = Color(0xFFF7F5FA)           // Warm surface — Bottom sheets / action sheets
+
+    // Incident block (§5)
+    val incidentBg = Color(0xFFFFFDE7)        // Incident block tinted bg
+    val incidentBorder = Color(0xFFFFC107)    // 3dp amber top border
 }
 
 // §1.2 — Typography Scale

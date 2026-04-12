@@ -151,7 +151,7 @@ fun HomeScreen(
                                     if (!hasFeedContent) {
                                         item { EmptyNoTasks() }
                                     } else {
-                                        // Individual task cards (§3)
+                                        // Individual task cards — server-ordered, generic renderer [SC INV-HF-03, INV-HF-04]
                                         items(
                                             items = state.tasks,
                                             key = { it.id },
@@ -159,7 +159,9 @@ fun HomeScreen(
                                             Spacer(Modifier.height(WiomElevation.interCardGap))
                                             TaskCard(
                                                 card = card,
-                                                onCardClick = viewModel::onCardBodyClick,
+                                                onCardBodyClick = viewModel::onCardBodyClick,
+                                                onCtaClick = viewModel::onCtaTapped,
+                                                onAutoDismiss = { task -> viewModel.onCardAutoDismiss(task.id) },
                                             )
                                         }
 

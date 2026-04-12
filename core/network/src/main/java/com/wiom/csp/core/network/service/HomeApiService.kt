@@ -1,14 +1,22 @@
 package com.wiom.csp.core.network.service
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import retrofit2.http.GET
 
 /**
- * Retrofit service for Assurance Strip endpoints.
- * Maps to Surface Contract §1.1 - §1.5.
- * All 5 endpoints are read-only GETs — zero CTAs, zero POSTs.
+ * Retrofit service for Home endpoints.
+ * Maps to Task Feed Surface Contract §1.1 (GET /home/feed)
+ * and Assurance Strip Surface Contract §1.1 - §1.5.
  */
 interface HomeApiService {
+
+    // ── Task Feed ──
+
+    @GET("home/feed")
+    suspend fun getFeed(): FeedApiResponse
+
+    // ── Assurance Strip ──
 
     @GET("home/strip")
     suspend fun getStrip(): StripApiResponse
@@ -251,4 +259,104 @@ data class CapChangeDto(
     val display: String = "",
     val displayKey: String = "",
     val accent: String = "",
+)
+
+// ── §1.1 /home/feed — Task Feed DTOs ──
+
+@Serializable
+data class FeedApiResponse(
+    @SerialName("view_mode") val viewMode: String = "normal",
+    val banner: FeedBannerDto? = null,
+    val tasks: List<TaskCardDto> = emptyList(),
+    val batches: List<BatchApiDto> = emptyList(),
+    val incidents: List<IncidentApiDto> = emptyList(),
+    @SerialName("_feed_meta") val feedMeta: FeedMetaDto? = null,
+    @SerialName("install_executors") val installExecutors: List<ExecutorApiDto> = emptyList(),
+    @SerialName("restore_executors") val restoreExecutors: List<ExecutorApiDto> = emptyList(),
+)
+
+@Serializable
+data class TaskCardDto(
+    val id: String = "",
+    @SerialName("task_type") val taskType: String = "",
+    @SerialName("current_state") val currentState: String = "",
+    @SerialName("type_icon_name") val typeIconName: String = "",
+    @SerialName("type_label_key") val typeLabelKey: String = "",
+    @SerialName("type_label_display") val typeLabelDisplay: String = "",
+    @SerialName("connection_id") val connectionId: String? = null,
+    val locality: String = "",
+    @SerialName("reason_timer_display") val reasonTimerDisplay: String = "",
+    @SerialName("timer_state") val timerState: String = "normal",
+    val accent: String = "default",
+    val cta: FeedCtaDto? = null,
+    @SerialName("is_passive") val isPassive: Boolean = false,
+    @SerialName("auto_dismiss") val autoDismiss: Boolean = false,
+    @SerialName("dismiss_after_seconds") val dismissAfterSeconds: Int = 0,
+    @SerialName("drilldown_available") val drilldownAvailable: Boolean = true,
+)
+
+@Serializable
+data class FeedCtaDto(
+    @SerialName("label_key") val labelKey: String = "",
+    @SerialName("label_display") val labelDisplay: String = "",
+    @SerialName("execution_mode") val executionMode: String = "DIRECT",
+    val action: String = "",
+)
+
+@Serializable
+data class BatchApiDto(
+    val id: String = "",
+    @SerialName("batch_type") val batchType: String = "",
+    @SerialName("title_key") val titleKey: String = "",
+    @SerialName("title_display") val titleDisplay: String = "",
+    val count: Int = 0,
+    @SerialName("earliest_deadline") val earliestDeadline: String = "",
+    @SerialName("earliest_display") val earliestDisplay: String = "",
+    val items: List<BatchItemApiDto> = emptyList(),
+)
+
+@Serializable
+data class BatchItemApiDto(
+    val id: String = "",
+    @SerialName("connection_id") val connectionId: String? = null,
+    val locality: String = "",
+    val deadline: String = "",
+    val cta: FeedCtaDto = FeedCtaDto(),
+)
+
+@Serializable
+data class IncidentApiDto(
+    val id: String = "",
+    @SerialName("title_key") val titleKey: String = "",
+    @SerialName("title_display") val titleDisplay: String = "",
+    @SerialName("affected_count") val affectedCount: Int = 0,
+    @SerialName("status_key") val statusKey: String = "",
+    @SerialName("status_display") val statusDisplay: String = "",
+    val cta: FeedCtaDto = FeedCtaDto(),
+)
+
+@Serializable
+data class FeedBannerDto(
+    val id: String = "",
+    val type: String = "",
+    val severity: String = "warning",
+    @SerialName("text_key") val textKey: String = "",
+    @SerialName("text_display") val textDisplay: String = "",
+    val dismissible: Boolean = false,
+)
+
+@Serializable
+data class FeedMetaDto(
+    @SerialName("total_tasks") val totalTasks: Int = 0,
+    @SerialName("total_batches") val totalBatches: Int = 0,
+    @SerialName("total_incidents") val totalIncidents: Int = 0,
+    val cursor: String? = null,
+    @SerialName("has_more") val hasMore: Boolean = false,
+)
+
+@Serializable
+data class ExecutorApiDto(
+    val id: String = "",
+    val name: String = "",
+    @SerialName("is_self") val isSelf: Boolean = false,
 )
