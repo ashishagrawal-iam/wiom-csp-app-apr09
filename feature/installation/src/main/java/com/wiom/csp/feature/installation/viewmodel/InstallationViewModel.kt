@@ -406,7 +406,7 @@ class InstallationViewModel @Inject constructor(
                         )
                     }
                 },
-                shouldStop = { !configJob!!.isActive },
+                shouldStop = { configJob?.isActive == false },
             )
 
             if (success) {
