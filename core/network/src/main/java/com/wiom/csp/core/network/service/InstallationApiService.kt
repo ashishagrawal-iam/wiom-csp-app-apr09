@@ -63,6 +63,75 @@ data class CloseInstallationStepResponse(
 )
 
 // ---------------------------------------------------------------------------
+// Device-verification DTOs (Step 5a)
+// ---------------------------------------------------------------------------
+
+/**
+ * Response from the device-verify endpoint.
+ * On status == 0, [data] carries the inventory record.
+ * On failure, [errorCode] identifies the reason (CS005, CS006, CS007, CS008).
+ */
+@Serializable
+data class VerifyDeviceResponse(
+    @SerialName("status") val status: Int = 0,
+    @SerialName("msg") val msg: String? = null,
+    @SerialName("errorCode") val errorCode: String? = null,
+    @SerialName("data") val data: InventoryData? = null,
+)
+
+@Serializable
+data class InventoryData(
+    @SerialName("id") val id: String = "",
+    @SerialName("mac") val mac: String = "",
+    @SerialName("type") val type: Int = 0,
+    @SerialName("ssid") val ssid: String = "",
+)
+
+// ---------------------------------------------------------------------------
+// validateMac DTOs (Step 5b — WiFi connect pre-check)
+// ---------------------------------------------------------------------------
+
+/**
+ * Network entry for the validateMac payload.
+ * Each entry is one WiFi AP visible to the device.
+ */
+@Serializable
+data class WifiNetworkEntry(
+    @SerialName("ssid") val ssid: String,
+    @SerialName("bssid") val bssid: String,
+)
+
+/**
+ * Request body for the validateMac endpoint.
+ *
+ * Mirrors the Flutter `taskRepo.validateMac(payload)` call:
+ *   networks   — current WiFi scan results (SSID + BSSID pairs)
+ *   device_id  — ONT/router serial ID
+ *   device_mac — router MAC from [InventoryData]
+ *   protocol   — "pppoe" | "static" | "dhcp"
+ *
+ * TODO: Confirm exact endpoint path with the backend team.
+ */
+@Serializable
+data class ValidateMacRequest(
+    @SerialName("networks") val networks: List<WifiNetworkEntry>,
+    @SerialName("device_id") val deviceId: String,
+    @SerialName("device_mac") val deviceMac: String,
+    @SerialName("protocol") val protocol: String,
+)
+
+/**
+ * Response from the validateMac endpoint.
+ * On success, [bssid] is the BSSID of the router's WiFi AP to connect to.
+ */
+@Serializable
+data class ValidateMacResponse(
+    @SerialName("status") val status: Int = 0,
+    @SerialName("msg") val msg: String? = null,
+    @SerialName("bssid") val bssid: String? = null,
+)
+
+// ---------------------------------------------------------------------------
 // Service interface
 // ---------------------------------------------------------------------------
 
@@ -96,4 +165,35 @@ interface InstallationApiService {
         @Path("taskId") taskId: String,
         @Body request: CloseInstallationStepRequest,
     ): CloseInstallationStepResponse
+
+    /**
+     * Verifies the device serial ID against the inventory.
+     * Returns an [InventoryData] (MAC + device type) on success.
+     *
+     * Error codes:
+     *   CS005 — wrong device ID / defective device
+     *   CS006 — device already in use by another task
+     *   CS007 — service pickup ticket not yet generated
+     *   CS008 — POD pending but marked as delivered
+     *
+     * TODO: Confirm endpoint path with backend.
+     */
+    @POST("api/v1/tasks/check-device/{deviceId}")
+    suspend fun verifyDevice(
+        @Path("deviceId") deviceId: String,
+    ): VerifyDeviceResponse
+
+    /**
+     * Validates the router MAC against the visible WiFi networks and returns
+     * the BSSID of the target AP to connect to.
+     *
+     * Called just before the WiFi-connect phase of [RouterConfigOrchestrator].
+     *
+     * TODO: Confirm endpoint path with backend.
+     */
+    @POST("api/v1/tasks/{taskId}/validate-mac")
+    suspend fun validateMac(
+        @Path("taskId") taskId: String,
+        @Body request: ValidateMacRequest,
+    ): ValidateMacResponse
 }

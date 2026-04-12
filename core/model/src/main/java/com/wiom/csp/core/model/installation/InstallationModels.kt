@@ -47,3 +47,77 @@ object InstallationDocumentType {
     const val WIRING = "WIRING"
     const val THREE_PIN = "THREE_PIN"
 }
+
+/**
+ * Minimal customer details displayed on the Confirm Customer Details screen (Step 4).
+ * In production these come from the task record; the repository returns mock data while
+ * the customer-details API endpoint is being finalised.
+ */
+data class CustomerDetails(
+    val name: String,
+    val address: String,
+    val mobile: String,
+)
+
+/** Connection types supported by the router config screen (Step 5). */
+object ConnectionType {
+    const val PPPOE = 0
+    const val STATIC_IP = 1
+    const val DHCP = 2
+}
+
+/**
+ * Router device types — mirrors the integer enum used by the Flutter
+ * [checkDeviceIdForRouter] helper and the backend inventory model.
+ *   GX = 2 — GX router  (private key PEM + passphrase, SSH user "wiom")
+ *   SY = 1 — SY router  (password auth, SSH user "wiom")
+ *   TP = 0 — TP-Link    (private key PEM + passphrase, SSH user "root")
+ */
+object DeviceType {
+    const val TP = 0
+    const val SY = 1
+    const val GX = 2
+}
+
+/**
+ * Inventory record returned by the device-verification endpoint (Step 5a).
+ *
+ * [mac]  — router MAC address; sent to validateMac so the backend can match
+ *           the device to the scanned WiFi networks and return the target BSSID.
+ * [type] — one of [DeviceType] constants; drives SSH auth strategy in the
+ *           router config orchestrator.
+ * [ssid] — router SSID if pre-configured on the backend.
+ */
+data class InventoryModel(
+    val id: String,
+    val mac: String,
+    val type: Int = DeviceType.TP,
+    val ssid: String = "",
+)
+
+/**
+ * Phases of the sequential router-config orchestrator (Step 5b).
+ *
+ * Rendered on [ConfiguringRouterScreen] to show progress to the agent.
+ */
+enum class ConfigPhase {
+    IDLE,           // Before the orchestrator starts
+    SCANNING_WIFI,  // Scanning for router AP by BSSID
+    CONNECTING_WIFI,// Attempting to connect to the target BSSID
+    SSH_PING,       // SSH connection to router; running ping
+    SUCCESS,        // EXIT_CODE:0 received — internet verified
+    FAILED,         // Budget exhausted or unrecoverable error
+}
+
+/**
+ * Phases of the internet speed test (Step 6).
+ *
+ * IDLE → TESTING_DOWNLOAD → TESTING_UPLOAD → COMPLETE (or FAILED).
+ */
+enum class SpeedTestPhase {
+    IDLE,
+    TESTING_DOWNLOAD,
+    TESTING_UPLOAD,
+    COMPLETE,
+    FAILED,
+}

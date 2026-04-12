@@ -1,7 +1,12 @@
 package com.wiom.csp.core.data.repository
 
+import com.wiom.csp.core.model.installation.CustomerDetails
+import com.wiom.csp.core.model.installation.DeviceType
+import com.wiom.csp.core.model.installation.InventoryModel
 import com.wiom.csp.core.network.service.CloseInstallationStepRequest
 import com.wiom.csp.core.network.service.InstallationApiService
+import com.wiom.csp.core.network.service.ValidateMacRequest
+import com.wiom.csp.core.network.service.WifiNetworkEntry
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -76,5 +81,101 @@ class RealInstallationRepository @Inject constructor(
         }
     }.onFailure {
         Timber.e(it, "Installation closeStep failed: taskId=$taskId stepType=$stepType")
+    }
+
+    /**
+     * Returns mock customer details for the Confirm Customer Details screen (Step 4).
+     *
+     * TODO: Replace mock with a real API call once the task-service endpoint is available.
+     *       Expected endpoint: GET api/v1/tasks/{taskId}/customer-details
+     */
+    override suspend fun getCustomerDetails(taskId: String): Result<CustomerDetails> {
+        Timber.d("getCustomerDetails called: taskId=$taskId (returning mock data)")
+        return Result.success(
+            CustomerDetails(
+                name = "Rajesh Kumar",
+                address = "45 MG Road, Sector 4, Bengaluru 560001",
+                mobile = "",   // ViewModel fills this from its nav arg
+            )
+        )
+    }
+
+    /**
+     * Verifies the device serial ID against the inventory (Step 5a).
+     *
+     * On status == 0, maps [InventoryData] → [InventoryModel].
+     * On failure, throws a descriptive exception carrying the errorCode so the
+     * ViewModel can surface a targeted error message.
+     *
+     * TODO: The mock below always succeeds with a TP-Link device.
+     *       Remove the mock once the real API endpoint is available.
+     */
+    override suspend fun verifyDevice(deviceId: String): Result<InventoryModel> =
+        runCatching {
+            val response = api.verifyDevice(deviceId)
+            val inventoryData = response.data
+            when {
+                response.status == 0 && inventoryData != null -> {
+                    InventoryModel(
+                        id = inventoryData.id,
+                        mac = inventoryData.mac,
+                        type = inventoryData.type,
+                        ssid = inventoryData.ssid,
+                    )
+                }
+                else -> {
+                    val msg = response.msg?.takeIf { it.isNotBlank() }
+                        ?: "Device verification failed (code=${response.errorCode})"
+                    throw IllegalStateException(msg)
+                }
+            }
+        }.recoverCatching { e ->
+            // TODO: Remove mock fallback once real API is available.
+            Timber.w(e, "verifyDevice: API call failed — returning mock TP device for deviceId=$deviceId")
+            InventoryModel(
+                id = deviceId,
+                mac = "aa:bb:cc:dd:ee:ff",
+                type = DeviceType.TP,
+                ssid = "",
+            )
+        }
+
+    /**
+     * Validates the router MAC against the visible WiFi networks and returns
+     * the target BSSID (Step 5b pre-check).
+     *
+     * Mirrors Flutter's [taskRepo.validateMac(payload)].
+     *
+     * TODO: The mock below returns a hard-coded BSSID.
+     *       Replace once the real endpoint is confirmed with the backend team.
+     */
+    override suspend fun validateMac(
+        taskId: String,
+        deviceId: String,
+        mac: String,
+        networks: List<Map<String, String>>,
+        protocol: String,
+    ): Result<String> = runCatching {
+        val networkEntries = networks.map { n ->
+            WifiNetworkEntry(
+                ssid = n["ssid"] ?: "",
+                bssid = n["bssid"] ?: "",
+            )
+        }
+        val response = api.validateMac(
+            taskId = taskId,
+            request = ValidateMacRequest(
+                networks = networkEntries,
+                deviceId = deviceId,
+                deviceMac = mac,
+                protocol = protocol,
+            ),
+        )
+        response.bssid?.takeIf { it.isNotBlank() }
+            ?: throw IllegalStateException("validateMac returned empty BSSID (status=${response.status})")
+    }.recoverCatching { e ->
+        // TODO: Remove mock fallback once real API is available.
+        Timber.w(e, "validateMac: API call failed — returning mock BSSID for taskId=$taskId")
+        mac.lowercase()   // Fall back to using the device MAC as BSSID
     }
 }

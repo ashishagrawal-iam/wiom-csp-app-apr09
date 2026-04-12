@@ -111,12 +111,17 @@ fun AppNavGraph(
             }
         }
 
-        // Installation flow — launched from SCHEDULED task drilldown CTA
+        // Installation flow — launched from SCHEDULED task drilldown CTA (Steps 1–5)
         installationNavGraph(
             navController = navController,
             onBack = { navController.popBackStack() },
-            onPayment = { navController.popBackStack() },       // TODO: replace with payment route
-            onSwitchDevice = { navController.popBackStack() },  // TODO: replace with switch-device route
+            onPayment = { navController.popBackStack() }, // TODO: replace with payment route
+            onInstallationComplete = {
+                // Pop the entire installation graph back to home when Step 5 is done.
+                navController.navigate(AppRoutes.HOME) {
+                    popUpTo(AppRoutes.HOME_GRAPH) { inclusive = false }
+                }
+            },
         )
 
         // Wallet module (8 screens) — drawer entry

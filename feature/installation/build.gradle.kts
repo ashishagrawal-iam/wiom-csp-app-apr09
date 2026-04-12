@@ -38,6 +38,10 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.timber)
 
+    // JSch — SSH client for router internet verification (Step 5b).
+    // Replaces Flutter's dartssh2. mwiede fork supports modern SSH key-exchange algorithms.
+    implementation("com.github.mwiede:jsch:0.2.16")
+
     testImplementation(libs.junit)
     testImplementation(libs.mockk)
     testImplementation(libs.turbine)

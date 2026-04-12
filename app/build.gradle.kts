@@ -70,6 +70,14 @@ android {
         }
     }
 
+    packaging {
+        resources {
+            // JSch (0.2.16) and jspecify both ship META-INF/versions/9/OSGI-INF/MANIFEST.MF.
+            // Exclude duplicates so the merged APK build doesn't fail.
+            excludes += "META-INF/versions/9/OSGI-INF/MANIFEST.MF"
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
