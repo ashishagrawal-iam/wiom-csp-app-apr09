@@ -20,33 +20,33 @@ interface AuthApiService {
 
 @Serializable
 data class SendOtpRequest(
-    @SerialName("phoneNumber") val phoneNumber: String,
+    @SerialName("phone_number") val phoneNumber: String,
 )
 
 @Serializable
 data class VerifyOtpRequest(
-    @SerialName("phoneNumber") val phoneNumber: String,
+    @SerialName("phone_number") val phoneNumber: String,
     @SerialName("otp") val otp: String,
 )
 
 @Serializable
 data class LoginWithIdRequest(
-    @SerialName("userId") val userId: String,
+    @SerialName("user_id") val userId: String,
     @SerialName("password") val password: String,
 )
 
 @Serializable
 data class VerifyOtpResponse(
-    @SerialName("accessToken") val accessToken: String,
-    @SerialName("expiresIn") val expiresIn: Int? = null,
-    @SerialName("tokenType") val tokenType: String? = null,
+    @SerialName("access_token") val accessToken: String,
+    @SerialName("expires_in") val expiresIn: Int? = null,
+    @SerialName("token_type") val tokenType: String? = null,
     @SerialName("user") val user: AuthUserResponse,
 )
 
 @Serializable
 data class AuthUserResponse(
     @SerialName("id") val id: Long,
-    @SerialName("phoneNumber") val phoneNumber: String? = null,
-    @SerialName("firstName") val firstName: String? = null,
-    @SerialName("lastName") val lastName: String? = null,
+    @SerialName("phone_number") val phoneNumber: String? = null,
+    @SerialName("first_name") val firstName: String? = null,
+    @SerialName("last_name") val lastName: String? = null,
 )

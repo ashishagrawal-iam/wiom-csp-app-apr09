@@ -193,9 +193,9 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             _isRefreshing.value = true
             try {
-                // With real API, this would fetch fresh data from server.
-                // With mock, we just simulate the delay — don't overwrite local morphs.
-                delay(500)
+                cachingRepo.refreshFromSource()
+            } catch (e: Exception) {
+                Log.e("HomeViewModel", "Pull-to-refresh failed", e)
             } finally {
                 _isRefreshing.value = false
             }
@@ -248,19 +248,19 @@ class HomeViewModel @Inject constructor(
 
         morphCard(cardId) { it.copy(
             currentState = "AWAITING_CUSTOMER_SELECTION",
-            reasonTimerDisplay = "\u0917\u094D\u0930\u093E\u0939\u0915 \u091A\u0941\u0928 \u0930\u0939\u093E \u0939\u0948",
+            reasonTimerDisplay = WiomLabels.get("morph.awaiting_customer"),
             ctaLabelKey = null,  // No action — waiting on customer
         )}
-        updateSuccess { it.copy(toastMessage = "\u0938\u092E\u092F \u092D\u0947\u091C \u0926\u093F\u092F\u093E \u0917\u092F\u093E") }
+        updateSuccess { it.copy(toastMessage = WiomLabels.get("toast.slot_submitted")) }
 
         viewModelScope.launch {
             delay(3000)
             morphCard(cardId) { it.copy(
                 currentState = "SLOT_CONFIRMED",
-                reasonTimerDisplay = "\u0935\u094D\u092F\u0915\u094D\u0924\u093F \u091A\u0941\u0928\u0947\u0902 \u00B7 \u0915\u0932 3-5 PM",
+                reasonTimerDisplay = WiomLabels.get("morph.slot_confirmed"),
                 ctaLabelKey = "cta.assign_executor",  // Next action
             )}
-            updateSuccess { it.copy(toastMessage = "\u0917\u094D\u0930\u093E\u0939\u0915 \u0928\u0947 \u0938\u092E\u092F \u091A\u0941\u0928 \u0932\u093F\u092F\u093E") }
+            updateSuccess { it.copy(toastMessage = WiomLabels.get("toast.slot_confirmed")) }
         }
     }
 
@@ -268,7 +268,7 @@ class HomeViewModel @Inject constructor(
         if (!offlineGuard.checkOrToast()) return
         _actionSheetTask.value = null
 
-        val displayName = if (isSelf) "\u0906\u091C \u0932\u0917\u093E\u0928\u093E \u0939\u0948 \u00B7 3-5 PM" else "$executorName \u0915\u094B \u0926\u093F\u092F\u093E \u00B7 \u0906\u091C 3-5 PM"
+        val displayName = if (isSelf) WiomLabels.get("morph.executor_self") else WiomLabels.format("morph.executor_delegated", mapOf("name" to executorName))
         val state = if (isSelf) "SCHEDULED" else "DELEGATED_NOT_STARTED"
         morphCard(cardId) { it.copy(
             currentState = state,
@@ -281,13 +281,13 @@ class HomeViewModel @Inject constructor(
             ),
             ctaLabelKey = if (isSelf) "cta.start_work" else null,
         )}
-        updateSuccess { it.copy(toastMessage = "\u0935\u094D\u092F\u0915\u094D\u0924\u093F \u0924\u092F \u0939\u094B \u0917\u092F\u093E \u2014 $executorName") }
+        updateSuccess { it.copy(toastMessage = WiomLabels.format("toast.executor_assigned", mapOf("name" to executorName))) }
     }
 
     fun onExitConfirmed(cardId: String) {
         if (!offlineGuard.checkOrToast()) return
         removeCard(cardId)
-        updateSuccess { it.copy(toastMessage = "\u0915\u093E\u092E \u0935\u093E\u092A\u0938 \u0915\u0930 \u0926\u093F\u092F\u093E") }
+        updateSuccess { it.copy(toastMessage = WiomLabels.get("toast.exit_confirmed")) }
     }
 
     // --- CTA tap → routing based on execution_mode [SC INV-HF-10] ---
@@ -300,13 +300,13 @@ class HomeViewModel @Inject constructor(
                 // With mock: optimistic morph simulates server response [SC INV-HF-11].
                 morphCard(task.id) { it.copy(
                     currentState = "IN_PROGRESS",
-                    reasonTimerDisplay = "\u0915\u093E\u092E \u0936\u0941\u0930\u0942 \u0939\u094B \u0917\u092F\u093E",
+                    reasonTimerDisplay = WiomLabels.get("morph.in_progress"),
                     ctaLabelKey = null,
                     ctaLabelDisplay = null,
                     ctaAction = null,
                     isPassive = true,
                 )}
-                updateSuccess { it.copy(toastMessage = "\u0915\u093E\u092E \u0936\u0941\u0930\u0942 \u0915\u0930 \u0926\u093F\u092F\u093E") }
+                updateSuccess { it.copy(toastMessage = WiomLabels.get("toast.work_started")) }
             }
             ExecutionMode.ACTION_SHEET -> _actionSheetTask.value = task
             ExecutionMode.DRILLDOWN_REQUIRED -> _selectedTask.value = task

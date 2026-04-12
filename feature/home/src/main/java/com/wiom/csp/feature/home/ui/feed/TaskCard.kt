@@ -237,7 +237,7 @@ fun TaskCard(
                         if (showDrilldown) {
                             Spacer(Modifier.width(WiomSpacing.md))
                             Text(
-                                text = "${WiomLabels.get("batch.expand")} \u203A",
+                                text = WiomLabels.get("card.viewHint"),
                                 style = WiomTextStyle.ctaSecondary,
                                 color = WiomColors.brandPrimary,
                                 modifier = Modifier.clickable { onCardBodyClick(card) },

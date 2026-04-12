@@ -16,7 +16,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.wiom.csp.core.common.labels.WiomLabels
 import com.wiom.csp.core.common.theme.WiomColors
@@ -24,9 +23,6 @@ import com.wiom.csp.core.common.theme.WiomRadius
 import com.wiom.csp.core.common.theme.WiomSpacing
 import com.wiom.csp.core.common.theme.WiomTextStyle
 import com.wiom.csp.core.model.IncidentBlockData
-
-private val IncidentBg = Color(0xFFFFFDE7)        // Spec §5: tinted bg
-private val IncidentAmber = Color(0xFFFFC107)      // 3dp amber top border
 
 /**
  * §5 — Incident Block Card.
@@ -43,7 +39,7 @@ fun IncidentBlockCard(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = WiomSpacing.lg),
-        color = IncidentBg,
+        color = WiomColors.incidentBg,
         shape = RoundedCornerShape(WiomRadius.card),
         border = BorderStroke(1.dp, WiomColors.strokePrimary),
     ) {
@@ -53,7 +49,7 @@ fun IncidentBlockCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(3.dp)
-                    .background(IncidentAmber),
+                    .background(WiomColors.incidentBorder),
             )
 
             Column(modifier = Modifier.padding(WiomSpacing.md)) {

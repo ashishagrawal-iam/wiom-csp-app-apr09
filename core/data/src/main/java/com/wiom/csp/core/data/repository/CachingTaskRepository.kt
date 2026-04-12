@@ -23,6 +23,7 @@ import com.wiom.csp.core.model.BannerSeverity
 import com.wiom.csp.core.model.BatchBlockData
 import com.wiom.csp.core.model.BatchItemData
 import com.wiom.csp.core.model.ExecutionMode
+import com.wiom.csp.core.model.ExecutorInfo
 import com.wiom.csp.core.model.IncidentBlockData
 import com.wiom.csp.core.model.TimerState
 import com.wiom.csp.core.network.service.BatchApiDto
@@ -37,6 +38,7 @@ import com.wiom.csp.core.network.service.IncidentApiDto
 import com.wiom.csp.core.network.service.QualityApiResponse
 import com.wiom.csp.core.network.service.StripApiResponse
 import com.wiom.csp.core.network.service.TaskCardDto
+import com.wiom.csp.core.data.session.CspProfileSource
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -52,17 +54,14 @@ import javax.inject.Singleton
  *
  * Pattern (per Constitution v2.1 + android-creating-screens skill):
  * - UI observes Room Flow → instant cache render (< 500ms)
- * - Network fetch (currently mock) writes to Room → Flow auto-emits → UI updates
+ * - GET /home/feed writes to Room → Flow auto-emits → UI updates
  * - Offline = show cached data, never block
- *
- * When real API arrives: replace fetchFromNetwork() with Retrofit call.
- * Room layer and UI observation stay unchanged.
  */
 @Singleton
 class CachingTaskRepository @Inject constructor(
     private val taskDao: TaskDao,
-    private val mockDataSource: MockTaskRepository,
     private val homeApi: HomeApiService,
+    private val profileSource: CspProfileSource,
 ) : TaskRepository {
 
     // In-memory detail cache — keyed by task ID.
@@ -75,7 +74,7 @@ class CachingTaskRepository @Inject constructor(
 
     override fun getTaskFeed(): Flow<Result<TaskFeedData>> {
         return combine(taskDao.observeAll(), detailCache, feedMetaCache) { entities, details, meta ->
-            if (meta == null || details.isEmpty()) {
+            if (meta == null) {
                 // No cache yet — will be populated by refreshFromSource()
                 Result.failure(Exception("Cache empty — awaiting first load"))
             } else {
@@ -114,14 +113,11 @@ class CachingTaskRepository @Inject constructor(
     }
 
     /**
-     * Refresh from data source (currently mock, will be network).
+     * Refresh from GET /home/feed.
      * Writes to Room + updates detail cache → Room Flow emits → UI auto-updates.
-     *
-     * Called by ViewModel's refreshOnOpen() in init {}.
      */
     suspend fun refreshFromSource() {
-        // Fetch from source (mock now, API later)
-        val feedResult = fetchFromSource()
+        val feedResult = fetchFromApi()
         val feed = feedResult.getOrNull() ?: return
 
         // Update in-memory detail cache
@@ -182,36 +178,18 @@ class CachingTaskRepository @Inject constructor(
         taskDao.deleteById(taskId)
     }
 
-    // -- Data source (mock now; swap fetchFromMock() for fetchFromApi() when backend is ready) --
-
-    private suspend fun fetchFromSource(): Result<TaskFeedData> = fetchFromMock()
-
-    /** Live path — call this when GET /home/feed is live. */
-    @Suppress("unused")
     private suspend fun fetchFromApi(): Result<TaskFeedData> {
         return try {
             val feedResponse = homeApi.getFeed()
-            // Overlay mock metadata for fields not yet in feed endpoint (cspName, executors)
-            val mockMeta = fetchFromMock().getOrNull()
-            Result.success(
-                feedResponse.toTaskFeedData(
-                    cspName = mockMeta?.cspName ?: "",
-                    roleLabel = mockMeta?.roleLabel ?: "",
-                    cspId = mockMeta?.cspId ?: "",
-                    installExecutors = mockMeta?.installExecutors ?: emptyList(),
-                    restoreExecutors = mockMeta?.restoreExecutors ?: emptyList(),
-                )
-            )
+            Result.success(feedResponse.toTaskFeedData(
+                cspName = profileSource.cspName ?: "",
+                roleLabel = profileSource.roleLabel ?: "",
+                cspId = profileSource.cspId ?: "",
+            ))
         } catch (e: Exception) {
-            Timber.e(e, "Feed API unavailable — falling back to mock")
-            fetchFromMock()
+            Timber.e(e, "GET /home/feed failed")
+            Result.failure(e)
         }
-    }
-
-    private suspend fun fetchFromMock(): Result<TaskFeedData> {
-        var result: Result<TaskFeedData> = Result.failure(Exception("No data"))
-        mockDataSource.getTaskFeed().collect { r -> result = r }
-        return result
     }
 }
 
@@ -221,8 +199,6 @@ private fun FeedApiResponse.toTaskFeedData(
     cspName: String,
     roleLabel: String,
     cspId: String,
-    installExecutors: List<com.wiom.csp.core.model.ExecutorInfo>,
-    restoreExecutors: List<com.wiom.csp.core.model.ExecutorInfo>,
 ): TaskFeedData = TaskFeedData(
     cspName = cspName,
     roleLabel = roleLabel,
@@ -231,8 +207,8 @@ private fun FeedApiResponse.toTaskFeedData(
     batches = batches.map { it.toBatchBlockData() },
     incidents = incidents.map { it.toIncidentBlockData() },
     banner = banner?.toBannerData(),
-    installExecutors = installExecutors,
-    restoreExecutors = restoreExecutors,
+    installExecutors = installExecutors.map { ExecutorInfo(it.id, it.name, it.isSelf) },
+    restoreExecutors = restoreExecutors.map { ExecutorInfo(it.id, it.name, it.isSelf) },
 )
 
 private fun TaskCardDto.toTaskDetail(): TaskDetail = TaskDetail(

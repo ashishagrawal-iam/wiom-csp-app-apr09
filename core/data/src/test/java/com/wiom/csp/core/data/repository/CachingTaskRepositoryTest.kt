@@ -1,8 +1,18 @@
 package com.wiom.csp.core.data.repository
 
+import com.wiom.csp.core.data.session.CspProfileSource
 import com.wiom.csp.core.database.dao.TaskDao
 import com.wiom.csp.core.database.entity.TaskEntity
 import com.wiom.csp.core.model.TimerState
+import com.wiom.csp.core.network.service.ConnectionsApiResponse
+import com.wiom.csp.core.network.service.EarningsApiResponse
+import com.wiom.csp.core.network.service.ExposureApiResponse
+import com.wiom.csp.core.network.service.FeedApiResponse
+import com.wiom.csp.core.network.service.FeedCtaDto
+import com.wiom.csp.core.network.service.HomeApiService
+import com.wiom.csp.core.network.service.QualityApiResponse
+import com.wiom.csp.core.network.service.StripApiResponse
+import com.wiom.csp.core.network.service.TaskCardDto
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,13 +28,15 @@ class CachingTaskRepositoryTest {
 
     private lateinit var repo: CachingTaskRepository
     private lateinit var fakeDao: FakeTaskDao
-    private lateinit var mockSource: MockTaskRepository
+    private lateinit var fakeApi: FakeHomeApiService
+    private lateinit var fakeProfile: FakeCspProfileSource
 
     @Before
     fun setup() {
         fakeDao = FakeTaskDao()
-        mockSource = MockTaskRepository()
-        repo = CachingTaskRepository(fakeDao, mockSource)
+        fakeApi = FakeHomeApiService()
+        fakeProfile = FakeCspProfileSource()
+        repo = CachingTaskRepository(fakeDao, fakeApi, fakeProfile)
     }
 
     @Test
@@ -40,14 +52,14 @@ class CachingTaskRepositoryTest {
         assertTrue("Feed should be success", result.isSuccess)
         val feed = result.getOrThrow()
         assertTrue("Feed should have tasks", feed.tasks.isNotEmpty())
-        assertEquals("Rajesh Kumar", feed.cspName)
+        assertEquals("Test CSP", feed.cspName)
     }
 
     @Test
     fun `morphTask updates detail cache and Room`() = runTest {
         repo.refreshFromSource()
 
-        val taskId = "INS-1041"
+        val taskId = "TSK-001"
         repo.morphTask(taskId) { it.copy(currentState = "SCHEDULED", reasonTimerDisplay = "test") }
 
         // Room entity should be updated
@@ -66,11 +78,11 @@ class CachingTaskRepositoryTest {
         repo.refreshFromSource()
 
         val initialCount = fakeDao.entities.value.size
-        repo.removeTask("INS-1041")
+        repo.removeTask("TSK-001")
 
         assertEquals(initialCount - 1, fakeDao.entities.value.size)
         val feed = repo.getTaskFeed().first().getOrThrow()
-        assertTrue("Task should be removed", feed.tasks.none { it.id == "INS-1041" })
+        assertTrue("Task should be removed", feed.tasks.none { it.id == "TSK-001" })
     }
 }
 
@@ -91,6 +103,9 @@ class FakeTaskDao : TaskDao {
         entities.value = current.sortedByDescending { it.updatedAt }
     }
 
+    override suspend fun getById(id: String): TaskEntity? =
+        entities.value.find { it.id == id }
+
     override suspend fun deleteById(taskId: String) {
         entities.value = entities.value.filter { it.id != taskId }
     }
@@ -99,3 +114,49 @@ class FakeTaskDao : TaskDao {
         entities.value = emptyList()
     }
 }
+
+/**
+ * Fake HomeApiService returning minimal feed data for unit tests.
+ */
+class FakeHomeApiService : HomeApiService {
+    override suspend fun getFeed() = FeedApiResponse(
+        tasks = listOf(
+            TaskCardDto(
+                id = "TSK-001",
+                taskType = "INSTALL",
+                currentState = "AWAITING_SLOT_PROPOSAL",
+                typeIconName = "home",
+                typeLabelDisplay = "Install",
+                locality = "Sector 8",
+                reasonTimerDisplay = "Schedule needed",
+                cta = FeedCtaDto(labelKey = "cta.schedule", labelDisplay = "Schedule", executionMode = "ACTION_SHEET", action = "PROPOSE_SLOT"),
+            ),
+            TaskCardDto(
+                id = "TSK-002",
+                taskType = "RESTORE",
+                currentState = "RESPOND_NOW",
+                typeIconName = "build",
+                typeLabelDisplay = "Restore",
+                locality = "Sector 5",
+                reasonTimerDisplay = "Customer outage",
+                timerState = "overdue",
+                accent = "negative",
+                cta = FeedCtaDto(labelKey = "cta.start_work", labelDisplay = "Start", executionMode = "DIRECT", action = "START_WORK"),
+            ),
+        ),
+    )
+    override suspend fun getStrip() = StripApiResponse()
+    override suspend fun getConnections() = ConnectionsApiResponse()
+    override suspend fun getEarnings() = EarningsApiResponse()
+    override suspend fun getQuality() = QualityApiResponse()
+    override suspend fun getExposure() = ExposureApiResponse()
+}
+
+/**
+ * Fake CspProfileSource for unit tests.
+ */
+class FakeCspProfileSource(
+    override val cspName: String? = "Test CSP",
+    override val roleLabel: String? = "Admin",
+    override val cspId: String? = "CSP-001",
+) : CspProfileSource

@@ -35,6 +35,7 @@ class RealAuthRepository @Inject constructor(
         )
         sessionManager.authToken = response.accessToken
         sessionManager.accountId = response.user.id
+        extractCspIdFromJwt(response.accessToken)?.let { sessionManager.cspId = it }
         val fullName = listOfNotNull(response.user.firstName, response.user.lastName)
             .joinToString(" ")
             .ifBlank { null }
@@ -52,6 +53,7 @@ class RealAuthRepository @Inject constructor(
         val response = authApiService.loginWithId(LoginWithIdRequest(userId = userId, password = password))
         sessionManager.authToken = response.accessToken
         sessionManager.accountId = response.user.id
+        extractCspIdFromJwt(response.accessToken)?.let { sessionManager.cspId = it }
         val fullName = listOfNotNull(response.user.firstName, response.user.lastName)
             .joinToString(" ")
             .ifBlank { null }
@@ -84,6 +86,12 @@ class RealAuthRepository @Inject constructor(
             // Firebase not initialized on staging — silently skip
         }
     }
+
+    private fun extractCspIdFromJwt(token: String): String? = try {
+        val payload = token.split(".").getOrNull(1) ?: return null
+        val decoded = android.util.Base64.decode(payload, android.util.Base64.URL_SAFE)
+        org.json.JSONObject(String(decoded)).optString("cspId").ifEmpty { null }
+    } catch (_: Exception) { null }
 
     private fun clearCrashlyticsUser() {
         try {
