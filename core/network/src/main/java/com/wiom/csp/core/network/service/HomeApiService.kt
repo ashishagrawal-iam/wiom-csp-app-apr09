@@ -44,12 +44,12 @@ data class StripApiResponse(
 @Serializable
 data class ChipApiDto(
     val id: String = "",
-    val labelKey: String = "",
-    val iconName: String = "",
-    val valueType: String = "",
-    val primaryValue: String = "",
-    val secondaryValue: String? = null,
-    val stateType: String? = null,
+    @SerialName("label_key") val labelKey: String = "",
+    @SerialName("icon_name") val iconName: String = "",
+    @SerialName("value_type") val valueType: String = "",
+    @SerialName("primary_value") val primaryValue: String = "",
+    @SerialName("secondary_value") val secondaryValue: String? = null,
+    @SerialName("state_type") val stateType: String? = null,
 )
 
 // ── §1.2 /home/strip/connections — grouped connection rows ──
@@ -62,34 +62,34 @@ data class ConnectionsApiResponse(
 
 @Serializable
 data class ConnectionHeaderDto(
-    val iconName: String = "",
-    val labelKey: String = "",
-    val stateDisplay: String = "",
+    @SerialName("icon_name") val iconName: String = "",
+    @SerialName("label_key") val labelKey: String = "",
+    @SerialName("state_display") val stateDisplay: String = "",
 )
 
 @Serializable
 data class ConnectionGroupDto(
     val name: String = "",
-    val nameKey: String = "",
+    @SerialName("name_key") val nameKey: String = "",
     val count: Int = 0,
-    val actionHint: String? = null,
-    val actionHintIcon: String? = null,
-    val expandedDefault: Boolean = false,
-    val hideIfZero: Boolean = false,
+    @SerialName("action_hint") val actionHint: String? = null,
+    @SerialName("action_hint_icon") val actionHintIcon: String? = null,
+    @SerialName("expanded_default") val expandedDefault: Boolean = false,
+    @SerialName("hide_if_zero") val hideIfZero: Boolean = false,
     val connections: List<ConnectionRowDto> = emptyList(),
     val cursor: String? = null,
-    val hasMore: Boolean = false,
+    @SerialName("has_more") val hasMore: Boolean = false,
 )
 
 @Serializable
 data class ConnectionRowDto(
-    val connectionId: String = "",
+    @SerialName("connection_id") val connectionId: String = "",
     val locality: String = "",
-    val statusDetail: String = "",
-    val statusDetailKey: String = "",
+    @SerialName("status_detail") val statusDetail: String = "",
+    @SerialName("status_detail_key") val statusDetailKey: String = "",
     val accent: String = "primary",
-    val hasActiveTask: Boolean = false,
-    val taskType: String? = null,
+    @SerialName("has_active_task") val hasActiveTask: Boolean = false,
+    @SerialName("task_type") val taskType: String? = null,
 )
 
 // ── §1.3 /home/strip/earnings — base + bonus + adjustments + till_date ──
@@ -97,51 +97,51 @@ data class ConnectionRowDto(
 @Serializable
 data class EarningsApiResponse(
     val header: EarningsHeaderDto = EarningsHeaderDto(),
-    val compState: String = "COMP_STATE_FULL",
-    val compStateBanner: CompStateBannerDto? = null,
+    @SerialName("comp_state") val compState: String = "COMP_STATE_FULL",
+    @SerialName("comp_state_banner") val compStateBanner: CompStateBannerDto? = null,
     val buckets: List<EarningsBucketDto> = emptyList(),
     val adjustments: AdjustmentsDto? = null,
-    val tillDate: TillDateDto? = null,
+    @SerialName("till_date") val tillDate: TillDateDto? = null,
 )
 
 @Serializable
 data class EarningsHeaderDto(
-    val iconName: String = "",
-    val labelKey: String = "",
+    @SerialName("icon_name") val iconName: String = "",
+    @SerialName("label_key") val labelKey: String = "",
 )
 
 @Serializable
 data class CompStateBannerDto(
     val text: String = "",
-    val textKey: String = "",
+    @SerialName("text_key") val textKey: String = "",
     val accent: String = "",
 )
 
 @Serializable
 data class EarningsBucketDto(
     val id: String = "",
-    val labelKey: String = "",
-    val amountDisplay: String? = null,
-    val amountPaise: Long? = null,
-    val stateLabel: String? = null,
-    val expandedDefault: Boolean = false,
+    @SerialName("label_key") val labelKey: String = "",
+    @SerialName("amount_display") val amountDisplay: String? = null,
+    @SerialName("amount_paise") val amountPaise: Long? = null,
+    @SerialName("state_label") val stateLabel: String? = null,
+    @SerialName("expanded_default") val expandedDefault: Boolean = false,
     val details: List<BucketDetailDto> = emptyList(),
 )
 
 @Serializable
 data class BucketDetailDto(
     val text: String = "",
-    val textKey: String? = null,
+    @SerialName("text_key") val textKey: String? = null,
     val style: String = "body",
 )
 
 @Serializable
 data class AdjustmentsDto(
     val id: String = "",
-    val labelKey: String = "",
-    val amountDisplay: String? = null,
-    val amountPaise: Long? = null,
-    val expandedDefault: Boolean = false,
+    @SerialName("label_key") val labelKey: String = "",
+    @SerialName("amount_display") val amountDisplay: String? = null,
+    @SerialName("amount_paise") val amountPaise: Long? = null,
+    @SerialName("expanded_default") val expandedDefault: Boolean = false,
     val visible: Boolean = false,
     val details: List<BucketDetailDto> = emptyList(),
 )
@@ -149,8 +149,8 @@ data class AdjustmentsDto(
 @Serializable
 data class TillDateDto(
     val id: String = "",
-    val labelKey: String = "",
-    val expandedDefault: Boolean = false,
+    @SerialName("label_key") val labelKey: String = "",
+    @SerialName("expanded_default") val expandedDefault: Boolean = false,
     val details: List<BucketDetailDto> = emptyList(),
 )
 
@@ -159,51 +159,51 @@ data class TillDateDto(
 @Serializable
 data class QualityApiResponse(
     val header: QualityHeaderDto = QualityHeaderDto(),
-    val compositeState: String = "",
-    val summaryBar: SummaryBarDto = SummaryBarDto(),
-    val p15Window: P15WindowDto? = null,
+    @SerialName("composite_state") val compositeState: String = "",
+    @SerialName("summary_bar") val summaryBar: SummaryBarDto = SummaryBarDto(),
+    @SerialName("p15_window") val p15Window: P15WindowDto? = null,
     val domains: List<QualityDomainDto> = emptyList(),
     val recovery: RecoveryDto? = null,
 )
 
 @Serializable
 data class QualityHeaderDto(
-    val iconName: String = "",
-    val labelKey: String = "",
-    val stateWord: String = "",
-    val stateWordKey: String = "",
+    @SerialName("icon_name") val iconName: String = "",
+    @SerialName("label_key") val labelKey: String = "",
+    @SerialName("state_word") val stateWord: String = "",
+    @SerialName("state_word_key") val stateWordKey: String = "",
 )
 
 @Serializable
 data class SummaryBarDto(
-    val bonusTier: String = "",
-    val bonusTierKey: String = "",
-    val gateStatus: String = "",
-    val gateStatusKey: String = "",
-    val lastEvaluated: String = "",
-    val nextEvaluation: String = "",
+    @SerialName("bonus_tier") val bonusTier: String = "",
+    @SerialName("bonus_tier_key") val bonusTierKey: String = "",
+    @SerialName("gate_status") val gateStatus: String = "",
+    @SerialName("gate_status_key") val gateStatusKey: String = "",
+    @SerialName("last_evaluated") val lastEvaluated: String = "",
+    @SerialName("next_evaluation") val nextEvaluation: String = "",
 )
 
 @Serializable
 data class P15WindowDto(
     val active: Boolean = false,
-    val titleKey: String = "",
-    val stateChange: String = "",
-    val countdownHours: Int = 0,
-    val countdownDisplay: String = "",
-    val messageKey: String = "",
+    @SerialName("title_key") val titleKey: String = "",
+    @SerialName("state_change") val stateChange: String = "",
+    @SerialName("countdown_hours") val countdownHours: Int = 0,
+    @SerialName("countdown_display") val countdownDisplay: String = "",
+    @SerialName("message_key") val messageKey: String = "",
     val accent: String = "",
 )
 
 @Serializable
 data class QualityDomainDto(
-    val domainId: String = "",
+    @SerialName("domain_id") val domainId: String = "",
     val name: String = "",
-    val nameKey: String = "",
+    @SerialName("name_key") val nameKey: String = "",
     val state: String = "",
-    val stateLabel: String = "",
-    val stateLabelKey: String = "",
-    val expandedDefault: Boolean = false,
+    @SerialName("state_label") val stateLabel: String = "",
+    @SerialName("state_label_key") val stateLabelKey: String = "",
+    @SerialName("expanded_default") val expandedDefault: Boolean = false,
     val metric: String = "",
     val threshold: String = "",
     val gap: String = "",
@@ -211,8 +211,8 @@ data class QualityDomainDto(
 
 @Serializable
 data class RecoveryDto(
-    val completedWindows: Int = 0,
-    val totalWindows: Int = 0,
+    @SerialName("completed_windows") val completedWindows: Int = 0,
+    @SerialName("total_windows") val totalWindows: Int = 0,
 )
 
 // ── §1.5 /home/strip/exposure — zones with load + eligibility + cap ──
@@ -225,39 +225,39 @@ data class ExposureApiResponse(
 
 @Serializable
 data class ExposureHeaderDto(
-    val iconName: String = "",
-    val labelKey: String = "",
-    val stateWord: String = "",
-    val stateWordKey: String = "",
+    @SerialName("icon_name") val iconName: String = "",
+    @SerialName("label_key") val labelKey: String = "",
+    @SerialName("state_word") val stateWord: String = "",
+    @SerialName("state_word_key") val stateWordKey: String = "",
 )
 
 @Serializable
 data class ZoneDto(
-    val zoneId: String = "",
+    @SerialName("zone_id") val zoneId: String = "",
     val name: String = "",
     val classification: String = "",
     val eligibility: String = "AUTHORIZED",
-    val eligibilityLabel: String = "",
-    val eligibilityLabelKey: String = "",
-    val eligibilityStateType: String = "",
-    val expandedDefault: Boolean = false,
-    val loadRatio: Float = 0f,
-    val loadRatioPercent: Int = 0,
-    val capacityLabel: String = "",
-    val capacityLabelKey: String = "",
-    val activeCount: Int = 0,
-    val pendingCount: Int = 0,
+    @SerialName("eligibility_label") val eligibilityLabel: String = "",
+    @SerialName("eligibility_label_key") val eligibilityLabelKey: String = "",
+    @SerialName("eligibility_state_type") val eligibilityStateType: String = "",
+    @SerialName("expanded_default") val expandedDefault: Boolean = false,
+    @SerialName("load_ratio") val loadRatio: Float = 0f,
+    @SerialName("load_ratio_percent") val loadRatioPercent: Int = 0,
+    @SerialName("capacity_label") val capacityLabel: String = "",
+    @SerialName("capacity_label_key") val capacityLabelKey: String = "",
+    @SerialName("active_count") val activeCount: Int = 0,
+    @SerialName("pending_count") val pendingCount: Int = 0,
     val cap: Int = 0,
-    val capFloor: Int = 0,
-    val calibratedDate: String = "",
-    val capChange: CapChangeDto? = null,
+    @SerialName("cap_floor") val capFloor: Int = 0,
+    @SerialName("calibrated_date") val calibratedDate: String = "",
+    @SerialName("cap_change") val capChange: CapChangeDto? = null,
 )
 
 @Serializable
 data class CapChangeDto(
     val direction: String = "",
     val display: String = "",
-    val displayKey: String = "",
+    @SerialName("display_key") val displayKey: String = "",
     val accent: String = "",
 )
 
