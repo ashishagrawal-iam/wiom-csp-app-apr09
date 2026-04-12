@@ -18,12 +18,25 @@ import com.wiom.csp.core.model.TaskDetail
 import com.wiom.csp.core.model.TaskFeedData
 import com.wiom.csp.core.model.TillDateData
 import com.wiom.csp.core.model.ZoneData
+import com.wiom.csp.core.model.BannerData
+import com.wiom.csp.core.model.BannerSeverity
+import com.wiom.csp.core.model.BatchBlockData
+import com.wiom.csp.core.model.BatchItemData
+import com.wiom.csp.core.model.ExecutionMode
+import com.wiom.csp.core.model.IncidentBlockData
+import com.wiom.csp.core.model.TimerState
+import com.wiom.csp.core.network.service.BatchApiDto
+import com.wiom.csp.core.network.service.BatchItemApiDto
 import com.wiom.csp.core.network.service.ConnectionsApiResponse
 import com.wiom.csp.core.network.service.EarningsApiResponse
 import com.wiom.csp.core.network.service.ExposureApiResponse
+import com.wiom.csp.core.network.service.FeedApiResponse
+import com.wiom.csp.core.network.service.FeedBannerDto
 import com.wiom.csp.core.network.service.HomeApiService
+import com.wiom.csp.core.network.service.IncidentApiDto
 import com.wiom.csp.core.network.service.QualityApiResponse
 import com.wiom.csp.core.network.service.StripApiResponse
+import com.wiom.csp.core.network.service.TaskCardDto
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -121,12 +134,15 @@ class CachingTaskRepository @Inject constructor(
         // Write to Room — triggers observeAll() Flow emission → UI re-renders
         // Clear first so stale cached tasks (from previous app versions) are removed.
         taskDao.deleteAll()
-        val entities = feed.tasks.map { task ->
+        // Assign decreasing timestamps so ORDER BY updated_at DESC preserves server order:
+        // index 0 (highest priority) gets the highest timestamp → appears first.
+        val baseTime = System.currentTimeMillis()
+        val entities = feed.tasks.mapIndexed { index, task ->
             TaskEntity(
                 id = task.id,
                 taskType = task.taskType,
                 currentState = task.currentState,
-                updatedAt = System.currentTimeMillis(),
+                updatedAt = baseTime - index,
             )
         }
         taskDao.upsertAll(entities)
@@ -135,6 +151,7 @@ class CachingTaskRepository @Inject constructor(
     /**
      * Morph a task in cache — used by ViewModel for optimistic updates.
      * Updates both Room (triggers Flow) and detail cache.
+     * Preserves original updatedAt to maintain server-defined feed order [SC INV-HF-12].
      */
     suspend fun morphTask(taskId: String, transform: (TaskDetail) -> TaskDetail) {
         val current = detailCache.value[taskId] ?: return
@@ -143,14 +160,15 @@ class CachingTaskRepository @Inject constructor(
         // Update detail cache
         detailCache.value = detailCache.value + (taskId to updated)
 
-        // Update Room — triggers Flow
+        // Preserve original updatedAt so ORDER BY updated_at DESC keeps server order intact
+        val originalUpdatedAt = taskDao.getById(taskId)?.updatedAt ?: System.currentTimeMillis()
         taskDao.upsertAll(
             listOf(
                 TaskEntity(
                     id = updated.id,
                     taskType = updated.taskType,
                     currentState = updated.currentState,
-                    updatedAt = System.currentTimeMillis(),
+                    updatedAt = originalUpdatedAt,
                 )
             )
         )
@@ -164,18 +182,133 @@ class CachingTaskRepository @Inject constructor(
         taskDao.deleteById(taskId)
     }
 
-    // -- Data source (swap this for real API) --
+    // -- Data source (mock now; swap fetchFromMock() for fetchFromApi() when backend is ready) --
 
-    private suspend fun fetchFromSource(): Result<TaskFeedData> {
-        // Currently returns mock data. When API is ready:
-        // return walletApiService.getTaskFeed().toResult()
-        var result: Result<TaskFeedData> = Result.failure(Exception("No data"))
-        mockDataSource.getTaskFeed().collect { r ->
-            result = r
+    private suspend fun fetchFromSource(): Result<TaskFeedData> = fetchFromMock()
+
+    /** Live path — call this when GET /home/feed is live. */
+    @Suppress("unused")
+    private suspend fun fetchFromApi(): Result<TaskFeedData> {
+        return try {
+            val feedResponse = homeApi.getFeed()
+            // Overlay mock metadata for fields not yet in feed endpoint (cspName, executors)
+            val mockMeta = fetchFromMock().getOrNull()
+            Result.success(
+                feedResponse.toTaskFeedData(
+                    cspName = mockMeta?.cspName ?: "",
+                    roleLabel = mockMeta?.roleLabel ?: "",
+                    cspId = mockMeta?.cspId ?: "",
+                    installExecutors = mockMeta?.installExecutors ?: emptyList(),
+                    restoreExecutors = mockMeta?.restoreExecutors ?: emptyList(),
+                )
+            )
+        } catch (e: Exception) {
+            Timber.e(e, "Feed API unavailable — falling back to mock")
+            fetchFromMock()
         }
+    }
+
+    private suspend fun fetchFromMock(): Result<TaskFeedData> {
+        var result: Result<TaskFeedData> = Result.failure(Exception("No data"))
+        mockDataSource.getTaskFeed().collect { r -> result = r }
         return result
     }
 }
+
+// ── DTO → model mapping (Task Feed) ──
+
+private fun FeedApiResponse.toTaskFeedData(
+    cspName: String,
+    roleLabel: String,
+    cspId: String,
+    installExecutors: List<com.wiom.csp.core.model.ExecutorInfo>,
+    restoreExecutors: List<com.wiom.csp.core.model.ExecutorInfo>,
+): TaskFeedData = TaskFeedData(
+    cspName = cspName,
+    roleLabel = roleLabel,
+    cspId = cspId,
+    tasks = tasks.map { it.toTaskDetail() },
+    batches = batches.map { it.toBatchBlockData() },
+    incidents = incidents.map { it.toIncidentBlockData() },
+    banner = banner?.toBannerData(),
+    installExecutors = installExecutors,
+    restoreExecutors = restoreExecutors,
+)
+
+private fun TaskCardDto.toTaskDetail(): TaskDetail = TaskDetail(
+    id = id,
+    taskType = taskType,
+    currentState = currentState,
+    typeIconName = typeIconName,
+    typeLabelHi = typeLabelDisplay,
+    locality = locality,
+    reasonTimerDisplay = reasonTimerDisplay,
+    timerState = when (timerState) {
+        "urgent" -> TimerState.URGENT
+        "overdue" -> TimerState.OVERDUE
+        else -> TimerState.NORMAL
+    },
+    accent = accent,
+    executionMode = when (cta?.executionMode) {
+        "DIRECT" -> ExecutionMode.DIRECT
+        "ACTION_SHEET" -> ExecutionMode.ACTION_SHEET
+        else -> ExecutionMode.DRILLDOWN_REQUIRED
+    },
+    ctaLabelKey = cta?.labelKey,
+    ctaLabelDisplay = cta?.labelDisplay,
+    ctaAction = cta?.action,
+    isPassive = isPassive,
+    autoDismiss = autoDismiss,
+    dismissAfterSeconds = dismissAfterSeconds,
+    drilldownAvailable = drilldownAvailable,
+)
+
+private fun BatchApiDto.toBatchBlockData(): BatchBlockData = BatchBlockData(
+    id = id,
+    batchType = batchType,
+    titleKey = titleKey,
+    titleDisplay = titleDisplay,
+    count = count,
+    earliestDeadline = earliestDeadline,
+    earliestDisplay = earliestDisplay,
+    items = items.map { it.toBatchItemData() },
+)
+
+private fun BatchItemApiDto.toBatchItemData(): BatchItemData = BatchItemData(
+    id = id,
+    connectionId = connectionId,
+    locality = locality,
+    deadline = deadline,
+    ctaLabelKey = cta.labelKey,
+    ctaLabelDisplay = cta.labelDisplay,
+    ctaAction = cta.action,
+    ctaExecutionMode = cta.executionMode,
+)
+
+private fun IncidentApiDto.toIncidentBlockData(): IncidentBlockData = IncidentBlockData(
+    id = id,
+    titleKey = titleKey,
+    titleDisplay = titleDisplay,
+    affectedCount = affectedCount,
+    statusKey = statusKey,
+    statusDisplay = statusDisplay,
+    ctaLabelKey = cta.labelKey,
+    ctaAction = cta.action,
+    ctaExecutionMode = cta.executionMode,
+)
+
+private fun FeedBannerDto.toBannerData(): BannerData = BannerData(
+    id = id,
+    type = type,
+    severity = when (severity) {
+        "critical" -> BannerSeverity.CRITICAL
+        "info" -> BannerSeverity.INFO
+        else -> BannerSeverity.WARNING
+    },
+    textHi = textDisplay,
+    textEn = "",
+    dismissible = dismissible,
+)
 
 // ── DTO → model mapping (Assurance Strip) ──
 

@@ -4,11 +4,18 @@ import kotlinx.serialization.Serializable
 import retrofit2.http.GET
 
 /**
- * Retrofit service for Assurance Strip endpoints.
- * Maps to Surface Contract §1.1 - §1.5.
- * All 5 endpoints are read-only GETs — zero CTAs, zero POSTs.
+ * Retrofit service for Home endpoints.
+ * Maps to Task Feed Surface Contract §1.1 (GET /home/feed)
+ * and Assurance Strip Surface Contract §1.1 - §1.5.
  */
 interface HomeApiService {
+
+    // ── Task Feed ──
+
+    @GET("home/feed")
+    suspend fun getFeed(): FeedApiResponse
+
+    // ── Assurance Strip ──
 
     @GET("home/strip")
     suspend fun getStrip(): StripApiResponse
@@ -251,4 +258,95 @@ data class CapChangeDto(
     val display: String = "",
     val displayKey: String = "",
     val accent: String = "",
+)
+
+// ── §1.1 /home/feed — Task Feed DTOs ──
+
+@Serializable
+data class FeedApiResponse(
+    val viewMode: String = "normal",
+    val banner: FeedBannerDto? = null,
+    val tasks: List<TaskCardDto> = emptyList(),
+    val batches: List<BatchApiDto> = emptyList(),
+    val incidents: List<IncidentApiDto> = emptyList(),
+    val feedMeta: FeedMetaDto? = null,
+)
+
+@Serializable
+data class TaskCardDto(
+    val id: String = "",
+    val taskType: String = "",
+    val currentState: String = "",
+    val typeIconName: String = "",
+    val typeLabelKey: String = "",
+    val typeLabelDisplay: String = "",
+    val connectionId: String? = null,
+    val locality: String = "",
+    val reasonTimerDisplay: String = "",
+    val timerState: String = "normal",
+    val accent: String = "default",
+    val cta: FeedCtaDto? = null,
+    val isPassive: Boolean = false,
+    val autoDismiss: Boolean = false,
+    val dismissAfterSeconds: Int = 0,
+    val drilldownAvailable: Boolean = true,
+)
+
+@Serializable
+data class FeedCtaDto(
+    val labelKey: String = "",
+    val labelDisplay: String = "",
+    val executionMode: String = "DIRECT",
+    val action: String = "",
+)
+
+@Serializable
+data class BatchApiDto(
+    val id: String = "",
+    val batchType: String = "",
+    val titleKey: String = "",
+    val titleDisplay: String = "",
+    val count: Int = 0,
+    val earliestDeadline: String = "",
+    val earliestDisplay: String = "",
+    val items: List<BatchItemApiDto> = emptyList(),
+)
+
+@Serializable
+data class BatchItemApiDto(
+    val id: String = "",
+    val connectionId: String? = null,
+    val locality: String = "",
+    val deadline: String = "",
+    val cta: FeedCtaDto = FeedCtaDto(),
+)
+
+@Serializable
+data class IncidentApiDto(
+    val id: String = "",
+    val titleKey: String = "",
+    val titleDisplay: String = "",
+    val affectedCount: Int = 0,
+    val statusKey: String = "",
+    val statusDisplay: String = "",
+    val cta: FeedCtaDto = FeedCtaDto(),
+)
+
+@Serializable
+data class FeedBannerDto(
+    val id: String = "",
+    val type: String = "",
+    val severity: String = "warning",
+    val textKey: String = "",
+    val textDisplay: String = "",
+    val dismissible: Boolean = false,
+)
+
+@Serializable
+data class FeedMetaDto(
+    val totalTasks: Int = 0,
+    val totalBatches: Int = 0,
+    val totalIncidents: Int = 0,
+    val cursor: String? = null,
+    val hasMore: Boolean = false,
 )

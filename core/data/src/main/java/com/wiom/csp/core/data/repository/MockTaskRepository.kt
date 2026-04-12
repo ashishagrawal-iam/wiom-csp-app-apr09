@@ -108,7 +108,7 @@ class MockTaskRepository @Inject constructor() : TaskRepository {
     // ── Tasks ──
 
     private val tasks = listOf(
-        // 1) Install
+        // 1) Install — AWAITING_SLOT_PROPOSAL → ACTION_SHEET CTA
         TaskDetail(
             id = "INS-1041",
             taskType = "INSTALL",
@@ -118,10 +118,15 @@ class MockTaskRepository @Inject constructor() : TaskRepository {
             locality = "Sector 8",
             reasonTimerDisplay = "\u0938\u092E\u092F \u0924\u092F \u0915\u0930\u0947\u0902 \u00B7 3 \u0926\u093F\u0928 \u092C\u093E\u0915\u0940",
             timerState = TimerState.URGENT,
+            accent = "warning",
             updateCount = 2,
             lastUpdateTime = "9:01 AM",
             executionMode = ExecutionMode.ACTION_SHEET,
             ctaLabelKey = "cta.schedule",
+            ctaLabelDisplay = "\u0938\u092E\u092F \u0924\u092F \u0915\u0930\u0947\u0902",
+            ctaAction = "PROPOSE_SLOT",
+            isPassive = false,
+            drilldownAvailable = true,
             serviceAddress = "H.No. 101, Sector 8, Gurugram, 122001",
             nearestConnection = "Sector 8, ~250m",
             assignmentSource = "NEW",
@@ -132,7 +137,7 @@ class MockTaskRepository @Inject constructor() : TaskRepository {
                 TimelineEventInfo("9 Apr, 9:01 AM", "CSP \u0915\u094B \u0926\u093F\u092F\u093E \u0917\u092F\u093E"),
             ),
         ),
-        // 2) Restore
+        // 2) Restore — RESPOND_NOW → DIRECT CTA (L0 priority)
         TaskDetail(
             id = "RST-2087",
             taskType = "RESTORE",
@@ -142,10 +147,15 @@ class MockTaskRepository @Inject constructor() : TaskRepository {
             locality = "Sector 5",
             reasonTimerDisplay = "\u0917\u094D\u0930\u093E\u0939\u0915 \u0915\u093E \u0928\u0947\u091F \u092C\u0902\u0926 \u00B7 12 \u092E\u093F. \u0926\u0947\u0930\u0940",
             timerState = TimerState.OVERDUE,
+            accent = "negative",
             updateCount = 1,
             lastUpdateTime = "2:10 PM",
             executionMode = ExecutionMode.DIRECT,
             ctaLabelKey = "cta.start_work",
+            ctaLabelDisplay = "\u0936\u0941\u0930\u0942 \u0915\u0930\u0947\u0902",
+            ctaAction = "START_WORK",
+            isPassive = false,
+            drilldownAvailable = true,
             serviceAddress = "H.No. 89, Sector 5, Gurugram, 122002",
             issueType = "SERVICE_ISSUE",
             statusLabel = "\u091C\u0935\u093E\u092C \u092C\u093E\u0915\u0940",
@@ -154,7 +164,7 @@ class MockTaskRepository @Inject constructor() : TaskRepository {
                 TimelineEventInfo("10 Apr, 2:10 PM", "\u0928\u092F\u093E restore task \u092E\u093F\u0932\u093E"),
             ),
         ),
-        // 3) NetBox
+        // 3) NetBox — passive card (no CTA, drilldown available)
         TaskDetail(
             id = "NBX-301",
             taskType = "NETBOX",
@@ -164,8 +174,11 @@ class MockTaskRepository @Inject constructor() : TaskRepository {
             locality = "Sector 7",
             reasonTimerDisplay = "\u0928\u0947\u091F\u092C\u0949\u0915\u094D\u0938 \u092A\u093F\u0915\u0905\u092A \u092C\u093E\u0915\u0940 \u00B7 2 \u0918\u0902\u091F\u0947 \u0926\u0947\u0930\u0940",
             timerState = TimerState.OVERDUE,
+            accent = "negative",
             updateCount = 1,
             lastUpdateTime = "12:00 PM",
+            isPassive = true,
+            drilldownAvailable = true,
             timeline = listOf(
                 TimelineEventInfo("10 Apr, 12:00 PM", "\u0928\u0947\u091F\u092C\u0949\u0915\u094D\u0938 \u092A\u093F\u0915\u0905\u092A \u0938\u092E\u092F \u092C\u0940\u0924\u093E"),
             ),
@@ -190,25 +203,31 @@ class MockTaskRepository @Inject constructor() : TaskRepository {
     private val batches = listOf(
         BatchBlockData(
             id = "BATCH-RCH-01",
+            batchType = "RECHARGE",
             titleKey = "batch.recharge.title",
+            titleDisplay = "4 \u0930\u093F\u091A\u093E\u0930\u094D\u091C \u092C\u093E\u0915\u0940",
             count = 4,
             earliestDeadline = "2:30 PM",
+            earliestDisplay = "\u092A\u0939\u0932\u093E: 2:30 PM \u0924\u0915",
             items = listOf(
-                BatchItemData(id = "RCH-101", locality = "Sector 5", deadline = "2:30 PM", ctaLabelKey = "cta.collect"),
-                BatchItemData(id = "RCH-102", locality = "Sector 8", deadline = "3:00 PM", ctaLabelKey = "cta.collect"),
-                BatchItemData(id = "RCH-103", locality = "Sector 12", deadline = "4:15 PM", ctaLabelKey = "cta.collect"),
-                BatchItemData(id = "RCH-104", locality = "Sector 3", deadline = "5:00 PM", ctaLabelKey = "cta.collect"),
+                BatchItemData(id = "RCH-101", connectionId = "CN-4031", locality = "Sector 5", deadline = "2:30 PM", ctaLabelKey = "cta.collect", ctaLabelDisplay = "\u0935\u0938\u0942\u0932 \u0915\u0930\u0947\u0902", ctaAction = "COLLECT_RECHARGE"),
+                BatchItemData(id = "RCH-102", connectionId = "CN-4032", locality = "Sector 8", deadline = "3:00 PM", ctaLabelKey = "cta.collect", ctaLabelDisplay = "\u0935\u0938\u0942\u0932 \u0915\u0930\u0947\u0902", ctaAction = "COLLECT_RECHARGE"),
+                BatchItemData(id = "RCH-103", connectionId = "CN-4033", locality = "Sector 12", deadline = "4:15 PM", ctaLabelKey = "cta.collect", ctaLabelDisplay = "\u0935\u0938\u0942\u0932 \u0915\u0930\u0947\u0902", ctaAction = "COLLECT_RECHARGE"),
+                BatchItemData(id = "RCH-104", connectionId = "CN-4034", locality = "Sector 3", deadline = "5:00 PM", ctaLabelKey = "cta.collect", ctaLabelDisplay = "\u0935\u0938\u0942\u0932 \u0915\u0930\u0947\u0902", ctaAction = "COLLECT_RECHARGE"),
             ),
         ),
         BatchBlockData(
             id = "BATCH-NBX-RTN-01",
+            batchType = "NETBOX_RETURN",
             titleKey = "batch.netbox.return.title",
+            titleDisplay = "3 \u0928\u0947\u091F\u092C\u0949\u0915\u094D\u0938 \u0935\u093E\u092A\u0938\u0940",
             count = 3,
             earliestDeadline = "Tomorrow",
+            earliestDisplay = "\u092A\u0939\u0932\u093E: \u0915\u0932 \u0924\u0915",
             items = listOf(
-                BatchItemData(id = "NBX-401", locality = "Sector 2", deadline = "Tomorrow", ctaLabelKey = "cta.confirm_return"),
-                BatchItemData(id = "NBX-402", locality = "Sector 9", deadline = "Tomorrow", ctaLabelKey = "cta.confirm_return"),
-                BatchItemData(id = "NBX-403", locality = "Sector 11", deadline = "Day after", ctaLabelKey = "cta.confirm_return"),
+                BatchItemData(id = "NBX-401", locality = "Sector 2", deadline = "Tomorrow", ctaLabelKey = "cta.confirm_return", ctaLabelDisplay = "\u0935\u093E\u092A\u0938\u0940 \u092A\u0915\u094D\u0915\u0940 \u0915\u0930\u0947\u0902", ctaAction = "CONFIRM_RETURN"),
+                BatchItemData(id = "NBX-402", locality = "Sector 9", deadline = "Tomorrow", ctaLabelKey = "cta.confirm_return", ctaLabelDisplay = "\u0935\u093E\u092A\u0938\u0940 \u092A\u0915\u094D\u0915\u0940 \u0915\u0930\u0947\u0902", ctaAction = "CONFIRM_RETURN"),
+                BatchItemData(id = "NBX-403", locality = "Sector 11", deadline = "Day after", ctaLabelKey = "cta.confirm_return", ctaLabelDisplay = "\u0935\u093E\u092A\u0938\u0940 \u092A\u0915\u094D\u0915\u0940 \u0915\u0930\u0947\u0902", ctaAction = "CONFIRM_RETURN"),
             ),
         ),
     )
@@ -218,14 +237,19 @@ class MockTaskRepository @Inject constructor() : TaskRepository {
     private val incident = IncidentBlockData(
         id = "INC-501",
         titleKey = "incident.networkIssue",
+        titleDisplay = "\u0907\u0932\u093E\u0915\u0947 \u092E\u0947\u0902 \u0928\u0947\u091F\u0935\u0930\u094D\u0915 \u0938\u092E\u0938\u094D\u092F\u093E",
         affectedCount = 12,
         statusKey = "incident.status.open",
+        statusDisplay = "\u091A\u093E\u0932\u0942",
         ctaLabelKey = "incident.viewStatus",
+        ctaAction = "VIEW_INCIDENT_STATUS",
+        ctaExecutionMode = "DRILLDOWN_REQUIRED",
     )
 
     // ── Banner ──
 
     private val banner = BannerData(
+        id = "BNR-001",
         type = "capability_reset",
         severity = BannerSeverity.WARNING,
         textHi = "\u0938\u0947\u0935\u093E \u0917\u0941\u0923\u0935\u0924\u094D\u0924\u093E \u0938\u092E\u0940\u0915\u094D\u0937\u093E \u092E\u0947\u0902 \u2014 \u0915\u093E\u092E \u0915\u092E \u0939\u094B \u0938\u0915\u0924\u093E \u0939\u0948",

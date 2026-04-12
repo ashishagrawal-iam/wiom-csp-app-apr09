@@ -10,6 +10,7 @@ import com.wiom.csp.core.data.repository.TaskRepository
 import com.wiom.csp.core.model.AssuranceChipData
 import com.wiom.csp.core.model.BannerData
 import com.wiom.csp.core.model.BannerSeverity
+import com.wiom.csp.core.model.ExecutionMode
 import com.wiom.csp.core.model.TaskDetail
 import com.wiom.csp.feature.home.ui.HomeUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -289,12 +290,42 @@ class HomeViewModel @Inject constructor(
         updateSuccess { it.copy(toastMessage = "\u0915\u093E\u092E \u0935\u093E\u092A\u0938 \u0915\u0930 \u0926\u093F\u092F\u093E") }
     }
 
-    // --- Card body tap -> drilldown (full screen) ---
+    // --- CTA tap → routing based on execution_mode [SC INV-HF-10] ---
+
+    fun onCtaTapped(task: TaskDetail) {
+        when (task.executionMode) {
+            ExecutionMode.DIRECT -> {
+                if (!offlineGuard.checkOrToast()) return
+                // Fire action immediately. With real API: POST fires here, server pushes morph.
+                // With mock: optimistic morph simulates server response [SC INV-HF-11].
+                morphCard(task.id) { it.copy(
+                    currentState = "IN_PROGRESS",
+                    reasonTimerDisplay = "\u0915\u093E\u092E \u0936\u0941\u0930\u0942 \u0939\u094B \u0917\u092F\u093E",
+                    ctaLabelKey = null,
+                    ctaLabelDisplay = null,
+                    ctaAction = null,
+                    isPassive = true,
+                )}
+                updateSuccess { it.copy(toastMessage = "\u0915\u093E\u092E \u0936\u0941\u0930\u0942 \u0915\u0930 \u0926\u093F\u092F\u093E") }
+            }
+            ExecutionMode.ACTION_SHEET -> _actionSheetTask.value = task
+            ExecutionMode.DRILLDOWN_REQUIRED -> _selectedTask.value = task
+        }
+    }
+
+    // --- Card auto-dismiss [SC INV-HF-14] ---
+
+    fun onCardAutoDismiss(cardId: String) {
+        removeCard(cardId)
+    }
+
+    // --- Card body tap → drilldown (full screen) ---
 
     private val _selectedTask = MutableStateFlow<TaskDetail?>(null)
     val selectedTask: StateFlow<TaskDetail?> = _selectedTask.asStateFlow()
 
     fun onCardBodyClick(card: TaskDetail) {
+        if (!card.drilldownAvailable) return  // passive resolved cards have no drilldown [SC INV-HF-13]
         _selectedTask.value = card
         // No updateCount reset here — CSP needs to see timeline highlights inside.
         // Acknowledgement happens on exit (onDismissTaskDrilldown).
