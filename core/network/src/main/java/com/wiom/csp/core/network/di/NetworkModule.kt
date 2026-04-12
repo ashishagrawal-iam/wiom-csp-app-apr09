@@ -5,6 +5,7 @@ import com.wiom.csp.core.network.BuildConfig
 import com.wiom.csp.core.network.service.AuthApiService
 import com.wiom.csp.core.network.service.HomeApiService
 import com.wiom.csp.core.network.service.NetBoxApiService
+import com.wiom.csp.core.network.service.RestoreApiService
 import com.wiom.csp.core.network.service.WalletApiService
 import dagger.Module
 import dagger.Provides
@@ -14,6 +15,7 @@ import dagger.hilt.components.SingletonComponent
 import kotlinx.serialization.json.Json
 import com.chuckerteam.chucker.api.ChuckerInterceptor
 import com.wiom.csp.core.network.interceptor.IdempotencyInterceptor
+
 import android.content.SharedPreferences
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
@@ -108,4 +110,9 @@ object NetworkModule {
     @Singleton
     fun provideHomeApiService(retrofit: Retrofit): HomeApiService =
         retrofit.create(HomeApiService::class.java)
+
+    @Provides
+    @Singleton
+    fun provideRestoreApiService(retrofit: Retrofit): RestoreApiService =
+        retrofit.create(RestoreApiService::class.java)
 }
