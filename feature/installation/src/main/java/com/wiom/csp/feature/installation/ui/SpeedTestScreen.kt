@@ -95,7 +95,7 @@ fun SpeedTestScreen(
                     if (uiState.speedTestPhase != SpeedTestPhase.COMPLETE) {
                         TextButton(onClick = {
                             viewModel.skipStep(InstallationEvent.NavigateToAskCustomerToRate)
-                        }) { Text("Skip") }
+                        }) { Text("Next") }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(

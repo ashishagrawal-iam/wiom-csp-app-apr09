@@ -96,7 +96,7 @@ fun ConfiguringRouterScreen(
                     if (uiState.configPhase != ConfigPhase.SUCCESS) {
                         TextButton(onClick = {
                             viewModel.skipStep(InstallationEvent.NavigateToOpticalPower)
-                        }) { Text("Skip") }
+                        }) { Text("Next") }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(

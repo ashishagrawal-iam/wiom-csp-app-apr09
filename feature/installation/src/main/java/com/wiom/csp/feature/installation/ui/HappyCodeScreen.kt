@@ -75,7 +75,7 @@ fun HappyCodeScreen(
                 actions = {
                     TextButton(onClick = {
                         viewModel.skipStep(InstallationEvent.NavigateToRating)
-                    }) { Text("Skip") }
+                    }) { Text("Next") }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.secondaryContainer,

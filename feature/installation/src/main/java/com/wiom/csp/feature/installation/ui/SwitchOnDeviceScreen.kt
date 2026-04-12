@@ -85,7 +85,7 @@ fun SwitchOnDeviceScreen(
                 actions = {
                     TextButton(onClick = {
                         viewModel.skipStep(InstallationEvent.NavigateToConfirmCustomerDetails)
-                    }) { Text("Skip") }
+                    }) { Text("Next") }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.secondaryContainer,

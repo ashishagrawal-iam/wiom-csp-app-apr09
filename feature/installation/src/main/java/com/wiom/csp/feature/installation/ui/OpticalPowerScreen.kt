@@ -72,7 +72,7 @@ fun OpticalPowerScreen(
                 actions = {
                     TextButton(onClick = {
                         viewModel.skipStep(InstallationEvent.NavigateToSpeedTest)
-                    }) { Text("Skip") }
+                    }) { Text("Next") }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.secondaryContainer,

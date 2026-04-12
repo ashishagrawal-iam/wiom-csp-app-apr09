@@ -71,7 +71,7 @@ fun RatingScreen(
                 actions = {
                     TextButton(onClick = {
                         viewModel.skipStep(InstallationEvent.NavigateToInstallationComplete)
-                    }) { Text("Skip") }
+                    }) { Text("Next") }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.secondaryContainer,

@@ -139,7 +139,7 @@ fun SelfieScreen(
                 actions = {
                     TextButton(onClick = {
                         viewModel.skipStep(InstallationEvent.NavigateToAadhaar)
-                    }) { Text("Skip") }
+                    }) { Text("Next") }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.secondaryContainer,
