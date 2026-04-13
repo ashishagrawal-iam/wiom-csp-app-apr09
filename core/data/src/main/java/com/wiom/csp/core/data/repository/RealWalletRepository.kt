@@ -265,7 +265,11 @@ class RealWalletRepository @Inject constructor(
         occurredAtDisplay = occurredAt ?: "",
         netboxId = netboxId,
         cashStatus = parseCashStatus(cashStatus),
-        cashStatusLabel = cashStatusLabelKey ?: "",
+        cashStatusLabel = cashStatusLabelKey ?: when (cashStatus) {
+            "PENDING_SETTLEMENT" -> "deposit.cashStatus.pendingSettlement"
+            "SETTLED" -> "deposit.cashStatus.settled"
+            else -> "deposit.cashStatus.pendingSettlement"
+        },
     )
 
     private fun parseWalletEntryType(raw: String): WalletEntryType = try {
