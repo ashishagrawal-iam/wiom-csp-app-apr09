@@ -67,21 +67,27 @@ fun AddBankFlowScreen(
         ) {
             when (state.step) {
                 AddBankStep.FORM, AddBankStep.FAILURE -> {
+                    val isIfscValid = state.ifscCode.matches(Regex("^[A-Z]{4}0[A-Z0-9]{6}$"))
+                    val isAccountValid = state.accountNumber.matches(Regex("^[0-9]{9,18}$"))
+                    val allFilled = state.bankName.isNotBlank() &&
+                        state.accountNumber.isNotBlank() &&
+                        state.ifscCode.isNotBlank() &&
+                        state.holderName.isNotBlank()
+
                     BankFormContent(
                         bankName = state.bankName,
                         accountNumber = state.accountNumber,
                         ifscCode = state.ifscCode,
                         holderName = state.holderName,
                         errorKey = state.errorKey,
+                        ifscError = if (state.ifscCode.isNotBlank() && !isIfscValid) WiomLabels.get("bank.error.ifscFormat") else null,
+                        accountError = if (state.accountNumber.isNotBlank() && !isAccountValid) WiomLabels.get("bank.error.accountLength") else null,
                         onBankNameChange = { viewModel.updateBankForm(bankName = it) },
                         onAccountNumberChange = { viewModel.updateBankForm(accountNumber = it) },
                         onIfscChange = { viewModel.updateBankForm(ifsc = it.uppercase()) },
                         onHolderNameChange = { viewModel.updateBankForm(holderName = it) },
                         onSubmit = { viewModel.showBankConfirm() },
-                        isValid = state.bankName.isNotBlank() &&
-                            state.accountNumber.isNotBlank() &&
-                            state.ifscCode.isNotBlank() &&
-                            state.holderName.isNotBlank(),
+                        isValid = allFilled && isIfscValid && isAccountValid,
                     )
                 }
 
@@ -119,9 +125,9 @@ fun AddBankFlowScreen(
 
                 AddBankStep.SUCCESS -> {
                     val subtitle = if (state.wasReplace) {
-                        "Naya bank account jud gaya. Purana hata diya."
+                        WiomLabels.get("bank.success.replace")
                     } else {
-                        "Bank account jud gaya. Ab withdraw kar sakte hain."
+                        WiomLabels.get("bank.success.add")
                     }
                     SuccessScreen(
                         amountDisplay = state.resultBankName,
@@ -147,6 +153,8 @@ private fun BankFormContent(
     ifscCode: String,
     holderName: String,
     errorKey: String?,
+    ifscError: String? = null,
+    accountError: String? = null,
     onBankNameChange: (String) -> Unit,
     onAccountNumberChange: (String) -> Unit,
     onIfscChange: (String) -> Unit,
@@ -181,6 +189,7 @@ private fun BankFormContent(
             value = accountNumber,
             onValueChange = onAccountNumberChange,
             keyboardType = KeyboardType.Number,
+            errorText = accountError,
         )
 
         Spacer(Modifier.height(WiomSpacing.md))
@@ -191,6 +200,7 @@ private fun BankFormContent(
             onValueChange = onIfscChange,
             keyboardType = KeyboardType.Text,
             capitalization = KeyboardCapitalization.Characters,
+            errorText = ifscError,
         )
 
         Spacer(Modifier.height(WiomSpacing.md))
@@ -213,9 +223,9 @@ private fun BankFormContent(
         Spacer(Modifier.height(WiomSpacing.lg))
 
         Text(
-            text = "Form bharne me problem?",
+            text = WiomLabels.get("wallet.help.formProblem"),
             style = WiomTextStyle.bodySmall,
-            color = WiomColors.brandPrimary,
+            color = WiomColors.textHint,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -229,6 +239,7 @@ private fun BankFormField(
     onValueChange: (String) -> Unit,
     keyboardType: KeyboardType,
     capitalization: KeyboardCapitalization = KeyboardCapitalization.None,
+    errorText: String? = null,
 ) {
     Text(
         text = label,
@@ -242,18 +253,27 @@ private fun BankFormField(
         modifier = Modifier.fillMaxWidth(),
         textStyle = WiomTextStyle.body,
         singleLine = true,
+        isError = errorText != null,
         keyboardOptions = KeyboardOptions(
             keyboardType = keyboardType,
             capitalization = capitalization,
         ),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = WiomColors.brandPrimary,
-            unfocusedBorderColor = WiomColors.inputFieldBorder,
+            focusedBorderColor = if (errorText != null) WiomColors.stateNegative else WiomColors.brandPrimary,
+            unfocusedBorderColor = if (errorText != null) WiomColors.stateNegative else WiomColors.inputFieldBorder,
             focusedContainerColor = WiomColors.inputFieldBg,
             unfocusedContainerColor = WiomColors.inputFieldBg,
         ),
         shape = RoundedCornerShape(WiomRadius.chip),
     )
+    if (errorText != null) {
+        Spacer(Modifier.height(WiomSpacing.xxs))
+        Text(
+            text = errorText,
+            style = WiomTextStyle.bodySmall,
+            color = WiomColors.stateNegative,
+        )
+    }
 }
 
 @Composable
@@ -271,7 +291,7 @@ private fun BankConfirmContent(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            text = "Verify karein",
+            text = WiomLabels.get("bank.confirm.title"),
             style = WiomTextStyle.cta,
             color = WiomColors.textPrimary,
             textAlign = TextAlign.Center,
@@ -280,7 +300,7 @@ private fun BankConfirmContent(
         Spacer(Modifier.height(WiomSpacing.md))
 
         Text(
-            text = "Hum $bankName ke account **** ${accountNumber.takeLast(4)} par \u20B91 bhejenge verify karne ke liye",
+            text = WiomLabels.format("bank.confirm.body", mapOf("bankName" to bankName, "last4" to accountNumber.takeLast(4))),
             style = WiomTextStyle.body,
             color = WiomColors.textSecondary,
             textAlign = TextAlign.Center,

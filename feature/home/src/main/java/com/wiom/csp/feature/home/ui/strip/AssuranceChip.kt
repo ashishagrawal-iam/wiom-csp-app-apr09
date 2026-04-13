@@ -48,7 +48,7 @@ fun AssuranceChip(
         shape = RoundedCornerShape(WiomRadius.chip),
     ) {
         Column(
-            modifier = Modifier.padding(10.dp),
+            modifier = Modifier.padding(WiomSpacing.md),
         ) {
             // Icon + label row
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -97,10 +97,33 @@ fun AssuranceChip(
                     }
                 }
                 ChipValueType.STATE -> {
-                    StateIcon(
-                        stateType = chip.stateType ?: "COMPLIANT",
-                        modifier = Modifier.padding(top = WiomSpacing.xs),
-                    )
+                    // Q-CHIP-OVERRIDE-01: Quality chip shows icon + count when degraded
+                    val state = chip.stateType ?: "COMPLIANT"
+                    val showCount = chip.failingMetricCount > 0 &&
+                        state in listOf("AT_RISK", "NON_COMPLIANT")
+                    if (showCount) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(top = WiomSpacing.xs),
+                        ) {
+                            StateIcon(stateType = state, size = 20.dp)
+                            val countColor = when (state) {
+                                "NON_COMPLIANT" -> WiomColors.stateNegative
+                                else -> WiomColors.stateWarning
+                            }
+                            Text(
+                                text = "${chip.failingMetricCount} ${WiomLabels.get("quality.chip.issues")}",
+                                style = WiomTextStyle.bodySmall,
+                                color = countColor,
+                                modifier = Modifier.padding(start = WiomSpacing.xs),
+                            )
+                        }
+                    } else {
+                        StateIcon(
+                            stateType = state,
+                            modifier = Modifier.padding(top = WiomSpacing.xs),
+                        )
+                    }
                 }
             }
         }

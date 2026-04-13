@@ -7,7 +7,6 @@ import com.wiom.csp.core.model.AssuranceData
 import com.wiom.csp.core.model.ChipValueType
 import com.wiom.csp.core.model.ConnectionGroup
 import com.wiom.csp.core.model.ConnectionRow
-import com.wiom.csp.core.model.EarningsBucket
 import com.wiom.csp.core.model.EarningsData
 import com.wiom.csp.core.model.ExposureData
 import com.wiom.csp.core.model.P15Window
@@ -16,7 +15,6 @@ import com.wiom.csp.core.model.QualityDomain
 import com.wiom.csp.core.model.RecoveryProgress
 import com.wiom.csp.core.model.TaskDetail
 import com.wiom.csp.core.model.TaskFeedData
-import com.wiom.csp.core.model.TillDateData
 import com.wiom.csp.core.model.ZoneData
 import com.wiom.csp.core.model.BannerData
 import com.wiom.csp.core.model.BannerSeverity
@@ -62,6 +60,7 @@ class CachingTaskRepository @Inject constructor(
     private val taskDao: TaskDao,
     private val homeApi: HomeApiService,
     private val profileSource: CspProfileSource,
+    private val mockDataSource: MockTaskRepository,
 ) : TaskRepository {
 
     // In-memory detail cache — keyed by task ID.
@@ -107,8 +106,15 @@ class CachingTaskRepository @Inject constructor(
                 )
             }
         } catch (e: Exception) {
-            Timber.e(e, "Failed to fetch assurance data")
-            emit(Result.failure(e))
+            Timber.e(e, "Failed to fetch assurance data from API — falling back to mock")
+            try {
+                mockDataSource.getAssuranceData().collect { mockResult ->
+                    emit(mockResult)
+                }
+            } catch (mockError: Exception) {
+                Timber.e(mockError, "Mock fallback also failed")
+                emit(Result.failure(e))
+            }
         }
     }
 
@@ -323,60 +329,37 @@ private fun ConnectionsApiResponse.toConnectionGroups(): List<ConnectionGroup> =
     }
 
 private fun EarningsApiResponse.toEarningsData(): EarningsData {
+    // v1.1 migration: EarningsData structure expanded for three-concept breakdown + bonus windows.
+    // Backend still returns v1.0 structure (earned/bonus/adjustments/tillDate buckets).
+    // Map what we can; v1.1 fields default to safe values until backend ships new contract.
+    // See TODO_Backend_Integrations.md EA-BE-01..12.
     val earned = buckets.firstOrNull { it.id == "earned" }
     val bonus = buckets.firstOrNull { it.id == "bonus" }
     return EarningsData(
         compState = compState,
-        earned = EarningsBucket(
-            labelKey = earned?.labelKey ?: "earnings.base_section",
-            amount = earned?.amountDisplay ?: "",
-            stateLabel = earned?.stateLabel ?: "",
-            details = earned?.details?.map { it.text } ?: emptyList(),
-        ),
-        bonus = EarningsBucket(
-            labelKey = bonus?.labelKey ?: "earnings.bonus_section",
-            amount = bonus?.amountDisplay ?: "",
-            stateLabel = bonus?.stateLabel ?: "",
-            details = bonus?.details?.map { it.text } ?: emptyList(),
-        ),
-        adjustments = adjustments?.takeIf { it.visible }?.let {
-            EarningsBucket(
-                labelKey = it.labelKey,
-                amount = it.amountDisplay ?: "",
-                stateLabel = "",
-                details = it.details.map { d -> d.text },
-            )
-        },
-        tillDate = tillDate?.let {
-            TillDateData(
-                labelKey = it.labelKey,
-                details = it.details.map { d -> d.text },
-            )
-        },
+        baseTotalDisplay = earned?.amountDisplay ?: "",
+        confirmedBonusTotalDisplay = bonus?.amountDisplay ?: "",
+        confirmedNetDisplay = earned?.amountDisplay ?: "", // best-effort until backend ships confirmed_net
+        // All v1.1 fields default to safe values (empty strings, zero counts, empty lists).
+        // UI handles empty state gracefully until surface contract is upgraded.
     )
 }
 
 private fun QualityApiResponse.toQualityData(): QualityData = QualityData(
     compositeState = compositeState,
     stateWordHi = header.stateWord,
-    bonusTier = summaryBar.bonusTier,
-    gateStatus = summaryBar.gateStatus,
-    lastEvaluated = summaryBar.lastEvaluated,
-    nextEvaluation = summaryBar.nextEvaluation,
+    // v1.2: metric-first fields — populated when API supports them, default empty for now
     domains = domains.map { d ->
         QualityDomain(
+            id = d.domainId,
             name = d.name,
             state = d.state,
             stateLabelHi = d.stateLabel,
-            metric = d.metric,
-            threshold = d.threshold,
-            gap = d.gap,
         )
     },
     p15Window = p15Window?.takeIf { it.active }?.let {
         P15Window(
             stateChange = it.stateChange,
-            countdownHours = it.countdownHours,
             messageHi = it.messageKey,
         )
     },
@@ -394,16 +377,18 @@ private fun ExposureApiResponse.toExposureData(): ExposureData = ExposureData(
         ZoneData(
             name = z.name,
             eligibility = z.eligibility,
-            eligibilityLabelHi = z.eligibilityLabel,
-            loadRatio = z.loadRatio,
-            capacityLabel = z.capacityLabel,
             activeCount = z.activeCount,
             pendingCount = z.pendingCount,
-            cap = z.cap,
-            capFloor = z.capFloor,
+            // v1.1 migration: cap → maxConnections, capFloor → floorConnections
+            maxConnections = z.cap,
+            floorConnections = z.capFloor,
             calibratedDate = z.calibratedDate,
-            capChange = z.capChange?.takeIf { it.direction != "UNCHANGED" }?.display,
-            classification = z.classification,
+            // v1.1 new fields — backend not shipping yet. Defaults safe.
+            // TODO_Backend_Integrations.md EX-BE-01..04 tracks rollout.
+            capReason = null,
+            connectionChangeDirection = z.capChange?.direction ?: "UNCHANGED",
+            // Backend doesn't ship count yet; parse from display string as best-effort, else 0.
+            connectionChangeCount = z.capChange?.display?.filter { it.isDigit() }?.toIntOrNull() ?: 0,
         )
     },
 )

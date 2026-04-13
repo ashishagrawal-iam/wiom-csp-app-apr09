@@ -131,21 +131,12 @@ private fun DrawerRow(item: DrawerItem, onItemClick: (DrawerItem) -> Unit) {
             tint = WiomColors.textPrimary.copy(alpha = alpha),
             modifier = Modifier.size(WiomComponent.drawerIconSize),
         )
-        Column(
+        Text(
+            text = item.labelHi,
+            style = WiomTextStyle.menuItem,
+            color = WiomColors.textPrimary.copy(alpha = alpha),
             modifier = Modifier.padding(start = WiomSpacing.md),
-            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(WiomSpacing.xxs),
-        ) {
-            Text(
-                text = item.labelHi,
-                style = WiomTextStyle.menuItem.copy(lineHeight = 22.sp),
-                color = WiomColors.textPrimary.copy(alpha = alpha),
-            )
-            Text(
-                text = item.labelEn,
-                style = WiomTextStyle.bodySmall,
-                color = WiomColors.textSecondary.copy(alpha = alpha),
-            )
-        }
+        )
     }
 }
 

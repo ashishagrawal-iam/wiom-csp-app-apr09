@@ -138,7 +138,7 @@ private fun DeactivateSheetContent(
             )
             Spacer(Modifier.width(WiomSpacing.sm))
             Text(
-                text = "Hatne ke baad withdraw nahin kar sakte. Naya account jodna padega.",
+                text = WiomLabels.get("bank.deactivate.warning"),
                 style = WiomTextStyle.bodySmall,
                 color = WiomColors.stateWarning,
             )

@@ -130,7 +130,7 @@ fun WithdrawFlowScreen(
                 WithdrawStep.SUCCESS -> {
                     SuccessScreen(
                         amountDisplay = state.resultAmountDisplay,
-                        subtitle = "${state.resultBankDisplay} me aa gaya",
+                        subtitle = WiomLabels.format("withdraw.success.subtitle", mapOf("bank" to state.resultBankDisplay)),
                         details = listOf(
                             WiomLabels.get("wallet.label.balanceAfter") to state.resultBalanceAfterDisplay,
                         ),
@@ -271,9 +271,9 @@ private fun WithdrawInputContent(
         Spacer(Modifier.height(WiomSpacing.lg))
 
         Text(
-            text = "Withdraw karne me problem?",
+            text = WiomLabels.get("wallet.help.withdrawProblem"),
             style = WiomTextStyle.bodySmall,
-            color = WiomColors.brandPrimary,
+            color = WiomColors.textHint,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -297,7 +297,7 @@ private fun WithdrawConfirmContent(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            text = "Confirm withdrawal",
+            text = WiomLabels.get("withdraw.confirm.title"),
             style = WiomTextStyle.cta,
             color = WiomColors.textPrimary,
             textAlign = TextAlign.Center,
@@ -315,7 +315,7 @@ private fun WithdrawConfirmContent(
         Spacer(Modifier.height(WiomSpacing.md))
 
         Text(
-            text = "$bankDisplay me jayega",
+            text = WiomLabels.format("withdraw.confirm.bankTarget", mapOf("bank" to bankDisplay)),
             style = WiomTextStyle.body,
             color = WiomColors.textSecondary,
             textAlign = TextAlign.Center,
@@ -330,7 +330,7 @@ private fun WithdrawConfirmContent(
         Spacer(Modifier.height(WiomSpacing.md))
 
         Text(
-            text = "Wallet balance after: $balanceAfterDisplay",
+            text = WiomLabels.format("withdraw.confirm.balanceAfter", mapOf("amount" to balanceAfterDisplay)),
             style = WiomTextStyle.bodySmall,
             color = WiomColors.textHint,
             textAlign = TextAlign.Center,

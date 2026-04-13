@@ -26,15 +26,21 @@ import com.wiom.csp.feature.home.ui.drilldowns.install.InstallDrilldownContent
 import com.wiom.csp.feature.home.ui.drilldowns.install.SlotProposalSheet
 import com.wiom.csp.feature.home.ui.drilldowns.restore.DiagnoseFaultSheet
 import com.wiom.csp.feature.home.ui.drilldowns.restore.RestoreDrilldownContent
+import com.wiom.csp.feature.home.ui.drilldowns.restore.RestoreExecutorData
+import com.wiom.csp.feature.home.ui.drilldowns.restore.RestoreExecutorSheet
 
 @Composable
 fun TaskDrilldownScreen(
     task: TaskDetail,
     installExecutors: List<ExecutorInfo> = emptyList(),
+    restoreExecutors: List<ExecutorInfo> = emptyList(),
     onBack: () -> Unit,
     onSlotSubmitted: (String) -> Unit = {},
     onExecutorAssigned: (String, String, Boolean) -> Unit = { _, _, _ -> },  // taskId, executorName, isSelf
     onExitConfirmed: (String) -> Unit = {},
+    onRestoreExecutorAssigned: (String, String, Boolean) -> Unit = { _, _, _ -> },
+    onRestoreProofAction: (String, com.wiom.csp.core.model.ProofStepInfo) -> Unit = { _, _ -> },
+    onRestoreResolve: (String) -> Unit = {},
 ) {
     val typeLabel = when (task.taskType) {
         "INSTALL" -> WiomLabels.get("drilldown.title.install")
@@ -48,6 +54,7 @@ fun TaskDrilldownScreen(
     var showExecutorSheet by remember { mutableStateOf(false) }
     var showExitSheet by remember { mutableStateOf(false) }
     var showDiagnoseSheet by remember { mutableStateOf(false) }
+    var showRestoreExecutorSheet by remember { mutableStateOf(false) }
     var toastMessage by remember { mutableStateOf<String?>(null) }
 
     Scaffold(
@@ -80,11 +87,17 @@ fun TaskDrilldownScreen(
                     RestoreDrilldownContent(
                         task = task,
                         onBackClick = onBack,
-                        onCtaClick = { toastMessage = WiomLabels.get("toast.dispatching") },
+                        onCtaClick = {
+                            when (task.currentState) {
+                                "RESPOND_NOW" -> showRestoreExecutorSheet = true
+                                "WORKING", "ESCALATED_CSP_ACTIVE", "CUSTOMER_DENIED" -> onRestoreResolve(task.id)
+                                else -> {}
+                            }
+                        },
                         onCallClick = { toastMessage = WiomLabels.get("toast.call_connecting") },
                         onDiagnoseClick = { showDiagnoseSheet = true },
-                        onProofStepAction = { toastMessage = WiomLabels.get("toast.dispatching") },
-                        onAssignClick = { showExecutorSheet = true },
+                        onProofStepAction = { proofStep -> onRestoreProofAction(task.id, proofStep) },
+                        onAssignClick = { showRestoreExecutorSheet = true },
                     )
                 }
                 else -> {
@@ -124,6 +137,16 @@ fun TaskDrilldownScreen(
         DiagnoseFaultSheet(
             onDismiss = { showDiagnoseSheet = false },
             onSubmit = { _, _ -> showDiagnoseSheet = false },
+        )
+    }
+    if (showRestoreExecutorSheet) {
+        RestoreExecutorSheet(
+            executors = restoreExecutors.map { RestoreExecutorData(it.id, it.name, it.isSelf) },
+            onDismiss = { showRestoreExecutorSheet = false },
+            onAssign = { executor ->
+                showRestoreExecutorSheet = false
+                onRestoreExecutorAssigned(task.id, executor.name, executor.isSelf)
+            },
         )
     }
 }

@@ -222,6 +222,7 @@ fun HomeScreen(
                     "earnings" -> if (state.earningsData != null) EarningsDrilldown(
                         data = state.earningsData!!,
                         onDismiss = viewModel::onDismissDrilldown,
+                        onCrossLinkToQuality = { viewModel.onCrossLinkToChip("quality") },
                     )
                     "quality" -> if (state.qualityData != null) QualityDrilldown(
                         data = state.qualityData!!,
@@ -230,6 +231,7 @@ fun HomeScreen(
                     "exposure" -> if (state.exposureData != null) ExposureDrilldown(
                         data = state.exposureData!!,
                         onDismiss = viewModel::onDismissDrilldown,
+                        onCrossLinkToQuality = { viewModel.onCrossLinkToChip("quality") },
                     )
                 }
             }
