@@ -130,7 +130,6 @@ fun AppNavGraph(
                         onStartInstallation = { taskId, customerMobile, bookingPaid ->
                             navController.navigate(installationGraphRoute(taskId, customerMobile, bookingPaid))
                         },
-
                     )
                 }
             }
