@@ -130,8 +130,32 @@ fun AppNavGraph(
                         onStartInstallation = { taskId, customerMobile, bookingPaid ->
                             navController.navigate(installationGraphRoute(taskId, customerMobile, bookingPaid))
                         },
+                        onRestoreDebugClick = { navController.navigate(AppRoutes.RESTORE_DEBUG) },
                     )
                 }
+            }
+
+            // Debug panels — share HomeViewModel via parentEntry
+            composable(AppRoutes.HOME_DEBUG) { backStackEntry ->
+                val parentEntry = remember(backStackEntry) {
+                    navController.getBackStackEntry(AppRoutes.HOME_GRAPH)
+                }
+                val homeViewModel: HomeViewModel = hiltViewModel(parentEntry)
+                HomeDebugScreen(
+                    viewModel = homeViewModel,
+                    onBack = { navController.popBackStack() },
+                )
+            }
+
+            composable(AppRoutes.ASSURANCE_DEBUG) { backStackEntry ->
+                val parentEntry = remember(backStackEntry) {
+                    navController.getBackStackEntry(AppRoutes.HOME_GRAPH)
+                }
+                val homeViewModel: HomeViewModel = hiltViewModel(parentEntry)
+                AssuranceDebugScreen(
+                    viewModel = homeViewModel,
+                    onBack = { navController.popBackStack() },
+                )
             }
 
             // Debug panels — share HomeViewModel via parentEntry
