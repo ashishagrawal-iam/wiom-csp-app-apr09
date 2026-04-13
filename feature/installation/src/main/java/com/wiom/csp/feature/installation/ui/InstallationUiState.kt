@@ -105,7 +105,7 @@ data class InstallationUiState(
 
     // Step 5b — Router config orchestrator
     val configPhase: ConfigPhase = ConfigPhase.IDLE,
-    val configCountdownSeconds: Int = 298,
+    val configCountdownSeconds: Int = 300,
     val configProgressText: String = "",
     val isInternetReady: Boolean = false,
 

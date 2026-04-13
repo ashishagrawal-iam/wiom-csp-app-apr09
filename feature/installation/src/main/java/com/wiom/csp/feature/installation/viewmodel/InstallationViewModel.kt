@@ -382,7 +382,7 @@ class InstallationViewModel @Inject constructor(
                     it.copy(
                         configPhase = ConfigPhase.SCANNING_WIFI,
                         configProgressText = "[Mock] Simulating router config…",
-                        configCountdownSeconds = 5,
+                        configCountdownSeconds = 300,
                     )
                 }
                 delay(1_000)
