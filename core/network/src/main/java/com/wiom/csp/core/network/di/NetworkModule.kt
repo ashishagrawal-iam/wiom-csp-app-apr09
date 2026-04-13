@@ -4,6 +4,7 @@ import android.content.Context
 import com.wiom.csp.core.network.BuildConfig
 import com.wiom.csp.core.network.service.AuthApiService
 import com.wiom.csp.core.network.service.HomeApiService
+import com.wiom.csp.core.network.service.InstallationApiService
 import com.wiom.csp.core.network.service.NetBoxApiService
 import com.wiom.csp.core.network.service.RestoreApiService
 import com.wiom.csp.core.network.service.WalletApiService
@@ -115,4 +116,9 @@ object NetworkModule {
     @Singleton
     fun provideRestoreApiService(retrofit: Retrofit): RestoreApiService =
         retrofit.create(RestoreApiService::class.java)
+
+    @Provides
+    @Singleton
+    fun provideInstallationApiService(retrofit: Retrofit): InstallationApiService =
+        retrofit.create(InstallationApiService::class.java)
 }

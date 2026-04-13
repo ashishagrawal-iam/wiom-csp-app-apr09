@@ -24,6 +24,7 @@ include(
     ":feature:netbox",
     ":feature:wallet",
     ":feature:auth",
+    ":feature:installation",
     ":feature:my-team",
     ":feature:sla",
     ":feature:settings",

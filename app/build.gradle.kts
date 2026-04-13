@@ -54,6 +54,15 @@ android {
             buildConfigField("String", "BASE_URL", "\"https://csp-gateway-service.i2e1agents.in/\"")
             buildConfigField("String", "ENVIRONMENT", "\"prod\"")
         }
+        create("mock") {
+            dimension = "environment"
+            // Same suffix as staging so the same google-services.json applies.
+            applicationIdSuffix = ".staging"
+            versionNameSuffix = "-mock"
+            // Mock always uses the staging gateway so auth and Firebase work.
+            buildConfigField("String", "BASE_URL", "\"https://csp-gateway-service-qa.i2e1agents.in/\"")
+            buildConfigField("String", "ENVIRONMENT", "\"mock\"")
+        }
     }
 
     buildTypes {
@@ -67,6 +76,14 @@ android {
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // signingConfig = signingConfigs.getByName("release") // Uncomment when keystore available
+        }
+    }
+
+    packaging {
+        resources {
+            // JSch (0.2.16) and jspecify both ship META-INF/versions/9/OSGI-INF/MANIFEST.MF.
+            // Exclude duplicates so the merged APK build doesn't fail.
+            excludes += "META-INF/versions/9/OSGI-INF/MANIFEST.MF"
         }
     }
 
@@ -96,6 +113,7 @@ dependencies {
     implementation(project(":feature:settings"))
     implementation(project(":feature:policies"))
     implementation(project(":feature:support"))
+    implementation(project(":feature:installation"))
 
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)

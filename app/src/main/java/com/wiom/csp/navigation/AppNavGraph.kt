@@ -16,6 +16,8 @@ import androidx.navigation.navArgument
 import com.wiom.csp.core.common.navigation.AppRoutes
 import com.wiom.csp.feature.auth.navigation.AUTH_GRAPH_ROUTE
 import com.wiom.csp.feature.auth.navigation.authNavGraph
+import com.wiom.csp.feature.installation.navigation.installationGraphRoute
+import com.wiom.csp.feature.installation.navigation.installationNavGraph
 import com.wiom.csp.feature.home.ui.HomeScreen
 import com.wiom.csp.feature.home.ui.HomeUiState
 import com.wiom.csp.feature.home.ui.TaskDrilldownScreen
@@ -121,10 +123,26 @@ fun AppNavGraph(
                         onRestoreExecutorAssigned = { id, name, isSelf -> homeViewModel.onRestoreExecutorAssigned(id, name, isSelf) },
                         onRestoreProofAction = { id, step -> homeViewModel.onRestoreProofAction(id, step) },
                         onRestoreResolve = { id -> homeViewModel.onRestoreResolve(id) },
+                        onStartInstallation = { taskId, customerMobile, bookingPaid ->
+                            navController.navigate(installationGraphRoute(taskId, customerMobile, bookingPaid))
+                        },
                     )
                 }
             }
         }
+
+        // Installation flow — launched from SCHEDULED task drilldown CTA (Steps 1–5)
+        installationNavGraph(
+            navController = navController,
+            onBack = { navController.popBackStack() },
+            onPayment = { navController.popBackStack() }, // TODO: replace with payment route
+            onInstallationComplete = {
+                // Pop the entire installation graph back to home when Step 5 is done.
+                navController.navigate(AppRoutes.HOME) {
+                    popUpTo(AppRoutes.HOME_GRAPH) { inclusive = false }
+                }
+            },
+        )
 
         // Wallet module (8 screens) — drawer entry
         walletNavGraph(navController)

@@ -22,4 +22,8 @@ object AppConfigModule {
     @Provides
     @Named("environment")
     fun provideEnvironment(): String = BuildConfig.ENVIRONMENT
+
+    @Provides
+    @Named("isMock")
+    fun provideIsMock(): Boolean = BuildConfig.FLAVOR == "mock"
 }
