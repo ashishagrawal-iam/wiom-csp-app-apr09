@@ -1,0 +1,20 @@
+{
+  "repo": "ashishagrawal-iam/wiom-csp-app-apr09",
+  "branch": "release-01-Design",
+  "package": "com.wiom.csp.staging",
+  "activity": "com.wiom.csp.MainActivity",
+  "versions": [
+    {
+      "tag": "v0-base",
+      "date": "2026-04-13",
+      "title": "Baseline snapshot",
+      "commit": "bd21776",
+      "commit_message": "Merge pull request #21 from wiom-tech/debug-panel",
+      "summary": "Unmodified clone of release-01. Reset-point for the design iteration round.",
+      "area": "—",
+      "changes": [],
+      "apk_url": "https://github.com/ashishagrawal-iam/wiom-csp-app-apr09/releases/download/v0-base/wiom-csp-v0-base.apk",
+      "release_url": "https://github.com/ashishagrawal-iam/wiom-csp-app-apr09/releases/tag/v0-base"
+    }
+  ]
+}

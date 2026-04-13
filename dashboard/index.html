@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wiom CSP App — Design Iteration Dashboard</title>
+<style>
+  :root {
+    --wiom-pink: #E6007E;
+    --bg: #FAFAFA;
+    --card: #FFFFFF;
+    --border: #E5E5E5;
+    --text-primary: #111111;
+    --text-secondary: #555555;
+    --text-hint: #888888;
+    --code-bg: #F4F4F5;
+    --accent-bar: #E6007E;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    background: var(--bg);
+    color: var(--text-primary);
+    line-height: 1.5;
+  }
+  header {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 24px 32px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+  }
+  header .sub {
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  header .sub a {
+    color: var(--wiom-pink);
+    text-decoration: none;
+  }
+  main {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 24px 32px 80px;
+  }
+  .meta {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  .meta .row { display: flex; gap: 24px; flex-wrap: wrap; }
+  .meta .row > div { min-width: 180px; }
+  .meta .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-hint); }
+  .meta .value { font-size: 14px; color: var(--text-primary); font-family: "SF Mono", Menlo, monospace; }
+  .version-list { display: flex; flex-direction: column; gap: 16px; }
+  .version-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent-bar);
+    border-radius: 8px;
+    padding: 20px 24px;
+    transition: box-shadow 0.15s ease;
+  }
+  .version-card:hover { box-shadow: 0 2px 12px rgba(0,0,0,0.04); }
+  .version-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .version-tag {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+    font-family: "SF Mono", Menlo, monospace;
+  }
+  .version-title {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+  .version-date {
+    font-size: 12px;
+    color: var(--text-hint);
+    white-space: nowrap;
+  }
+  .version-summary {
+    margin-top: 12px;
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+  .version-area {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 2px 10px;
+    background: #FCE4F0;
+    color: var(--wiom-pink);
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .version-changes {
+    margin-top: 12px;
+    padding-left: 20px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  .version-changes li { margin-bottom: 4px; }
+  .version-commit {
+    margin-top: 12px;
+    font-size: 12px;
+    font-family: "SF Mono", Menlo, monospace;
+    color: var(--text-hint);
+  }
+  .actions {
+    margin-top: 16px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn:hover { background: var(--code-bg); }
+  .btn.primary {
+    background: var(--wiom-pink);
+    color: white;
+    border-color: var(--wiom-pink);
+  }
+  .btn.primary:hover { background: #C9006B; }
+  .install-block {
+    margin-top: 14px;
+    background: var(--code-bg);
+    border-radius: 6px;
+    padding: 12px 14px;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 12px;
+    color: var(--text-primary);
+    position: relative;
+  }
+  .install-block pre { margin: 0; white-space: pre-wrap; }
+  .copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    padding: 4px 8px;
+    font-size: 11px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+    color: var(--text-secondary);
+  }
+  .copy-btn:hover { color: var(--wiom-pink); }
+  .empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-hint);
+  }
+  .baseline-badge {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 2px 8px;
+    background: #E8F4FD;
+    color: #0A5FB5;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Wiom CSP App — Design Iteration Dashboard</h1>
+  <div class="sub">
+    <span id="branch-info">Loading…</span>
+    &nbsp;·&nbsp;
+    <a id="repo-link" href="#" target="_blank">Repo</a>
+    &nbsp;·&nbsp;
+    <a id="releases-link" href="#" target="_blank">All Releases</a>
+  </div>
+</header>
+
+<main>
+  <div class="meta" id="meta">Loading manifest…</div>
+  <div class="version-list" id="version-list"></div>
+</main>
+
+<script>
+async function load() {
+  const res = await fetch('versions.json?_=' + Date.now());
+  if (!res.ok) {
+    document.getElementById('version-list').innerHTML = '<div class="empty">Failed to load versions.json</div>';
+    return;
+  }
+  const data = await res.json();
+
+  const repoUrl = `https://github.com/${data.repo}`;
+  document.getElementById('repo-link').href = repoUrl;
+  document.getElementById('releases-link').href = `${repoUrl}/releases`;
+  document.getElementById('branch-info').textContent = `${data.repo} · branch ${data.branch}`;
+
+  document.getElementById('meta').innerHTML = `
+    <div class="row">
+      <div>
+        <div class="label">Package</div>
+        <div class="value">${data.package}</div>
+      </div>
+      <div>
+        <div class="label">Activity</div>
+        <div class="value">${data.activity}</div>
+      </div>
+      <div>
+        <div class="label">Total versions</div>
+        <div class="value">${data.versions.length}</div>
+      </div>
+    </div>
+  `;
+
+  const list = document.getElementById('version-list');
+  if (data.versions.length === 0) {
+    list.innerHTML = '<div class="empty">No versions recorded yet.</div>';
+    return;
+  }
+
+  const reversed = [...data.versions].reverse();
+  list.innerHTML = reversed.map(v => renderCard(v, data)).join('');
+
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const code = btn.nextElementSibling.textContent;
+      navigator.clipboard.writeText(code);
+      const original = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = original, 1500);
+    });
+  });
+}
+
+function renderCard(v, data) {
+  const isBaseline = v.tag === 'v0-base';
+  const baselineBadge = isBaseline ? '<span class="baseline-badge">Baseline</span>' : '';
+  const areaBadge = v.area && v.area !== '—' ? `<div class="version-area">${v.area}</div>` : '';
+  const changesHtml = v.changes && v.changes.length > 0
+    ? `<ul class="version-changes">${v.changes.map(c => `<li>${c}</li>`).join('')}</ul>`
+    : '';
+  const apkFilename = v.apk_url.split('/').pop();
+  const installCmd = `curl -L -o ${apkFilename} ${v.apk_url}
+adb install -r ${apkFilename}
+adb shell am start -n ${data.package}/${data.activity}`;
+  const resetCmd = `git checkout ${v.tag}`;
+
+  return `
+    <div class="version-card">
+      <div class="version-header">
+        <div>
+          <span class="version-tag">${v.tag}</span>
+          ${baselineBadge}
+          &nbsp;&nbsp;<span class="version-title">${v.title}</span>
+        </div>
+        <div class="version-date">${v.date}</div>
+      </div>
+      ${areaBadge}
+      <div class="version-summary">${v.summary}</div>
+      ${changesHtml}
+      <div class="version-commit">${v.commit} — ${v.commit_message}</div>
+      <div class="actions">
+        <a class="btn primary" href="${v.apk_url}" target="_blank">↓ Download APK</a>
+        <a class="btn" href="${v.release_url}" target="_blank">Release notes</a>
+        <a class="btn" href="https://github.com/${data.repo}/tree/${v.tag}" target="_blank">Browse code</a>
+      </div>
+      <div class="install-block">
+        <button class="copy-btn">Copy</button>
+        <pre>${installCmd}</pre>
+      </div>
+      <div class="install-block">
+        <button class="copy-btn">Copy</button>
+        <pre>${resetCmd}</pre>
+      </div>
+    </div>
+  `;
+}
+
+load();
+</script>
+</body>
+</html>
