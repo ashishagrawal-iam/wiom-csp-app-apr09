@@ -19,6 +19,9 @@ import com.wiom.csp.feature.auth.navigation.authNavGraph
 import com.wiom.csp.feature.home.ui.HomeScreen
 import com.wiom.csp.feature.home.ui.HomeUiState
 import com.wiom.csp.feature.home.ui.TaskDrilldownScreen
+import com.wiom.csp.feature.home.ui.debug.AssuranceDebugScreen
+import com.wiom.csp.feature.home.ui.debug.HomeDebugScreen
+import com.wiom.csp.feature.home.ui.debug.RestoreDebugScreen
 import com.wiom.csp.feature.home.viewmodel.HomeViewModel
 import com.wiom.csp.feature.myteam.navigation.myTeamNavGraph
 import com.wiom.csp.feature.netbox.navigation.netBoxNavGraph
@@ -121,8 +124,43 @@ fun AppNavGraph(
                         onRestoreExecutorAssigned = { id, name, isSelf -> homeViewModel.onRestoreExecutorAssigned(id, name, isSelf) },
                         onRestoreProofAction = { id, step -> homeViewModel.onRestoreProofAction(id, step) },
                         onRestoreResolve = { id -> homeViewModel.onRestoreResolve(id) },
+                        onRestoreDebugClick = { navController.navigate(AppRoutes.RESTORE_DEBUG) },
                     )
                 }
+            }
+
+            // Debug panels — share HomeViewModel via parentEntry
+            composable(AppRoutes.HOME_DEBUG) { backStackEntry ->
+                val parentEntry = remember(backStackEntry) {
+                    navController.getBackStackEntry(AppRoutes.HOME_GRAPH)
+                }
+                val homeViewModel: HomeViewModel = hiltViewModel(parentEntry)
+                HomeDebugScreen(
+                    viewModel = homeViewModel,
+                    onBack = { navController.popBackStack() },
+                )
+            }
+
+            composable(AppRoutes.ASSURANCE_DEBUG) { backStackEntry ->
+                val parentEntry = remember(backStackEntry) {
+                    navController.getBackStackEntry(AppRoutes.HOME_GRAPH)
+                }
+                val homeViewModel: HomeViewModel = hiltViewModel(parentEntry)
+                AssuranceDebugScreen(
+                    viewModel = homeViewModel,
+                    onBack = { navController.popBackStack() },
+                )
+            }
+
+            composable(AppRoutes.RESTORE_DEBUG) { backStackEntry ->
+                val parentEntry = remember(backStackEntry) {
+                    navController.getBackStackEntry(AppRoutes.HOME_GRAPH)
+                }
+                val homeViewModel: HomeViewModel = hiltViewModel(parentEntry)
+                RestoreDebugScreen(
+                    viewModel = homeViewModel,
+                    onBack = { navController.popBackStack() },
+                )
             }
         }
 

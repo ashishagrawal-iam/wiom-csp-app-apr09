@@ -5,7 +5,14 @@ import androidx.lifecycle.viewModelScope
 import com.wiom.csp.core.common.connectivity.ConnectivityObserver
 import com.wiom.csp.core.common.connectivity.OfflineGuard
 import com.wiom.csp.core.common.labels.WiomLabels
+import com.wiom.csp.core.data.repository.AssuranceDebugConfig
+import com.wiom.csp.core.data.repository.AssuranceDebugEvent
 import com.wiom.csp.core.data.repository.CachingTaskRepository
+import com.wiom.csp.core.data.repository.HomeDebugConfig
+import com.wiom.csp.core.data.repository.HomeDebugEvent
+import com.wiom.csp.core.data.repository.MockTaskRepository
+import com.wiom.csp.core.data.repository.RestoreDebugConfig
+import com.wiom.csp.core.data.repository.RestoreDebugEvent
 import com.wiom.csp.core.data.repository.TaskRepository
 import com.wiom.csp.core.model.AssuranceChipData
 import com.wiom.csp.core.model.BannerData
@@ -30,6 +37,7 @@ class HomeViewModel @Inject constructor(
     private val repository: TaskRepository,
     private val connectivity: ConnectivityObserver,
     private val offlineGuard: OfflineGuard,
+    private val mockTaskRepository: MockTaskRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<HomeUiState>(HomeUiState.Loading)
@@ -485,6 +493,48 @@ class HomeViewModel @Inject constructor(
     private fun updateSuccess(transform: (HomeUiState.Success) -> HomeUiState.Success) {
         _uiState.update { current ->
             if (current is HomeUiState.Success) transform(current) else current
+        }
+    }
+
+    // --- Debug panel support ---
+
+    fun applyHomeDebugConfig(config: HomeDebugConfig) {
+        viewModelScope.launch {
+            mockTaskRepository.debugOverrideHome(config)
+            cachingRepo.refreshFromSource()
+        }
+    }
+
+    fun applyAssuranceDebugConfig(config: AssuranceDebugConfig) {
+        viewModelScope.launch {
+            mockTaskRepository.debugOverrideAssurance(config)
+        }
+    }
+
+    fun applyRestoreDebugConfig(config: RestoreDebugConfig) {
+        viewModelScope.launch {
+            mockTaskRepository.debugOverrideRestore(config)
+            cachingRepo.refreshFromSource()
+        }
+    }
+
+    fun triggerHomeDebugEvent(event: HomeDebugEvent) {
+        viewModelScope.launch {
+            mockTaskRepository.triggerHomeEvent(event)
+            cachingRepo.refreshFromSource()
+        }
+    }
+
+    fun triggerAssuranceDebugEvent(event: AssuranceDebugEvent) {
+        viewModelScope.launch {
+            mockTaskRepository.triggerAssuranceEvent(event)
+        }
+    }
+
+    fun triggerRestoreDebugEvent(event: RestoreDebugEvent) {
+        viewModelScope.launch {
+            mockTaskRepository.triggerRestoreEvent(event)
+            cachingRepo.refreshFromSource()
         }
     }
 }

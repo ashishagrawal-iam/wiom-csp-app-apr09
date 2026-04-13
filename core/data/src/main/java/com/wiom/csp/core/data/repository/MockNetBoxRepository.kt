@@ -11,7 +11,8 @@ import com.wiom.csp.core.model.netbox.NetBoxOrder
 import com.wiom.csp.core.model.netbox.OutcomeItem
 import com.wiom.csp.core.model.netbox.TimelineEntry
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -23,31 +24,32 @@ import javax.inject.Singleton
 @Singleton
 class MockNetBoxRepository @Inject constructor() : NetBoxRepository {
 
-    override fun getNetBoxHome(): Flow<Result<NetBoxHomeData>> = flow {
-        emit(Result.success(buildHomeData()))
+    private var debugConfig = NetBoxDebugConfig()
+    // by lazy: data fields read by build*Data() are declared later in this file
+    private val homeFlow by lazy { MutableStateFlow(buildHomeData()) }
+    private val carryFeeFlow by lazy { MutableStateFlow(buildCarryFeeData()) }
+    private val inventoryFlow by lazy { MutableStateFlow(buildInventoryData()) }
+
+    override fun getNetBoxHome(): Flow<Result<NetBoxHomeData>> =
+        homeFlow.map { Result.success(it) }
+
+    override fun getCarryFeeDetail(): Flow<Result<CarryFeeData>> =
+        carryFeeFlow.map { Result.success(it) }
+
+    override fun getInventory(): Flow<Result<InventoryData>> =
+        inventoryFlow.map { Result.success(it) }
+
+    override fun getDeviceDetail(deviceId: String): Flow<Result<NetBoxDevice>> {
+        val allDevicesLocal = allDevices + actionableDevices
+        return MutableStateFlow(
+            allDevicesLocal.find { it.id == deviceId }
+                ?.let { Result.success(it) }
+                ?: Result.failure(NoSuchElementException("Device $deviceId not found"))
+        )
     }
 
-    override fun getCarryFeeDetail(): Flow<Result<CarryFeeData>> = flow {
-        emit(Result.success(buildCarryFeeData()))
-    }
-
-    override fun getInventory(): Flow<Result<InventoryData>> = flow {
-        emit(Result.success(buildInventoryData()))
-    }
-
-    override fun getDeviceDetail(deviceId: String): Flow<Result<NetBoxDevice>> = flow {
-        val device = allDevices.find { it.id == deviceId }
-            ?: actionableDevices.find { it.id == deviceId }
-        if (device != null) {
-            emit(Result.success(device))
-        } else {
-            emit(Result.failure(NoSuchElementException("Device $deviceId not found")))
-        }
-    }
-
-    override fun getDeployedDevices(): Flow<Result<List<NetBoxDevice>>> = flow {
-        emit(Result.success(deployedDevices.take(20)))
-    }
+    override fun getDeployedDevices(): Flow<Result<List<NetBoxDevice>>> =
+        MutableStateFlow(Result.success(deployedDevices.take(20)))
 
     override suspend fun initiateReturn(deviceId: String): Result<Unit> = Result.success(Unit)
 
@@ -58,6 +60,149 @@ class MockNetBoxRepository @Inject constructor() : NetBoxRepository {
     override suspend fun acceptReturn(deviceId: String): Result<Unit> = Result.success(Unit)
 
     override suspend fun confirmOrderReceipt(orderId: String): Result<Unit> = Result.success(Unit)
+
+    // ── Debug panel support ──
+
+    fun debugOverride(config: NetBoxDebugConfig) {
+        debugConfig = config
+        homeFlow.value = buildDebugHomeData(config)
+        carryFeeFlow.value = buildDebugCarryFeeData(config)
+        inventoryFlow.value = buildDebugInventoryData(config)
+    }
+
+    fun triggerEvent(event: NetBoxDebugEvent) {
+        val current = homeFlow.value
+        homeFlow.value = when (event) {
+            is NetBoxDebugEvent.NewBoxAssigned -> current.copy(
+                totalDeviceCount = current.totalDeviceCount + 1,
+                actionableCountTotal = current.actionableCountTotal + 1,
+            )
+            is NetBoxDebugEvent.PickupOverdueAlert -> current.copy(
+                actionableDevices = current.actionableDevices + NetBoxDevice(
+                    id = "NB#OVD-${(100..999).random()}",
+                    stateLabelKey = "device.state.retrievalPending",
+                    stateRaw = "RETRIEVAL_PENDING",
+                    consequenceLabelKey = "device.consequence.pickupOverdue",
+                    accentType = AccentType.OVERDUE,
+                ),
+                actionableCountTotal = current.actionableCountTotal + 1,
+            )
+            is NetBoxDebugEvent.CarryFeeTick -> {
+                val fee = current.totalDailyCarryFee.toIntOrNull() ?: 0
+                current.copy(totalDailyCarryFee = "${fee + 20}")
+            }
+            is NetBoxDebugEvent.DamageReportSubmitted -> current.copy(
+                actionableDevices = current.actionableDevices + NetBoxDevice(
+                    id = "NB#DMG-${(100..999).random()}",
+                    stateLabelKey = "device.state.damaged",
+                    stateRaw = "DAMAGED",
+                    consequenceLabelKey = "device.consequence.pendingResolution",
+                    accentType = AccentType.OVERDUE,
+                ),
+            )
+            is NetBoxDebugEvent.BoxReturnedSuccessfully -> {
+                val devices = current.actionableDevices.toMutableList()
+                if (devices.isNotEmpty()) devices.removeFirst()
+                current.copy(
+                    actionableDevices = devices,
+                    actionableCountTotal = maxOf(0, current.actionableCountTotal - 1),
+                    returnableCount = maxOf(0, current.returnableCount - 1),
+                )
+            }
+        }
+    }
+
+    private fun buildDebugHomeData(config: NetBoxDebugConfig): NetBoxHomeData {
+        val devices = buildDebugDevices(config)
+        val feeAmount = config.carryFeeAmount.toIntOrNull() ?: 0
+        return NetBoxHomeData(
+            totalDeviceCount = config.inventoryCount + 870,
+            totalDailyCarryFee = if (config.carryFeeState == "NONE") "0" else config.carryFeeAmount,
+            actionableCountTotal = devices.size,
+            actionableDevices = devices,
+            activeOrder = null,
+            returnableCount = when (config.pickupStatus) {
+                "1_PENDING" -> 1
+                "3_PENDING" -> 3
+                "OVERDUE" -> 5
+                else -> 0
+            },
+            deployedCount = 870,
+            maxRequestCap = 50,
+        )
+    }
+
+    private fun buildDebugCarryFeeData(config: NetBoxDebugConfig): CarryFeeData {
+        val feeDevices = buildDebugDevices(config).filter { it.dailyRate != null }
+        return CarryFeeData(
+            totalDailyRate = if (config.carryFeeState == "NONE") "0" else config.carryFeeAmount,
+            deviceCount = feeDevices.size,
+            devices = feeDevices,
+        )
+    }
+
+    private fun buildDebugInventoryData(config: NetBoxDebugConfig): InventoryData {
+        return InventoryData(
+            buckets = inventoryBuckets,
+            allDevices = buildDebugDevices(config) + deployedDevices.take(5),
+        )
+    }
+
+    private fun buildDebugDevices(config: NetBoxDebugConfig): List<NetBoxDevice> {
+        val count = config.inventoryCount
+        if (count == 0) return emptyList()
+        return (1..count).map { i ->
+            val (state, stateLabel, accent) = when (config.inventoryStateMix) {
+                "SOME_DAMAGED" -> if (i % 3 == 0) Triple("DAMAGED", "device.state.damaged", AccentType.OVERDUE)
+                    else Triple("IDLE", "device.state.idle", AccentType.URGENT)
+                "ALL_DAMAGED" -> Triple("DAMAGED", "device.state.damaged", AccentType.OVERDUE)
+                "MIXED_AGES" -> when (i % 4) {
+                    0 -> Triple("CUSTODIED", "device.state.custodied", AccentType.OVERDUE)
+                    1 -> Triple("IDLE", "device.state.idle", AccentType.URGENT)
+                    2 -> Triple("RETRIEVAL_PENDING", "device.state.retrievalPending", AccentType.NORMAL)
+                    else -> Triple("IDLE", "device.state.idle", AccentType.NORMAL)
+                }
+                else -> Triple("IDLE", "device.state.idle", AccentType.NORMAL) // ALL_GOOD
+            }
+
+            val idleDays = when (config.boxAgeDistribution) {
+                "NEW" -> (0..7).random()
+                "RECENT" -> (8..30).random()
+                "AGED" -> (31..90).random()
+                "OLD" -> (91..180).random()
+                "EXPIRED" -> (181..365).random()
+                else -> (1..30).random()
+            }
+
+            val dailyRate = when (config.carryFeeState) {
+                "NONE" -> null
+                else -> "20"
+            }
+
+            val actions = when (config.returnEligibility) {
+                "ELIGIBLE" -> listOf("INITIATE_RETURN", "REPORT_CONDITION")
+                "BLOCKED_DAMAGE" -> listOf("REPORT_CONDITION")
+                else -> emptyList()
+            }
+
+            NetBoxDevice(
+                id = "NB#D$i",
+                stateLabelKey = stateLabel,
+                stateRaw = state,
+                dailyRate = dailyRate,
+                accumulated = dailyRate?.let { "${it.toInt() * idleDays}" },
+                idleDays = idleDays,
+                allowedActions = actions,
+                accentType = accent,
+                consequenceLabelKey = when (config.carryFeeState) {
+                    "OVERDUE" -> "device.consequence.carryFeeOverdue"
+                    "WRITTEN_OFF" -> "device.consequence.writtenOff"
+                    "NONE" -> null
+                    else -> "device.consequence.carryFeeActive"
+                },
+            )
+        }
+    }
 
     // ── Mock data ──
 
