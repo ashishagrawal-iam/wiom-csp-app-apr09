@@ -3,6 +3,10 @@ package com.wiom.csp.feature.home.ui
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BugReport
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,6 +46,7 @@ fun TaskDrilldownScreen(
     onRestoreExecutorAssigned: (String, String, Boolean) -> Unit = { _, _, _ -> },
     onRestoreProofAction: (String, com.wiom.csp.core.model.ProofStepInfo) -> Unit = { _, _ -> },
     onRestoreResolve: (String) -> Unit = {},
+    onRestoreDebugClick: (() -> Unit)? = null,
 ) {
     val typeLabel = when (task.taskType) {
         "INSTALL" -> WiomLabels.get("drilldown.title.install")
@@ -59,7 +64,23 @@ fun TaskDrilldownScreen(
     var toastMessage by remember { mutableStateOf<String?>(null) }
 
     Scaffold(
-        topBar = { ModuleHeader(title = title, onBackClick = onBack) },
+        topBar = {
+            ModuleHeader(
+                title = title,
+                onBackClick = onBack,
+                actions = {
+                    if (task.taskType == "RESTORE" && onRestoreDebugClick != null) {
+                        IconButton(onClick = onRestoreDebugClick) {
+                            Icon(
+                                imageVector = Icons.Filled.BugReport,
+                                contentDescription = "Debug",
+                                tint = WiomColors.textInverse.copy(alpha = 0.7f),
+                            )
+                        }
+                    }
+                },
+            )
+        },
         containerColor = WiomColors.bgScreen,
     ) { paddingValues ->
         Column(

@@ -114,12 +114,18 @@ fun HomeScreen(
                                 onMenuClick = {
                                     scope.launch { drawerState.open() }
                                 },
+                                onDebugClick = {
+                                    navController?.navigate(com.wiom.csp.core.common.navigation.AppRoutes.HOME_DEBUG)
+                                },
                             )
 
                             // Fixed: Assurance Strip — sticky above feed (§1)
                             AssuranceStrip(
                                 chips = state.chips,
                                 onChipClick = { chip -> viewModel.onChipClick(chip) },
+                                onDebugClick = {
+                                    navController?.navigate(com.wiom.csp.core.common.navigation.AppRoutes.ASSURANCE_DEBUG)
+                                },
                             )
 
                             // Scrollable: Banner + Task feed with pull-to-refresh

@@ -8,6 +8,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
 import com.wiom.csp.core.common.theme.WiomColors
 import com.wiom.csp.core.common.theme.WiomTextStyle
@@ -22,6 +23,7 @@ import com.wiom.csp.core.common.theme.WiomTextStyle
 fun ModuleHeader(
     title: String,
     onBackClick: () -> Unit,
+    actions: @Composable (RowScope.() -> Unit) = {},
 ) {
     TopAppBar(
         title = {
@@ -40,6 +42,7 @@ fun ModuleHeader(
                 )
             }
         },
+        actions = actions,
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = WiomColors.brandSecondary,
         ),
