@@ -9,8 +9,10 @@ import com.wiom.csp.core.model.BatchItemData
 import com.wiom.csp.core.model.ChipValueType
 import com.wiom.csp.core.model.ConnectionGroup
 import com.wiom.csp.core.model.ConnectionRow
-import com.wiom.csp.core.model.EarningsBucket
+import com.wiom.csp.core.model.BonusWindow
+import com.wiom.csp.core.model.CarryFeeLineItem
 import com.wiom.csp.core.model.EarningsData
+import com.wiom.csp.core.model.MonthlyEarning
 import com.wiom.csp.core.model.ExecutionMode
 import com.wiom.csp.core.model.ExecutorInfo
 import com.wiom.csp.core.model.ExposureData
@@ -18,11 +20,12 @@ import com.wiom.csp.core.model.IncidentBlockData
 import com.wiom.csp.core.model.P15Window
 import com.wiom.csp.core.model.ProofStepInfo
 import com.wiom.csp.core.model.QualityData
+import com.wiom.csp.core.model.QualityMetric
+import com.wiom.csp.core.model.RecoveryProgress
 import com.wiom.csp.core.model.QualityDomain
 import com.wiom.csp.core.model.SlotInfo
 import com.wiom.csp.core.model.TaskDetail
 import com.wiom.csp.core.model.TaskFeedData
-import com.wiom.csp.core.model.TillDateData
 import com.wiom.csp.core.model.TimelineEventInfo
 import com.wiom.csp.core.model.TimerState
 import com.wiom.csp.core.model.ZoneData
@@ -87,7 +90,8 @@ class MockTaskRepository @Inject constructor() : TaskRepository {
             labelKey = "chip.sla.label",
             iconName = "shield",
             valueType = ChipValueType.STATE,
-            stateType = "COMPLIANT",
+            stateType = "AT_RISK",
+            failingMetricCount = 2,
         ),
         AssuranceChipData(
             id = "earnings",
@@ -101,7 +105,8 @@ class MockTaskRepository @Inject constructor() : TaskRepository {
             labelKey = "chip.exposure.label",
             iconName = "location_on",
             valueType = ChipValueType.STATE,
-            stateType = "AT_RISK",
+            // Aligned with exposureData.zones[0].eligibility = AUTHORIZED (happy path)
+            stateType = "COMPLIANT",
         ),
     )
 
@@ -158,7 +163,9 @@ class MockTaskRepository @Inject constructor() : TaskRepository {
             drilldownAvailable = true,
             serviceAddress = "H.No. 89, Sector 5, Gurugram, 122002",
             issueType = "SERVICE_ISSUE",
-            statusLabel = "\u091C\u0935\u093E\u092C \u092C\u093E\u0915\u0940",
+            customerPhone = "98XX XXX 432",
+            maskedCallAvailable = true,
+            statusLabel = "\u0928\u0947\u091F \u0928\u0939\u0940\u0902 \u091A\u0932 \u0930\u0939\u093E",
             deadlineDisplay = "18 \u092E\u093F\u0928\u091F \u092C\u093E\u0915\u0940",
             timeline = listOf(
                 TimelineEventInfo("10 Apr, 2:10 PM", "\u0928\u092F\u093E restore task \u092E\u093F\u0932\u093E"),
@@ -315,76 +322,205 @@ class MockTaskRepository @Inject constructor() : TaskRepository {
         ),
     )
 
+    // v1.1 earnings mock — COMP_STATE_FULL happy path with 1 confirmed + 1 open bonus window,
+    // positive connection trajectory (EXPANDED), healthy network quality.
     private val earningsData = EarningsData(
         compState = "COMP_STATE_FULL",
-        earned = EarningsBucket(
-            labelKey = "drill.earnings.earned",
-            amount = "\u20B99,000",
-            details = listOf("30 recharges \u00D7 \u20B9300", "Last recharge: 2 hours ago"),
-        ),
-        bonus = EarningsBucket(
-            labelKey = "drill.earnings.bonus",
-            stateLabel = "Good \u00B7 \u2713",
-            details = listOf(
-                "Tier: Good",
-                "Rate: \u20B915 per recharge",
-                "Eligibility: \u2713 Quality Compliant \u00B7 \u2713 SS Compliant",
-                "Band: Good \u226595% \u00B7 VG \u226598% \u00B7 EXC \u226599%",
-                "Last evaluated: Mar 15. Next: Apr 15.",
+        cycleLabel = "\u0907\u0938 \u092E\u0939\u0940\u0928\u0947 \u00B7 1\u201330 \u0905\u092A\u094D\u0930\u0948\u0932", // "इस महीने · 1–30 अप्रैल"
+        // Cycle summary breakdown
+        baseTotalPaise = 900000L,
+        baseTotalDisplay = "\u20B99,000",
+        rechargeCount = 30,
+        ratePerRechargeDisplay = "\u20B9300",
+        lastRechargeRelativeTime = "2 \u0918\u0902\u091F\u0947 \u092A\u0939\u0932\u0947", // "2 घंटे पहले"
+        lastRechargeReferenceShort = "#91234",
+        confirmedBonusTotalPaise = 50000L,
+        confirmedBonusTotalDisplay = "\u20B9500",
+        pickupFeeTotalPaise = 50000L,
+        pickupFeeTotalDisplay = "\u20B9500",
+        carryFeeTotalPaise = 25000L,
+        carryFeeTotalDisplay = "\u20B9250",
+        confirmedNetPaise = 975000L,
+        confirmedNetDisplay = "\u20B99,750",
+        // Bonus windows — one confirmed, one open
+        bonusWindows = listOf(
+            BonusWindow(
+                startDate = "1 \u0905\u092A\u094D\u0930\u0948\u0932",
+                endDate = "15 \u0905\u092A\u094D\u0930\u0948\u0932",
+                rangeDisplay = "1\u201315 \u0905\u092A\u094D\u0930\u0948\u0932",
+                status = "CONFIRMED",
+                tierLabel = "GOOD",
+                rechargeCount = 15,
+                ratePerRechargeDisplay = "\u20B933",
+                totalPayoutPaise = 50000L,
+                totalPayoutDisplay = "\u20B9500",
+            ),
+            BonusWindow(
+                startDate = "16 \u0905\u092A\u094D\u0930\u0948\u0932",
+                endDate = "30 \u0905\u092A\u094D\u0930\u0948\u0932",
+                rangeDisplay = "16\u201330 \u0905\u092A\u094D\u0930\u0948\u0932",
+                status = "OPEN",
+                tierLabel = "",
+                rechargeCount = 0,
+                ratePerRechargeDisplay = "",
+                totalPayoutPaise = null,
+                totalPayoutDisplay = null,
             ),
         ),
-        adjustments = EarningsBucket(
-            labelKey = "drill.earnings.adjustments",
-            amount = "-\u20B9200",
-            details = listOf(
-                "Carry fee: NBX-301 \u00D7 3 days \u00D7 \u20B950/day = \u20B9150",
-                "Late penalty: RST-2087 = \u20B950",
+        networkQualityState = "HEALTHY",
+        compositeQualityState = "COMPLIANT",
+        bonusRateBasePerRecharge = "\u20B920/recharge",
+        bonusRateGoodPerRecharge = "\u20B933/recharge",
+        bonusRateExcellentPerRecharge = "\u20B950/recharge",
+        // Not at risk in happy path
+        bonusAtRisk = false,
+        daysBelowThreshold = 0,
+        atRiskMetric = "",
+        currentWindowOpen = true,
+        // Pickup block detail
+        pickupCount = 5,
+        pickupRateDisplay = "\u20B9100",
+        lastPickupDate = "12 \u0905\u092A\u094D\u0930\u0948\u0932",
+        // Carry fee breakdown
+        carryFeeLineItems = listOf(
+            CarryFeeLineItem(
+                deviceCount = 3,
+                ratePerDayDisplay = "\u20B910/day",
+                days = 8,
+                lineTotalDisplay = "\u20B9240",
+                deviceIdsCompact = "NBX-301, NBX-302, NBX-303",
+            ),
+            CarryFeeLineItem(
+                deviceCount = 1,
+                ratePerDayDisplay = "\u20B95/day",
+                days = 2,
+                lineTotalDisplay = "\u20B910",
+                deviceIdsCompact = "NBX-304",
             ),
         ),
-        tillDate = TillDateData(
-            labelKey = "drill.earnings.tillDate",
-            details = listOf(
-                "Cumulative base: \u20B954,000",
-                "Cumulative bonus: \u20B98,100",
-                "Cumulative fees: -\u20B91,200",
-                "Net: \u20B960,900",
-                "Months active: 6",
-            ),
+        // Cumulative
+        cumulativeNetPaise = 4730000L,
+        cumulativeNetDisplay = "\u20B947,300",
+        monthsActive = 8,
+        cumulativeMonthly = listOf(
+            MonthlyEarning("\u092E\u093E\u0930\u094D\u091A 2026", "\u20B99,100", true),
+            MonthlyEarning("\u092B\u0930\u0935\u0930\u0940 2026", "\u20B98,750", true),
+            MonthlyEarning("\u091C\u0928\u0935\u0930\u0940 2026", "\u20B97,200", true),
         ),
     )
 
     private val qualityData = QualityData(
         compositeState = "AT_RISK",
         stateWordHi = "\u0927\u094D\u092F\u093E\u0928 \u0926\u0947\u0902",
-        bonusTier = "Good",
-        gateStatus = "\u2713 Eligible",
-        lastEvaluated = "Mar 15",
-        nextEvaluation = "Apr 15",
-        domains = listOf(
-            QualityDomain(name = "Installation Integrity", state = "COMPLIANT", stateLabelHi = "\u0920\u0940\u0915 \u0939\u0948", metric = "Success rate: 98%", threshold = "Threshold: \u226595%"),
-            QualityDomain(name = "Service Stability", state = "AT_RISK", stateLabelHi = "\u0927\u094D\u092F\u093E\u0928 \u0926\u0947\u0902", metric = "Uptime: 93%", threshold = "Threshold: \u226595%", gap = "2% below"),
-            QualityDomain(name = "Service Resolution", state = "COMPLIANT", stateLabelHi = "\u0920\u0940\u0915 \u0939\u0948", metric = "Avg resolution: 42 min", threshold = "Threshold: \u226460 min"),
-            QualityDomain(name = "Complaint Experience", state = "COMPLIANT", stateLabelHi = "\u0920\u0940\u0915 \u0939\u0948", metric = "Repeat rate: 3%", threshold = "Threshold: \u22645%"),
+        failingMetricCount = 2,
+        eligibleBelowFloor = false,
+        hasPersistentIssue = true,
+        primaryFailingMetrics = listOf(
+            QualityMetric(
+                metricId = "QU-M-03",
+                currentValue = 87.3f,
+                threshold = 90f,
+                trend = "DECLINING",
+                durationLabel = "SUSTAINED",
+                metricState = "FAIL",
+                sustainedFail = true,
+            ),
+            QualityMetric(
+                metricId = "QU-M-05",
+                currentValue = 93.1f,
+                threshold = 95f,
+                trend = "STABLE",
+                durationLabel = "RECENT",
+                metricState = "FAIL",
+                sustainedFail = false,
+            ),
         ),
-        p15Window = P15Window(stateChange = "State changed: AT_RISK (was COMPLIANT)", countdownHours = 18, messageHi = "\u0905\u092D\u0940 \u0938\u0941\u0927\u093E\u0930\u0947\u0902"),
+        additionalFailingCount = 0,
+        domains = listOf(
+            QualityDomain(
+                id = "QUAL_DOMAIN_II",
+                name = "Installation Integrity",
+                state = "COMPLIANT",
+                stateLabelHi = "\u0920\u0940\u0915 \u0939\u0948",
+                passCount = 2,
+                evaluatedCount = 2,
+                metrics = listOf(
+                    QualityMetric(metricId = "QU-M-01", currentValue = 96f, threshold = 95f, trend = "IMPROVING", metricState = "PASS"),
+                    QualityMetric(metricId = "QU-M-02", currentValue = 2.1f, threshold = 5f, trend = "STABLE", metricState = "PASS"),
+                ),
+                // v1.3: recovered metric now lives per-domain
+                recoveredMetrics = listOf(
+                    QualityMetric(
+                        metricId = "QU-M-01",
+                        currentValue = 96f,
+                        threshold = 95f,
+                        trend = "IMPROVING",
+                        metricState = "PASS",
+                    ),
+                ),
+            ),
+            QualityDomain(
+                id = "QUAL_DOMAIN_SS",
+                name = "Service Stability",
+                state = "AT_RISK",
+                stateLabelHi = "\u0927\u094D\u092F\u093E\u0928 \u0926\u0947\u0902",
+                passCount = 1,
+                evaluatedCount = 2,
+                metrics = listOf(
+                    QualityMetric(metricId = "QU-M-05", currentValue = 93.1f, threshold = 95f, trend = "STABLE", durationLabel = "RECENT", metricState = "FAIL"),
+                    QualityMetric(metricId = "QU-M-06", currentValue = 99.2f, threshold = 95f, trend = "STABLE", metricState = "PASS"),
+                ),
+            ),
+            QualityDomain(
+                id = "QUAL_DOMAIN_SR",
+                name = "Service Resolution",
+                state = "AT_RISK",
+                stateLabelHi = "\u0927\u094D\u092F\u093E\u0928 \u0926\u0947\u0902",
+                passCount = 0,
+                evaluatedCount = 1,
+                unavailableCount = 1,
+                metrics = listOf(
+                    QualityMetric(metricId = "QU-M-03", currentValue = 87.3f, threshold = 90f, trend = "DECLINING", durationLabel = "SUSTAINED", metricState = "FAIL", sustainedFail = true),
+                    QualityMetric(metricId = "QU-M-04", metricState = "INSUFFICIENT_DATA"),
+                ),
+            ),
+            QualityDomain(
+                id = "QUAL_DOMAIN_CE",
+                name = "Complaint Experience",
+                state = "COMPLIANT",
+                stateLabelHi = "\u0920\u0940\u0915 \u0939\u0948",
+                passCount = 2,
+                evaluatedCount = 2,
+                metrics = listOf(
+                    QualityMetric(metricId = "QU-M-07", currentValue = 4.2f, threshold = 3.5f, trend = "STABLE", metricState = "PASS"),
+                    QualityMetric(metricId = "QU-M-08", currentValue = 3.1f, threshold = 5f, trend = "IMPROVING", metricState = "PASS"),
+                ),
+            ),
+        ),
+        p15Window = P15Window(
+            stateChange = "State changed: AT_RISK (was COMPLIANT)",
+            failingMetricCount = 2,
+            messageHi = "\u0905\u092D\u0940 \u0938\u0941\u0927\u093E\u0930\u0947\u0902",
+        ),
+        recovery = null,
     )
 
+    // v1.1: Single-locality mock. Multi-locality deferred to v2 (see TODO_V2_Features.md EX-V2-01).
+    // Dwarka South: AUTHORIZED with headroom, recent connection expansion (quality-driven).
     private val exposureData = ExposureData(
-        stateWordHi = "\u0905\u091A\u094D\u091B\u093E",
+        stateWordHi = "\u092E\u093F\u0932 \u0938\u0915\u0924\u093E \u0939\u0948", // "मिल सकता है"
         zones = listOf(
             ZoneData(
                 name = "Dwarka South",
                 eligibility = "AUTHORIZED",
-                eligibilityLabelHi = "\u2713 Eligible",
-                loadRatio = 0.86f,
-                capacityLabel = "Filling up",
                 activeCount = 43,
                 pendingCount = 3,
-                cap = 50,
-                capFloor = 30,
+                maxConnections = 50,
+                floorConnections = 30,
                 calibratedDate = "Mar 20",
-                capChange = "\u2191 Cap increased by +5",
-                classification = "ZC-A",
+                capReason = null, // AUTHORIZED with headroom — no blocked reason
+                connectionChangeDirection = "EXPANDED",
+                connectionChangeCount = 5,
             ),
         ),
     )

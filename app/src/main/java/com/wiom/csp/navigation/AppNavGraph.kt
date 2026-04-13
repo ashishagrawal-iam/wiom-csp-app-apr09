@@ -1,5 +1,6 @@
 package com.wiom.csp.navigation
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -88,14 +89,30 @@ fun AppNavGraph(
                 val selectedTask by homeViewModel.selectedTask.collectAsStateWithLifecycle()
                 val uiState by homeViewModel.uiState.collectAsStateWithLifecycle()
                 val installExecutors = (uiState as? HomeUiState.Success)?.installExecutors ?: emptyList()
+                val restoreExecutors = (uiState as? HomeUiState.Success)?.restoreExecutors ?: emptyList()
                 // Observe live task from the list — not the snapshot.
                 // After morph, the task in the list is updated; drilldown re-renders.
                 val taskId = selectedTask?.id
                 val liveTask = (uiState as? HomeUiState.Success)?.tasks?.find { it.id == taskId } ?: selectedTask
+                // Intercept system back so selectedTask is cleared before NavController pops.
+                // Without this, HomeScreen's LaunchedEffect re-fires navigation in a loop.
+                BackHandler {
+                    homeViewModel.onDismissTaskDrilldown()
+                    navController.popBackStack()
+                }
+
+                // Auto-pop back to home when ViewModel clears selectedTask (e.g. after resolve)
+                if (selectedTask == null) {
+                    androidx.compose.runtime.LaunchedEffect(Unit) {
+                        navController.popBackStack()
+                    }
+                }
+
                 if (liveTask != null) {
                     TaskDrilldownScreen(
                         task = liveTask,
                         installExecutors = installExecutors,
+                        restoreExecutors = restoreExecutors,
                         onBack = {
                             homeViewModel.onDismissTaskDrilldown()
                             navController.popBackStack()
@@ -103,6 +120,9 @@ fun AppNavGraph(
                         onSlotSubmitted = { id -> homeViewModel.onSlotSubmitted(id) },
                         onExecutorAssigned = { id, name, isSelf -> homeViewModel.onExecutorAssigned(id, name, isSelf) },
                         onExitConfirmed = { id -> homeViewModel.onExitConfirmed(id) },
+                        onRestoreExecutorAssigned = { id, name, isSelf -> homeViewModel.onRestoreExecutorAssigned(id, name, isSelf) },
+                        onRestoreProofAction = { id, step -> homeViewModel.onRestoreProofAction(id, step) },
+                        onRestoreResolve = { id -> homeViewModel.onRestoreResolve(id) },
                         onStartInstallation = { taskId, customerMobile, bookingPaid ->
                             navController.navigate(installationGraphRoute(taskId, customerMobile, bookingPaid))
                         },

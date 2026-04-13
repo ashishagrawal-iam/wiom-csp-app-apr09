@@ -47,6 +47,7 @@ data class TaskDetail(
     val canReassign: Boolean = false,
 
     // Contact
+    val customerPhone: String = "",   // Masked phone for display (e.g. "98XX XXX 432")
     val maskedCallAvailable: Boolean = false,
     val isSlotDay: Boolean = false,
 

@@ -9,6 +9,7 @@ data class AssuranceChipData(
     val primaryValue: String = "",
     val secondaryValue: String? = null,
     val stateType: String? = null, // COMPLIANT, AT_RISK, NON_COMPLIANT, RECOVERY
+    val failingMetricCount: Int = 0, // Q-CHIP-OVERRIDE-01: shown on quality chip when AT_RISK/NON_COMPLIANT
 )
 
 enum class ChipValueType {

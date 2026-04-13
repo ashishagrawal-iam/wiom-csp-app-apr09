@@ -6,8 +6,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -157,7 +159,7 @@ fun TransactionRow(
             )
             Text(
                 text = entry.amountDisplay,
-                style = WiomTextStyle.body.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+                style = WiomTextStyle.batchCount,
                 color = amountColor,
             )
             Spacer(Modifier.width(WiomSpacing.xs))
@@ -437,16 +439,30 @@ fun WalletSecondaryCta(
 @Composable
 fun WalletCard(
     modifier: Modifier = Modifier,
+    accentColor: Color = WiomColors.accentDefault,
     content: @Composable () -> Unit,
 ) {
-    Column(
+    Row(
         modifier = modifier
             .fillMaxWidth()
+            .height(IntrinsicSize.Min)
             .background(WiomColors.bgSurface, RoundedCornerShape(WiomRadius.card))
             .border(WiomElevation.cardBorderWidth, WiomColors.strokePrimary, RoundedCornerShape(WiomRadius.card))
-            .padding(WiomSpacing.lg),
+            .clip(RoundedCornerShape(WiomRadius.card)),
     ) {
-        content()
+        Box(
+            modifier = Modifier
+                .width(WiomElevation.accentBorderWidth)
+                .fillMaxHeight()
+                .background(accentColor),
+        )
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(WiomSpacing.md),
+        ) {
+            content()
+        }
     }
 }
 

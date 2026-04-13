@@ -188,16 +188,16 @@
     "en": "X of Y compliant windows completed"
   },
   "recovery.resets": {
-    "hi": "कोई domain गिरा तो recovery reset",
-    "en": "Recovery resets if any domain degrades"
+    "hi": "कोई metric गिरा तो recovery reset",
+    "en": "Recovery resets if any metric fails"
   },
   "p15.state_changed": {
     "hi": "State बदला",
     "en": "State changed"
   },
-  "p15.consequences_in": {
-    "hi": "इस window के बाद system behavior बदल सकता",
-    "en": "State may affect system behavior after this window"
+  "p15.correction_active": {
+    "hi": "सुधार का समय चल रहा है",
+    "en": "Self-correction window is active"
   },
   "p15.self_correct": {
     "hi": "अभी सुधारें",
@@ -302,5 +302,105 @@
   "header.quality.recovering": {
     "hi": "सुधर रही",
     "en": "Recovering"
+  },
+  "quality.metric.ontime_install": {
+    "hi": "समय पर इंस्टॉल",
+    "en": "On-time Installation"
+  },
+  "quality.metric.first7day_complaint": {
+    "hi": "पहले 7 दिन शिकायत",
+    "en": "First 7-Day Complaint"
+  },
+  "quality.metric.tat_resolution": {
+    "hi": "समय पर समाधान",
+    "en": "Resolution TAT"
+  },
+  "quality.metric.unresolved_complaints": {
+    "hi": "अनसुलझी शिकायतें",
+    "en": "Unresolved Complaints"
+  },
+  "quality.metric.uptime": {
+    "hi": "अपटाइम",
+    "en": "Uptime"
+  },
+  "quality.metric.speed_latency": {
+    "hi": "स्पीड और लेटेंसी",
+    "en": "Speed & Latency"
+  },
+  "quality.metric.service_rating": {
+    "hi": "सर्विस रेटिंग",
+    "en": "Service Rating"
+  },
+  "quality.metric.complaint_ratio": {
+    "hi": "शिकायत अनुपात",
+    "en": "Complaint Ratio"
+  },
+  "quality.primary_section.header": {
+    "hi": "ध्यान देने वाली चीज़ें",
+    "en": "Attention needed"
+  },
+  "quality.count_line": {
+    "hi": "चीज़ें खराब हैं",
+    "en": "issues found"
+  },
+  "quality.chip.issues": {
+    "hi": "समस्याएं",
+    "en": "issues"
+  },
+  "quality.overflow": {
+    "hi": "और समस्याएं — नीचे देखें",
+    "en": "more issues — see below"
+  },
+  "quality.recovered.header": {
+    "hi": "अभी ठीक हुआ",
+    "en": "Recently recovered"
+  },
+  "quality.recovered.status": {
+    "hi": "✓ ठीक हो गया",
+    "en": "✓ Recovered"
+  },
+  "quality.pattern_signal": {
+    "hi": "यह समस्या लंबे समय से चल रही है",
+    "en": "This issue has persisted for a long time"
+  },
+  "quality.duration.sustained": {
+    "hi": "लंबे समय से खराब",
+    "en": "Sustained failure"
+  },
+  "quality.duration.recent": {
+    "hi": "अभी गिरा है (अभी गिना नहीं गया)",
+    "en": "Recent drop (not yet counted)"
+  },
+  "quality.how_it_works": {
+    "hi": "Quality 8 metrics से तय होती है, जो 4 domains में grouped हैं। हर metric का threshold है। System evaluate करता है — अगर metrics fail होते हैं तो composite state बदलता है।",
+    "en": "Quality is determined by 8 metrics grouped into 4 domains. Each metric has a threshold. The system evaluates — if metrics fail, composite state changes."
+  },
+  "quality.eligible_below_floor": {
+    "hi": "Bonus के लिए eligible हो — Earnings देखें",
+    "en": "Eligible for bonus — see Earnings"
+  },
+  "quality.insufficient.metric": {
+    "hi": "डेटा उपलब्ध नहीं — evaluate नहीं हुआ",
+    "en": "Data not available — not evaluated"
+  },
+  "quality.insufficient.no_impact": {
+    "hi": "Bonus/SLA पर कोई असर नहीं",
+    "en": "No impact on Bonus/SLA"
+  },
+  "quality.domain.footnote_asterisk": {
+    "hi": "* डेटा उपलब्ध नहीं — 1 metric evaluate नहीं हुआ",
+    "en": "* Data not available — 1 metric not evaluated"
+  },
+  "quality.how_it_works.title": {
+    "hi": "Quality कैसे तय होती है?",
+    "en": "How is Quality determined?"
+  },
+  "quality.domain.no_data": {
+    "hi": "Data कम — evaluate नहीं हुआ",
+    "en": "Insufficient data — not evaluated"
+  },
+  "quality.domain.no_impact": {
+    "hi": "Bonus/SLA पर कोई असर नहीं",
+    "en": "No impact on Bonus/SLA"
   }
 }

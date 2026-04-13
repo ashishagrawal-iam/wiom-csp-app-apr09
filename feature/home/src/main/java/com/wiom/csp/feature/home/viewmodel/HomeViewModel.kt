@@ -319,6 +319,86 @@ class HomeViewModel @Inject constructor(
         removeCard(cardId)
     }
 
+    // --- Restore flow callbacks ---
+
+    fun onRestoreExecutorAssigned(cardId: String, executorName: String, isSelf: Boolean) {
+        if (!offlineGuard.checkOrToast()) return
+
+        val executor = com.wiom.csp.core.model.ExecutorInfo(
+            id = executorName.lowercase().replace(" ", "_"),
+            name = executorName,
+            isSelf = isSelf,
+        )
+
+        if (isSelf) {
+            // Self → transition to WORKING with resolve CTA
+            morphCard(cardId) { it.copy(
+                currentState = "WORKING",
+                statusLabel = "\u0915\u093E\u092E \u091A\u0932 \u0930\u0939\u093E \u0939\u0948",
+                reasonTimerDisplay = "\u0915\u093E\u092E \u0936\u0941\u0930\u0942 \u00B7 \u0906\u092A",
+                executor = executor,
+                canReassign = true,
+                ctaLabelKey = "cta.resolve",
+            )}
+            updateSuccess { it.copy(toastMessage = "\u0915\u093E\u092E \u0936\u0941\u0930\u0942") }
+        } else {
+            // Team member → DELEGATED_NOT_STARTED
+            morphCard(cardId) { it.copy(
+                currentState = "DELEGATED_NOT_STARTED",
+                reasonTimerDisplay = "$executorName \u0915\u094B \u0926\u093F\u092F\u093E",
+                executor = executor,
+                ctaLabelKey = null,
+            )}
+            updateSuccess { it.copy(toastMessage = "$executorName \u0915\u094B \u0926\u093F\u092F\u093E \u0917\u092F\u093E") }
+        }
+    }
+
+    fun onRestoreProofAction(cardId: String, proofStep: com.wiom.csp.core.model.ProofStepInfo) {
+        viewModelScope.launch {
+            delay(1500)
+            // Mark this step as PASS and check if all done
+            var allPass = false
+            morphCard(cardId) { task ->
+                val updatedSteps = task.proofSteps.map { step ->
+                    if (step.id == proofStep.id) step.copy(result = "PASS") else step
+                }
+                allPass = updatedSteps.all { it.result == "PASS" }
+                task.copy(proofSteps = updatedSteps)
+            }
+            updateSuccess { it.copy(toastMessage = "\u2713 \u091C\u093E\u0901\u091A \u092A\u0942\u0930\u0940") }
+
+            // All steps passed → auto-resolve → auto-back
+            if (allPass) {
+                delay(1000)
+                morphCard(cardId) { it.copy(
+                    currentState = "RESOLVED",
+                    statusLabel = "\u2713 \u0939\u0932 \u0939\u094B \u0917\u092F\u093E",
+                    reasonTimerDisplay = "\u2713 \u0939\u0932 \u0939\u094B \u0917\u092F\u093E",
+                    ctaLabelKey = null,
+                )}
+                updateSuccess { it.copy(toastMessage = "\u2713 \u0939\u0932 \u0939\u094B \u0917\u092F\u093E") }
+                delay(2000)
+                // Remove resolved card from feed before navigating back
+                removeCard(cardId)
+                _selectedTask.value = null
+            }
+        }
+    }
+
+    fun onRestoreResolve(cardId: String) {
+        if (!offlineGuard.checkOrToast()) return
+        // Inject proof steps (all non-automatic so user can tap each)
+        morphCard(cardId) { it.copy(
+            currentState = "VERIFICATION_PENDING",
+            statusLabel = "\u091C\u093E\u0901\u091A \u0915\u0930\u0947\u0902",
+            ctaLabelKey = null,
+            proofSteps = listOf(
+                com.wiom.csp.core.model.ProofStepInfo(id = "system_check", labelKey = "proof.system_check", isAutomatic = false, actionLabelKey = "proof.run_check"),
+                com.wiom.csp.core.model.ProofStepInfo(id = "customer_confirm", labelKey = "proof.customer_confirm", isAutomatic = false, actionLabelKey = "proof.request_confirm"),
+            ),
+        )}
+    }
+
     // --- Card body tap → drilldown (full screen) ---
 
     private val _selectedTask = MutableStateFlow<TaskDetail?>(null)
@@ -358,6 +438,17 @@ class HomeViewModel @Inject constructor(
 
     fun onDismissDrilldown() {
         _selectedChip.value = null
+    }
+
+    /**
+     * Cross-link from one drilldown to another (e.g. Exposure → Quality).
+     * Finds the target chip by id in the current chip list and selects it.
+     * No-op if the target chip isn't in the current assurance strip.
+     */
+    fun onCrossLinkToChip(targetChipId: String) {
+        val chips = (_uiState.value as? HomeUiState.Success)?.chips ?: return
+        val target = chips.find { it.id == targetChipId } ?: return
+        _selectedChip.value = target
     }
 
     /**

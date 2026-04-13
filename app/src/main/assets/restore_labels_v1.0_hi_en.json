@@ -104,15 +104,15 @@
     "en": "Request confirmation"
   },
   "proof.pass": {
-    "hi": "✅ पास",
+    "hi": "पास",
     "en": "Passed"
   },
   "proof.fail": {
-    "hi": "❌ फ़ेल",
+    "hi": "फ़ेल",
     "en": "Failed"
   },
   "proof.pending": {
-    "hi": "⏳ जाँच हो रही",
+    "hi": "जाँच हो रही",
     "en": "Checking"
   },
   "notif.new_restore": {
@@ -166,5 +166,113 @@
   "status.escalated": {
     "hi": "Escalated",
     "en": "Escalated"
+  },
+  "toast.start_work_failed": {
+    "hi": "शुरू नहीं हो पाया — फिर कोशिश करें",
+    "en": "Start failed — try again"
+  },
+  "toast.resolve_submitted": {
+    "hi": "ठीक कर दिया — जाँच हो रही है",
+    "en": "Resolution submitted — verifying"
+  },
+  "toast.resolve_rejected": {
+    "hi": "Resolve नहीं हुआ — फिर कोशिश करें",
+    "en": "Resolve rejected — try again"
+  },
+  "toast.call_failed": {
+    "hi": "कॉल विफल — फिर कोशिश करें",
+    "en": "Call failed — try again"
+  },
+  "toast.diagnosis_denied": {
+    "hi": "Diagnosis not confirmed",
+    "en": "Diagnosis not confirmed"
+  },
+  "toast.diagnosis_confirmed": {
+    "hi": "Device issue — प्लेटफ़ॉर्म देखेगा",
+    "en": "Router fault — platform handling"
+  },
+  "toast.executor_assigned": {
+    "hi": "व्यक्ति तय हो गया",
+    "en": "Executor assigned"
+  },
+  "toast.executor_failed": {
+    "hi": "व्यक्ति नहीं बदला — फिर कोशिश करें",
+    "en": "Executor assignment failed — try again"
+  },
+  "toast.offline": {
+    "hi": "इंटरनेट नहीं है — बाद में कोशिश करें",
+    "en": "No internet — try later"
+  },
+  "executor.not_assigned": {
+    "hi": "अभी किसी को नहीं दिया",
+    "en": "Not assigned"
+  },
+  "executor.change": {
+    "hi": "बदलें",
+    "en": "Change"
+  },
+  "diagnose.device_placeholder": {
+    "hi": "Device ID दर्ज करें",
+    "en": "Enter device ID"
+  },
+  "drilldown.escalation_tier": {
+    "hi": "Tier {tier} escalation",
+    "en": "Tier {tier} escalation"
+  },
+  "drilldown.issue_type": {
+    "hi": "समस्या: {type}",
+    "en": "Issue: {type}"
+  },
+  "issue.SERVICE_ISSUE": {
+    "hi": "सेवा समस्या",
+    "en": "Service issue"
+  },
+  "issue.INSTALLATION_DEFECT": {
+    "hi": "इंस्टॉलेशन दोष",
+    "en": "Installation defect"
+  },
+  "issue.DEVICE_FAULT": {
+    "hi": "Device की गड़बड़",
+    "en": "Device fault"
+  },
+  "issue.NETWORK_OUTAGE": {
+    "hi": "नेटवर्क आउटेज",
+    "en": "Network outage"
+  },
+  "reason.delegated": {
+    "hi": "{name} को दिया",
+    "en": "Given to {name}"
+  },
+  "reason.delegated_working": {
+    "hi": "{name} कर रहा है",
+    "en": "{name} is working"
+  },
+  "reason.delegated_overdue": {
+    "hi": "{name} से नहीं हुआ",
+    "en": "{name} didn't complete"
+  },
+  "drilldown.executor_section": {
+    "hi": "व्यक्ति",
+    "en": "Executor"
+  },
+  "drilldown.contact_section": {
+    "hi": "संपर्क",
+    "en": "Contact"
+  },
+  "contact.not_available": {
+    "hi": "कॉल अभी उपलब्ध नहीं",
+    "en": "Call not available"
+  },
+  "cta.assign_and_start": {
+    "hi": "व्यक्ति चुनें और शुरू करें",
+    "en": "Assign and start"
+  },
+  "restore.verifying": {
+    "hi": "जाँच हो रही है...",
+    "en": "Verifying..."
+  },
+  "restore.resolved": {
+    "hi": "हल हो गया",
+    "en": "Resolved"
   }
 }

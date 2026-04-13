@@ -47,6 +47,22 @@
     "hi": "अनुरोध अस्वीकार",
     "en": "Rejected"
   },
+  "order.state.completed": {
+    "hi": "पूरा हुआ",
+    "en": "Completed"
+  },
+  "device.state.requested": {
+    "hi": "अनुरोध भेजा",
+    "en": "Requested"
+  },
+  "device.state.approved": {
+    "hi": "मंज़ूर",
+    "en": "Approved"
+  },
+  "device.state.dispatched": {
+    "hi": "भेज दिया गया",
+    "en": "Dispatched"
+  },
   "device.carryFee.daily": {
     "hi": "₹{rate}/दिन",
     "en": "₹{rate}/day"
