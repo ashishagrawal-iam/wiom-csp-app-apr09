@@ -21,8 +21,6 @@ import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Healing
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Router
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -35,7 +33,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.wiom.csp.core.common.labels.WiomLabels
 import com.wiom.csp.core.common.theme.WiomColors
 import com.wiom.csp.core.common.theme.WiomElevation
 import com.wiom.csp.core.common.theme.WiomRadius
@@ -46,23 +43,20 @@ import com.wiom.csp.core.model.TimerState
 import kotlinx.coroutines.delay
 
 /**
- * Task card — generic renderer for all task types. No per-type branching. [SC INV-HF-04]
+ * Task card — 2 lines only. No CTA. No "देखें ›". Body tap → drilldown.
  *
  * Line 1: [icon] Type · #ID · Locality              2:30 PM
  * Line 2: reason_timer_display                            ●3
- * Line 3: [CTA button]                              देखें ›  (active cards only)
  *
- * Active card  : is_passive=false, cta!=null → Lines 1+2+3
- * Passive card : is_passive=true,  cta=null  → Lines 1+2 only; body tap → drilldown
- * Auto-dismiss : auto_dismiss=true → fades out after dismiss_after_seconds [SC INV-HF-14]
- *
+ * All actions live in the drilldown — the card is a signal, not a surface for action.
+ * Badge = brand-colored circle (WhatsApp pattern). Timestamp + badge only when updateCount > 0.
+ * Auto-dismiss: auto_dismiss=true → fades out after dismiss_after_seconds [SC INV-HF-14].
  * Accent border driven by server-sent `accent` field, NOT derived from timer_state [SC INV-HF-08].
  */
 @Composable
 fun TaskCard(
     card: TaskDetail,
     onCardBodyClick: (TaskDetail) -> Unit,
-    onCtaClick: (TaskDetail) -> Unit = {},
     onAutoDismiss: (TaskDetail) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
@@ -81,12 +75,19 @@ fun TaskCard(
         else -> WiomColors.accentDefault
     }
 
+    // Restore-specific: tinted background when overdue
+    val cardBgColor = if (card.taskType == "RESTORE" && card.timerState == TimerState.OVERDUE) {
+        WiomColors.bgNegative // light red tint #FFEBEE
+    } else {
+        WiomColors.bgSurface
+    }
+
     Surface(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = WiomSpacing.lg)
             .clip(RoundedCornerShape(WiomRadius.card)),
-        color = WiomColors.bgSurface,
+        color = cardBgColor,
         shape = RoundedCornerShape(WiomRadius.card),
         border = androidx.compose.foundation.BorderStroke(1.dp, WiomColors.strokePrimary),
     ) {
@@ -202,49 +203,6 @@ fun TaskCard(
                     }
                 }
 
-                // Line 3: CTA button + "देखें ›" — active cards only [SC INV-HF-07, INV-HF-09]
-                // Max 1 CTA per card [SC FD-2]
-                val ctaLabel = card.ctaLabelDisplay
-                    ?: card.ctaLabelKey?.let { WiomLabels.get(it) }
-                val showCta = !card.isPassive && ctaLabel != null
-                // "देखें ›" shown on active+non-terminal cards. Not on auto-dismiss. [SC INV-HF-09]
-                val showDrilldown = card.drilldownAvailable && !card.autoDismiss
-
-                if (showCta) {
-                    Spacer(Modifier.height(WiomSpacing.sm))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Button(
-                            onClick = { onCtaClick(card) },
-                            modifier = Modifier.weight(1f),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = WiomColors.brandPrimary,
-                                contentColor = WiomColors.textOnBrand,
-                            ),
-                            shape = RoundedCornerShape(WiomRadius.cta),
-                            contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                                horizontal = WiomSpacing.md,
-                                vertical = WiomSpacing.sm,
-                            ),
-                        ) {
-                            Text(
-                                text = ctaLabel!!,
-                                style = WiomTextStyle.ctaSecondary,
-                            )
-                        }
-                        if (showDrilldown) {
-                            Spacer(Modifier.width(WiomSpacing.md))
-                            Text(
-                                text = WiomLabels.get("card.viewHint"),
-                                style = WiomTextStyle.ctaSecondary,
-                                color = WiomColors.brandPrimary,
-                                modifier = Modifier.clickable { onCardBodyClick(card) },
-                            )
-                        }
-                    }
-                }
             }
         }
     }
