@@ -15,12 +15,17 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -119,6 +124,29 @@ private fun BankLoadedContent(
 ) {
     val scrollState = rememberScrollState()
     val walletState = viewModel.currentWalletState()
+    var showReplaceConfirm by remember { mutableStateOf(false) }
+
+    if (showReplaceConfirm) {
+        AlertDialog(
+            onDismissRequest = { showReplaceConfirm = false },
+            title = { Text(WiomLabels.get("wallet.bank.replaceTitle"), style = WiomTextStyle.cardIdentity) },
+            text = { Text(WiomLabels.get("wallet.bank.replaceWarning"), style = WiomTextStyle.body) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showReplaceConfirm = false
+                    viewModel.initAddBank()
+                    navController.navigate(WalletRoutes.ADD_BANK)
+                }) {
+                    Text(WiomLabels.get("bank.cta.verify"), color = WiomColors.brandPrimary)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showReplaceConfirm = false }) {
+                    Text(WiomLabels.get("wallet.cta.cancel"), color = WiomColors.textSecondary)
+                }
+            },
+        )
+    }
 
     Column(
         modifier = Modifier
@@ -195,10 +223,7 @@ private fun BankLoadedContent(
             if (bankOpsAllowed && actorRole == ActorRole.OWNER) {
                 WalletSecondaryCta(
                     text = WiomLabels.get("wallet.cta.bankReplace"),
-                    onClick = {
-                        viewModel.initAddBank()
-                        navController.navigate(WalletRoutes.ADD_BANK)
-                    },
+                    onClick = { showReplaceConfirm = true },
                 )
 
                 Spacer(Modifier.height(WiomSpacing.md))

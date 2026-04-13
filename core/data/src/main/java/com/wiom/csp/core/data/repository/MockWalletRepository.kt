@@ -184,7 +184,7 @@ class MockWalletRepository @Inject constructor() : WalletRepository {
                 bankName = if (effectiveHasBank) "HDFC Bank" else "",
                 accountNumberMasked = if (effectiveHasBank) "**** **** **** 6411" else "",
                 accountHolderName = if (effectiveHasBank) "Annu Kumar" else "",
-                stateKey = if (effectiveHasBank) "bank.state.active" else "",
+                stateKey = if (effectiveHasBank) "ACTIVE" else "",
             ),
             ctas = WalletCtas(
                 withdraw = CtaState(

@@ -104,15 +104,15 @@
     "en": "Request confirmation"
   },
   "proof.pass": {
-    "hi": "✅ पास",
+    "hi": "पास",
     "en": "Passed"
   },
   "proof.fail": {
-    "hi": "❌ फ़ेल",
+    "hi": "फ़ेल",
     "en": "Failed"
   },
   "proof.pending": {
-    "hi": "⏳ जाँच हो रही",
+    "hi": "जाँच हो रही",
     "en": "Checking"
   },
   "notif.new_restore": {
@@ -211,10 +211,6 @@
     "hi": "बदलें",
     "en": "Change"
   },
-  "contact.not_available": {
-    "hi": "कॉल उपलब्ध नहीं",
-    "en": "Call not available"
-  },
   "diagnose.device_placeholder": {
     "hi": "Device ID दर्ज करें",
     "en": "Enter device ID"
@@ -262,5 +258,21 @@
   "drilldown.contact_section": {
     "hi": "संपर्क",
     "en": "Contact"
+  },
+  "contact.not_available": {
+    "hi": "कॉल अभी उपलब्ध नहीं",
+    "en": "Call not available"
+  },
+  "cta.assign_and_start": {
+    "hi": "व्यक्ति चुनें और शुरू करें",
+    "en": "Assign and start"
+  },
+  "restore.verifying": {
+    "hi": "जाँच हो रही है...",
+    "en": "Verifying..."
+  },
+  "restore.resolved": {
+    "hi": "हल हो गया",
+    "en": "Resolved"
   }
 }

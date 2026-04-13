@@ -507,6 +507,129 @@ All tappable elements MUST show Material 3 ripple on press. This is automatic be
 
 **Sunlight visibility:** Default Material ripple can be weak on budget phones in direct sunlight. Mitigation: rely on state-layer + row elevation change on press, not just ripple alone. Branded ripple can be considered if field testing shows feedback is insufficient.
 
+### §2.17 — SectionHeader Atom
+
+Shared, non-collapsible section label used to delineate groupings of content within drilldowns. Composable: `core/common/composables/SectionHeader.kt`.
+
+**Visual:**
+
+```
+━━━ [icon] Title ━━━━━━━━━━━━━━━━━━━━━━━━
+```
+
+12dp horizontal line on the left, optional leading icon, title text, long horizontal line extending to the right edge. Below: 8dp spacer.
+
+| Property | Value |
+|---|---|
+| Left line width | 12dp |
+| Right line | `weight(1f)` — extends to end |
+| Line color | `stroke.primary` (#E8E4F0) |
+| Line thickness | 1dp |
+| Title typography | `type.batchCount` (16sp/700) |
+| Default title color | `text.primary` (override via `titleColor` param) |
+| Leading icon | Optional composable passed via `leadingIcon` parameter |
+| Gap icon → title | 4dp (xs) |
+| Gap title → right line | 8dp (sm) |
+| Bottom spacer | 8dp (sm) |
+
+**API:**
+
+```kotlin
+@Composable
+fun SectionHeader(
+    title: String,
+    titleColor: Color = WiomColors.textPrimary,
+    leadingIcon: (@Composable () -> Unit)? = null,
+    modifier: Modifier = Modifier,
+)
+```
+
+**When to use:**
+
+- Non-collapsible content that needs a labelled group boundary
+- An umbrella label above multiple `DrilldownBlock`s that share a theme (e.g. "पूरी जानकारी" above Quality's 4 domain blocks)
+- Custom non-collapsible groupings in drilldowns
+
+**When NOT to use:**
+
+- Content already wrapped in a `DrilldownBlock` (which has its own built-in header with title, state icon, and expand affordance)
+- Single-group content where no grouping label adds value
+
+**Distinction from DrilldownBlock:**
+
+| | `SectionHeader` | `DrilldownBlock` |
+|---|---|---|
+| Collapsible | No | Yes |
+| Header affordance | Decorative (lines + label) | Interactive (expand chevron) |
+| State icon | Optional (via `leadingIcon`) | Built-in (`stateIcon` param) |
+| Use for | Group label above multiple items | Single collapsible content block |
+| Pattern signal | "This is a section" | "This is a collapsible block" |
+
+**Rule — don't double-label:** A `DrilldownBlock` already has its own header. Do not wrap it with a `SectionHeader` unless multiple `DrilldownBlock`s share an umbrella theme.
+
+**Current usage:**
+- Install drilldown — `drilldown.location_section`, `drilldown.schedule_section`, `drilldown.executor_section`, `drilldown.contact_section`
+- Restore drilldown — same section labels + `drilldown.proof_section`, `drilldown.status_section`
+- Quality drilldown — `quality.primary.sectionHeader` (with Warning icon), `quality.domains.sectionHeader` ("पूरी जानकारी" — umbrella above 4 domain blocks), `quality.recovery.sectionHeader` (with RECOVERY state icon)
+
+**Not used in:** Connections, Earnings, Exposure drilldowns — each of their top-level sections is already a `DrilldownBlock`.
+
+### §2.17.1 — DrilldownBlock title style override
+
+`DrilldownBlock` accepts optional `titleStyle` and `titleColor` parameters (defaults: `batchCount` + `textPrimary`). This allows a caller to subordinate the block title when the block itself is context rather than the primary payload.
+
+**Current usage:**
+
+- **Default (all drilldowns except Quality domains):** `titleStyle = batchCount` (16sp/700), `titleColor = textPrimary`. Block is the primary content.
+- **Quality domain blocks (II/SS/SR/CE):** `titleStyle = cardIdentity` (14sp/600), `titleColor = textSecondary`. Block is context; metrics inside it are the primary payload.
+
+**Typography hierarchy (Quality drilldown):**
+
+| Element | Size | Weight | Color | Purpose |
+|---|---|---|---|---|
+| Section header ("ध्यान देने वाली चीज़ें") | 16sp | 700 | `text.primary` | Anchor — highest |
+| Metric label ("Uptime") | 14sp | 600 | `text.primary` | Decision layer — what to fix |
+| Domain header ("Service Stability ⚠ 1/2") | 14sp | 600 | `text.secondary` | Context — same size/weight as metric, lighter color creates subordination |
+| Metric detail ("93.1% (लक्ष्य ≥95%)") | 12sp | 400 | `text.secondary` | Supporting info |
+| Duration label ("लंबे समय से खराब") | 12sp | 400 | `state.warning` (SUSTAINED) / `text.hint` (RECENT) | Urgency signal |
+
+**Key principle:** Same size + weight + differing color = visual subordination without adding a third font size. Metric label (`text.primary`) and domain header (`text.secondary`) are the same 14sp/600 — color alone creates the hierarchy.
+
+**Rule — don't override by default:** Only override `titleStyle`/`titleColor` when the block is context rather than payload. In Earnings/Exposure/Connections/Install/Restore, blocks ARE the payload — leave defaults unchanged.
+
+### §2.18 — Text Link Convention (clickable Text outside button containers)
+
+Text that is clickable but NOT inside a button container (no filled/outlined button surface, just `Text` with `.clickable`) uses **`brand.primary`** (#D9008D) as its color. This is the Wiom pink — the convention for "this word is tappable" across the app.
+
+**Applies to:**
+- Cross-links between drilldowns (e.g., "देखें क्या सुधारना है →", "Quality ठीक करो → देखें")
+- Eligibility "See more" style links ("Bonus के लिए eligible हो — Earnings देखें")
+- In-drilldown navigation text (e.g., "सब लेन देन" link in wallet)
+- Support contact text links ("Wiom team से बात करें") when they become tappable
+- Any `Text` with a `.clickable { }` modifier and no button chrome
+
+**Does NOT apply to:**
+- Buttons (already have their own brand-colored backgrounds via `WiomPrimaryCta` / `WiomSecondaryCta`)
+- Semantic state text (e.g., "0 metrics अभी खराब नहीं हैं" in green = `statePositive`) — color conveys state, not interactivity
+- Section header colors that match a state icon (e.g., Recovery block header colored `stateInfo` to match the RECOVERY state semantic)
+- Informational strips (e.g., "Deposit सिर्फ़ NetBox collateral है..." uses `stateInfo` because it's describing info, not inviting a tap)
+
+**Rule — if `.clickable { }`, use `brand.primary`. If no `.clickable { }`, semantic color.**
+
+**Token:** `WiomColors.brandPrimary` (#D9008D)
+**Typography:** Preserve the base typography of surrounding text (`body` / `bodySmall` as appropriate). Do NOT underline — color alone signals interactivity.
+
+**Sunlight visibility:** Brand pink on white bg = 4.6:1 contrast — passes WCAG AA for large text. Body (14sp) borderline, acceptable.
+
+**Validation check (add to drilldown build gate):** All `Text(..., modifier = Modifier.clickable { ... })` composables outside button wrappers must use `color = WiomColors.brandPrimary`. Run via grep:
+```bash
+grep -rn 'Modifier\.clickable' feature/ --include="*.kt" -A 3 | grep -B 2 'color = WiomColors\.state' && echo "FAIL: state color on clickable text — use brandPrimary" || echo "PASS"
+```
+
+**Why not underline:** Underlining on Android Compose text is visually heavy and competes with the color signal. Brand pink on its own is a distinctive cue in the Wiom palette (no other element uses this exact color at small text size).
+
+**Why not `state.info` (blue):** Blue is the Material Design default for links. But this app uses brand color consistently across all CTAs (primary buttons, secondary CTAs, section accents). Using blue for text links only would introduce a second "interactive" color system — visually fragmenting the app's affordance language. One color for "tap me" = less cognitive load.
+
 ---
 
 ## §3 — Rendering & Accessibility
