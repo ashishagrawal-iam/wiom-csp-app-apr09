@@ -81,12 +81,19 @@ fun TaskCard(
         else -> WiomColors.accentDefault
     }
 
+    // Restore-specific: tinted background when overdue
+    val cardBgColor = if (card.taskType == "RESTORE" && card.timerState == TimerState.OVERDUE) {
+        WiomColors.bgNegative // light red tint #FFEBEE
+    } else {
+        WiomColors.bgSurface
+    }
+
     Surface(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = WiomSpacing.lg)
             .clip(RoundedCornerShape(WiomRadius.card)),
-        color = WiomColors.bgSurface,
+        color = cardBgColor,
         shape = RoundedCornerShape(WiomRadius.card),
         border = androidx.compose.foundation.BorderStroke(1.dp, WiomColors.strokePrimary),
     ) {

@@ -25,7 +25,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.wiom.csp.core.common.labels.WiomLabels
 import com.wiom.csp.core.common.theme.WiomColors
 import com.wiom.csp.core.common.theme.WiomComponent
@@ -53,16 +55,18 @@ fun RestoreExecutorSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = WiomColors.dialogBg,
-        shape = RoundedCornerShape(topStart = WiomRadius.dialog, topEnd = WiomRadius.dialog),
+        shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = WiomSpacing.lg, vertical = WiomSpacing.md),
         ) {
+            // Title — Flutter style 24sp bold
             Text(
                 text = WiomLabels.get("executor.title"),
-                style = WiomTextStyle.batchCount,
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold,
                 color = WiomColors.textPrimary,
             )
 
