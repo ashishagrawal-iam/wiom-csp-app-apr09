@@ -2,6 +2,7 @@ package com.wiom.csp.feature.installation.ui
 
 import android.net.Uri
 import com.wiom.csp.core.model.installation.ConfigPhase
+import com.wiom.csp.core.model.installation.RouterPhotoStep
 import com.wiom.csp.core.model.installation.SpeedTestPhase
 
 /**
@@ -94,6 +95,13 @@ data class InstallationUiState(
     val staticIpAddress: String = "",
     val staticNetmask: String = "",
     val staticGateway: String = "",
+
+    // Step 5b — Router photos (taken while orchestrator runs in background)
+    val routerPhotoStep: RouterPhotoStep = RouterPhotoStep.DEVICE,
+    val devicePhotoUri: Uri? = null,
+    val threePinPhotoUri: Uri? = null,
+    val wiringPhotoUri: Uri? = null,
+    val threePinUploadEnabled: Boolean = true,
 
     // Step 5b — Router config orchestrator
     val configPhase: ConfigPhase = ConfigPhase.IDLE,

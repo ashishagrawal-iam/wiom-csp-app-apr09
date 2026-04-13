@@ -147,11 +147,6 @@ fun AadhaarScreen(
                         Icon(Icons.Default.Close, contentDescription = "Cancel")
                     }
                 },
-                actions = {
-                    TextButton(onClick = {
-                        viewModel.skipStep(InstallationEvent.NavigateToSwitchDevice)
-                    }) { Text("Next") }
-                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.secondaryContainer,
                 ),

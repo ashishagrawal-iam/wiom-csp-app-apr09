@@ -72,11 +72,6 @@ fun HappyCodeScreen(
                         Icon(Icons.Default.Close, contentDescription = "Cancel")
                     }
                 },
-                actions = {
-                    TextButton(onClick = {
-                        viewModel.skipStep(InstallationEvent.NavigateToRating)
-                    }) { Text("Next") }
-                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.secondaryContainer,
                 ),

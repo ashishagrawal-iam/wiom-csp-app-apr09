@@ -10,6 +10,7 @@ import com.wiom.csp.core.model.installation.ConnectionType
 import com.wiom.csp.core.model.installation.DeviceType
 import com.wiom.csp.core.model.installation.InstallationDocumentType
 import com.wiom.csp.core.model.installation.InstallationStepType
+import com.wiom.csp.core.model.installation.RouterPhotoStep
 import com.wiom.csp.core.model.installation.InventoryModel
 import com.wiom.csp.core.model.installation.SpeedTestPhase
 import kotlinx.coroutines.Dispatchers
@@ -18,6 +19,7 @@ import com.wiom.csp.feature.installation.config.RouterConfigOrchestrator
 import com.wiom.csp.feature.installation.ui.InstallationEvent
 import com.wiom.csp.feature.installation.ui.InstallationUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Named
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -50,6 +52,7 @@ class InstallationViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val repository: InstallationRepository,
     private val orchestrator: RouterConfigOrchestrator,
+    @Named("isMock") private val isMock: Boolean,
 ) : ViewModel() {
 
     // Navigation args — non-null; app crashes early if the caller omits them.
@@ -160,7 +163,8 @@ class InstallationViewModel @Inject constructor(
             ).fold(
                 onSuccess = {
                     _uiState.update { it.copy(isSubmitting = false) }
-                    val destination = if (bookingPaid) {
+                    // Mock flavor skips the payment step — no real payment can be made.
+                    val destination = if (bookingPaid || isMock) {
                         InstallationEvent.NavigateToSwitchDevice
                     } else {
                         InstallationEvent.NavigateToPayment
@@ -184,6 +188,8 @@ class InstallationViewModel @Inject constructor(
 
     fun startSwitchOnCountdown() {
         if (countdownJob?.isActive == true || _uiState.value.switchOnReady) return
+        // Mock mode: use a 3-second countdown so the flow advances quickly.
+        if (isMock) _uiState.update { it.copy(switchOnCountdownSeconds = 3) }
         countdownJob = viewModelScope.launch {
             val startFrom = _uiState.value.switchOnCountdownSeconds
             for (remaining in (startFrom - 1) downTo 0) {
@@ -191,7 +197,7 @@ class InstallationViewModel @Inject constructor(
                 _uiState.update { it.copy(switchOnCountdownSeconds = remaining) }
             }
             _uiState.update { it.copy(switchOnReady = true) }
-            Timber.d("SwitchOnDevice: countdown complete for taskId=$taskId")
+            Timber.d("SwitchOnDevice: countdown complete for taskId=$taskId (isMock=$isMock)")
         }
     }
 
@@ -369,6 +375,29 @@ class InstallationViewModel @Inject constructor(
         if (configJob?.isActive == true) return
         if (_uiState.value.isInternetReady) return  // Already done
 
+        // Mock mode: skip WiFi scanning and SSH — succeed immediately after a short delay.
+        if (isMock) {
+            configJob = viewModelScope.launch {
+                _uiState.update {
+                    it.copy(
+                        configPhase = ConfigPhase.SCANNING_WIFI,
+                        configProgressText = "[Mock] Simulating router config…",
+                        configCountdownSeconds = 5,
+                    )
+                }
+                delay(1_000)
+                _uiState.update { it.copy(configPhase = ConfigPhase.CONNECTING_WIFI, configProgressText = "[Mock] Connecting…", configCountdownSeconds = 3) }
+                delay(1_000)
+                _uiState.update { it.copy(configPhase = ConfigPhase.SSH_PING, configProgressText = "[Mock] Verifying internet…", configCountdownSeconds = 1) }
+                delay(500)
+                _uiState.update { it.copy(configPhase = ConfigPhase.SUCCESS, configProgressText = "[Mock] Internet verified.", isInternetReady = true) }
+                Timber.d("[Mock] Orchestrator: instant success for taskId=$taskId")
+                // Do NOT auto-navigate here — the user may still be in the photo-taking
+                // phase. The OrchestratorSuccessContent "Next" button drives navigation.
+            }
+            return
+        }
+
         val model = inventoryModel ?: run {
             Timber.e("launchOrchestratorIfNeeded: inventoryModel is null — cannot run orchestrator")
             _uiState.update { it.copy(configPhase = ConfigPhase.FAILED, configProgressText = "Device not verified.") }
@@ -483,6 +512,39 @@ class InstallationViewModel @Inject constructor(
      *       backend team (replace the Cloudflare CDN URL below).
      */
     private suspend fun runSpeedTest() {
+        // Mock mode: return instant fake readings without hitting any network.
+        if (isMock) {
+            _uiState.update { it.copy(speedTestPhase = SpeedTestPhase.TESTING_DOWNLOAD) }
+            delay(800)
+            _uiState.update { it.copy(downloadSpeedMbps = 48, speedTestPhase = SpeedTestPhase.TESTING_UPLOAD) }
+            delay(600)
+            _uiState.update { it.copy(uploadSpeedMbps = 22, speedTestPhase = SpeedTestPhase.COMPLETE) }
+            delay(500)
+            val state = _uiState.value
+            _uiState.update { it.copy(isSubmitting = true) }
+            repository.closeStep(
+                taskId = taskId,
+                stepType = InstallationStepType.SPEED_TEST,
+                extraData = mapOf(
+                    "speed"        to "48",
+                    "opticalPower" to state.opticalPower.ifBlank { "0" },
+                    "deviceId"     to state.deviceId,
+                ),
+            ).fold(
+                onSuccess = {
+                    _uiState.update { it.copy(isSubmitting = false) }
+                    Timber.d("[Mock] SpeedTest: closeStep success for taskId=$taskId")
+                    _events.emit(InstallationEvent.NavigateToAskCustomerToRate)
+                },
+                onFailure = { e ->
+                    val msg = e.message ?: "Speed test submission failed. Please try again."
+                    _uiState.update { it.copy(isSubmitting = false, speedTestPhase = SpeedTestPhase.FAILED, toastMessage = msg) }
+                    _events.emit(InstallationEvent.ShowError(msg))
+                },
+            )
+            return
+        }
+
         // Phase 1 — Download
         _uiState.update { it.copy(speedTestPhase = SpeedTestPhase.TESTING_DOWNLOAD) }
         val downloadMbps = measureDownloadSpeed()
@@ -701,5 +763,70 @@ class InstallationViewModel @Inject constructor(
 
     fun clearAadhaarBack() {
         _uiState.update { it.copy(aadhaarBackUri = null) }
+    }
+
+    // =========================================================================
+    // Step 5b — Router photos (Device → Three-pin → Wiring)
+    // =========================================================================
+
+    fun onDevicePhotoCapture(file: File) {
+        _uiState.update { it.copy(devicePhotoUri = Uri.fromFile(file)) }
+        viewModelScope.launch {
+            repository.uploadDocument(
+                file = file,
+                documentType = InstallationDocumentType.DEVICE,
+                customerMobile = customerMobile,
+            ).onFailure { Timber.w(it, "Device photo upload failed") }
+        }
+    }
+
+    fun confirmDevicePhoto() {
+        _uiState.update { state ->
+            val next = if (state.threePinUploadEnabled) RouterPhotoStep.THREE_PIN
+                       else RouterPhotoStep.WIRING
+            state.copy(routerPhotoStep = next)
+        }
+    }
+
+    fun onThreePinPhotoCapture(file: File) {
+        _uiState.update { it.copy(threePinPhotoUri = Uri.fromFile(file)) }
+        viewModelScope.launch {
+            repository.uploadDocument(
+                file = file,
+                documentType = InstallationDocumentType.THREE_PIN,
+                customerMobile = customerMobile,
+            ).onFailure { Timber.w(it, "Three-pin photo upload failed") }
+        }
+    }
+
+    fun confirmThreePinPhoto() {
+        _uiState.update { it.copy(routerPhotoStep = RouterPhotoStep.WIRING) }
+    }
+
+    fun onWiringPhotoCapture(file: File) {
+        _uiState.update { it.copy(wiringPhotoUri = Uri.fromFile(file)) }
+        viewModelScope.launch {
+            repository.uploadDocument(
+                file = file,
+                documentType = InstallationDocumentType.WIRING,
+                customerMobile = customerMobile,
+            ).onFailure { Timber.w(it, "Wiring photo upload failed") }
+        }
+    }
+
+    fun confirmWiringPhoto() {
+        _uiState.update { it.copy(routerPhotoStep = RouterPhotoStep.DONE) }
+    }
+
+    fun clearDevicePhoto() {
+        _uiState.update { it.copy(devicePhotoUri = null) }
+    }
+
+    fun clearThreePinPhoto() {
+        _uiState.update { it.copy(threePinPhotoUri = null) }
+    }
+
+    fun clearWiringPhoto() {
+        _uiState.update { it.copy(wiringPhotoUri = null) }
     }
 }

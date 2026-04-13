@@ -104,7 +104,7 @@ fun RouterConfigScreen(
                     }
                 },
                 actions = {
-                    TextButton(onClick = viewModel::skipToConfiguringRouter) { Text("Next") }
+//                    TextButton(onClick = viewModel::skipToConfiguringRouter) { Text("Next") }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.secondaryContainer,

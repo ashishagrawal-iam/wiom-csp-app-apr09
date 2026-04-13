@@ -62,9 +62,9 @@ fun AskCustomerToRateScreen(
                     }
                 },
                 actions = {
-                    TextButton(onClick = {
-                        viewModel.skipStep(InstallationEvent.NavigateToHappyCode)
-                    }) { Text("Next") }
+//                    TextButton(onClick = {
+//                        viewModel.skipStep(InstallationEvent.NavigateToHappyCode)
+//                    }) { Text("Next") }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.secondaryContainer,

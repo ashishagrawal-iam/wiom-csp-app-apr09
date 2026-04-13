@@ -54,6 +54,15 @@ android {
             buildConfigField("String", "BASE_URL", "\"https://csp-gateway-service.i2e1agents.in/\"")
             buildConfigField("String", "ENVIRONMENT", "\"prod\"")
         }
+        create("mock") {
+            dimension = "environment"
+            // Same suffix as staging so the same google-services.json applies.
+            applicationIdSuffix = ".staging"
+            versionNameSuffix = "-mock"
+            // Mock always uses the staging gateway so auth and Firebase work.
+            buildConfigField("String", "BASE_URL", "\"https://csp-gateway-service-qa.i2e1agents.in/\"")
+            buildConfigField("String", "ENVIRONMENT", "\"mock\"")
+        }
     }
 
     buildTypes {

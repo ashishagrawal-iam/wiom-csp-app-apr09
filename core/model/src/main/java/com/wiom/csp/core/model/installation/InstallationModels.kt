@@ -96,6 +96,17 @@ data class InventoryModel(
 )
 
 /**
+ * Sequential photo steps on the Configuring Router screen (Step 5b).
+ * Photos are taken while the orchestrator runs in the background.
+ *
+ * DEVICE    — Router placement photo (always required)
+ * THREE_PIN — Three-pin plug adapter photo (conditional on [threePinUploadEnabled])
+ * WIRING    — Device with wiring connected (always required)
+ * DONE      — All photos captured; show orchestrator progress full-screen
+ */
+enum class RouterPhotoStep { DEVICE, THREE_PIN, WIRING, DONE }
+
+/**
  * Phases of the sequential router-config orchestrator (Step 5b).
  *
  * Rendered on [ConfiguringRouterScreen] to show progress to the agent.

@@ -83,9 +83,9 @@ fun ConfirmCustomerDetailsScreen(
                     }
                 },
                 actions = {
-                    TextButton(onClick = {
-                        viewModel.skipStep(InstallationEvent.NavigateToRouterConfig)
-                    }) { Text("Next") }
+//                    TextButton(onClick = {
+//                        viewModel.skipStep(InstallationEvent.NavigateToRouterConfig)
+//                    }) { Text("Next") }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.secondaryContainer,

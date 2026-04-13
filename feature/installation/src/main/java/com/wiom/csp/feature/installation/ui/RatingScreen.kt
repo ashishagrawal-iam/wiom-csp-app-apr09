@@ -68,11 +68,6 @@ fun RatingScreen(
                         Icon(Icons.Default.Close, contentDescription = "Cancel")
                     }
                 },
-                actions = {
-                    TextButton(onClick = {
-                        viewModel.skipStep(InstallationEvent.NavigateToInstallationComplete)
-                    }) { Text("Next") }
-                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.secondaryContainer,
                 ),

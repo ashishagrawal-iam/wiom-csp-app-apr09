@@ -91,13 +91,6 @@ fun SpeedTestScreen(
                         }
                     }
                 },
-                actions = {
-                    if (uiState.speedTestPhase != SpeedTestPhase.COMPLETE) {
-                        TextButton(onClick = {
-                            viewModel.skipStep(InstallationEvent.NavigateToAskCustomerToRate)
-                        }) { Text("Next") }
-                    }
-                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.secondaryContainer,
                 ),

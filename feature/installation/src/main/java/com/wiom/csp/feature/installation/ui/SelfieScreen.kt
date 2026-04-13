@@ -1,9 +1,14 @@
 package com.wiom.csp.feature.installation.ui
 
 import android.Manifest
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.provider.MediaStore
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.compose.foundation.background
@@ -34,9 +39,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,6 +55,31 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.wiom.csp.feature.installation.viewmodel.InstallationViewModel
 import java.io.File
+
+/**
+ * Camera contract that opens the front (selfie) lens.
+ *
+ * Sends standard extras understood by most OEM camera apps:
+ *   - [MediaStore.EXTRA_OUTPUT]                     → save path
+ *   - "android.intent.extras.CAMERA_FACING"         → 1 = front
+ *   - "android.intent.extras.LENS_FACING_FRONT"     → 1
+ *   - "com.google.assistant.extra.USE_FRONT_CAMERA" → true
+ *
+ * Not all camera apps honour these hints; the fallback is the system
+ * default camera (usually back). Users can still switch to front manually.
+ */
+private object TakeFrontPicture : ActivityResultContract<Uri, Boolean>() {
+    override fun createIntent(context: Context, input: Uri): Intent =
+        Intent(MediaStore.ACTION_IMAGE_CAPTURE).apply {
+            putExtra(MediaStore.EXTRA_OUTPUT, input)
+            putExtra("android.intent.extras.CAMERA_FACING", 1)
+            putExtra("android.intent.extras.LENS_FACING_FRONT", 1)
+            putExtra("com.google.assistant.extra.USE_FRONT_CAMERA", true)
+        }
+
+    override fun parseResult(resultCode: Int, intent: Intent?): Boolean =
+        resultCode == Activity.RESULT_OK
+}
 
 /**
  * Step 1 of the installation flow — Selfie capture.
@@ -93,11 +121,8 @@ fun SelfieScreen(
         )
     }
 
-    // Track whether we have launched the camera at least once.
-    val cameraLaunched = remember { mutableStateOf(false) }
-
     val cameraLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.TakePicture(),
+        contract = TakeFrontPicture,
     ) { success ->
         if (success) {
             viewModel.onSelfieCapture(selfieFile)
@@ -107,24 +132,7 @@ fun SelfieScreen(
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
     ) { granted ->
-        if (granted) {
-            cameraLaunched.value = true
-            cameraLauncher.launch(selfieFileUri)
-        }
-    }
-
-    // Auto-launch camera on first entry — request permission if not yet granted.
-    LaunchedEffect(Unit) {
-        if (!cameraLaunched.value) {
-            val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
-                PackageManager.PERMISSION_GRANTED
-            if (granted) {
-                cameraLaunched.value = true
-                cameraLauncher.launch(selfieFileUri)
-            } else {
-                permissionLauncher.launch(Manifest.permission.CAMERA)
-            }
-        }
+        if (granted) cameraLauncher.launch(selfieFileUri)
     }
 
     Scaffold(
@@ -135,11 +143,6 @@ fun SelfieScreen(
                     IconButton(onClick = onBack) {
                         Icon(Icons.Default.Close, contentDescription = "Cancel")
                     }
-                },
-                actions = {
-                    TextButton(onClick = {
-                        viewModel.skipStep(InstallationEvent.NavigateToAadhaar)
-                    }) { Text("Next") }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.secondaryContainer,
