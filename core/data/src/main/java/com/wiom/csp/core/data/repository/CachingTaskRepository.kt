@@ -64,6 +64,11 @@ class CachingTaskRepository @Inject constructor(
     private val mockDataSource: MockTaskRepository,
 ) : TaskRepository {
 
+    companion object {
+        // Flip to true to skip all network calls and serve mock data (staging / no-backend QA).
+        private const val USE_MOCK = true
+    }
+
     // In-memory detail cache — keyed by task ID.
     // Room stores id/type/state (lightweight). Full TaskDetail lives here.
     // When real API arrives, this becomes rawJson deserialization from Room.
@@ -86,6 +91,10 @@ class CachingTaskRepository @Inject constructor(
     }
 
     override fun getAssuranceData(): Flow<Result<AssuranceData>> = flow {
+        if (USE_MOCK) {
+            mockDataSource.getAssuranceData().collect { emit(it) }
+            return@flow
+        }
         try {
             coroutineScope {
                 val stripJob = async { homeApi.getStrip() }
@@ -128,9 +137,8 @@ class CachingTaskRepository @Inject constructor(
      * Removal tracked in TODO_Backend_Integrations.md — remove once /home/feed is stable.
      */
     suspend fun refreshFromSource() {
-        val feed = fetchFromApi().getOrNull()
-            ?: fetchFeedFromMock()
-            ?: return
+        val feed = if (USE_MOCK) fetchFeedFromMock() else fetchFromApi().getOrNull() ?: fetchFeedFromMock()
+        feed ?: return
 
         // Update in-memory detail cache
         val detailMap = feed.tasks.associateBy { it.id }
