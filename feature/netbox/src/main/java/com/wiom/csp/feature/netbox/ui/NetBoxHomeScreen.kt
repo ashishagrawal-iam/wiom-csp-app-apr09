@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.CircularProgressIndicator
@@ -96,6 +97,7 @@ fun NetBoxHomeScreen(
         onBatchSelect = { navController.navigate(NetBoxRoutes.BATCH_SELECT) },
         onViewInventory = { navController.navigate(NetBoxRoutes.INVENTORY) },
         onDismissToast = { viewModel.dismissToast() },
+        onDebugClick = { navController.navigate(NetBoxRoutes.DEBUG) },
     )
 }
 
@@ -116,6 +118,7 @@ fun NetBoxHomeContent(
     onBatchSelect: () -> Unit,
     onViewInventory: () -> Unit,
     onDismissToast: () -> Unit,
+    onDebugClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -134,6 +137,16 @@ fun NetBoxHomeContent(
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = WiomColors.brandSecondary),
                 actions = {
+                    // Debug entry — staging/debug builds
+                    if (onDebugClick != null) {
+                        IconButton(onClick = onDebugClick) {
+                            Icon(
+                                imageVector = Icons.Filled.BugReport,
+                                contentDescription = "Debug",
+                                tint = WiomColors.textInverse.copy(alpha = 0.7f),
+                            )
+                        }
+                    }
                     // Header action entry: icon + label (§1.6)
                     HeaderActionEntry(onClick = onMenuClick)
                 },

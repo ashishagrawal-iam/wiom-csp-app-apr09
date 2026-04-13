@@ -3,6 +3,9 @@ package com.wiom.csp.feature.netbox.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.wiom.csp.core.common.connectivity.OfflineGuard
+import com.wiom.csp.core.data.repository.MockNetBoxRepository
+import com.wiom.csp.core.data.repository.NetBoxDebugConfig
+import com.wiom.csp.core.data.repository.NetBoxDebugEvent
 import com.wiom.csp.core.data.repository.NetBoxRepository
 import com.wiom.csp.core.model.netbox.NetBoxDevice
 import com.wiom.csp.feature.netbox.ui.AcceptReturnState
@@ -32,6 +35,7 @@ import javax.inject.Inject
 class NetBoxViewModel @Inject constructor(
     private val repository: NetBoxRepository,
     private val offlineGuard: OfflineGuard,
+    private val mockNetBoxRepository: MockNetBoxRepository,
 ) : ViewModel() {
 
     // Surface 1: NetBox Home (Action Window)
@@ -405,6 +409,20 @@ class NetBoxViewModel @Inject constructor(
     private fun updateHomeSuccess(transform: (NetBoxHomeUiState.Success) -> NetBoxHomeUiState.Success) {
         _homeState.update { current ->
             if (current is NetBoxHomeUiState.Success) transform(current) else current
+        }
+    }
+
+    // --- Debug panel support ---
+
+    fun applyNetBoxDebugConfig(config: NetBoxDebugConfig) {
+        viewModelScope.launch {
+            mockNetBoxRepository.debugOverride(config)
+        }
+    }
+
+    fun triggerNetBoxDebugEvent(event: NetBoxDebugEvent) {
+        viewModelScope.launch {
+            mockNetBoxRepository.triggerEvent(event)
         }
     }
 }
