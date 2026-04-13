@@ -159,7 +159,6 @@ fun HomeScreen(
                                             TaskCard(
                                                 card = card,
                                                 onCardBodyClick = viewModel::onCardBodyClick,
-                                                onCtaClick = viewModel::onCtaTapped,
                                                 onAutoDismiss = { task -> viewModel.onCardAutoDismiss(task.id) },
                                             )
                                         }

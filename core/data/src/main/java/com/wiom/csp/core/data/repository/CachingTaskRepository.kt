@@ -44,6 +44,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import timber.log.Timber
 import javax.inject.Inject
@@ -62,6 +63,7 @@ class CachingTaskRepository @Inject constructor(
     private val taskDao: TaskDao,
     private val homeApi: HomeApiService,
     private val profileSource: CspProfileSource,
+    private val mockDataSource: MockTaskRepository,
 ) : TaskRepository {
 
     // In-memory detail cache — keyed by task ID.
@@ -115,10 +117,15 @@ class CachingTaskRepository @Inject constructor(
     /**
      * Refresh from GET /home/feed.
      * Writes to Room + updates detail cache → Room Flow emits → UI auto-updates.
+     *
+     * Dev scaffold: on API failure, falls back to MockTaskRepository so the home screen
+     * stays usable when QA backend is down. Mirrors the getAssuranceData() pattern.
+     * Removal tracked in TODO_Backend_Integrations.md — remove once /home/feed is stable.
      */
     suspend fun refreshFromSource() {
-        val feedResult = fetchFromApi()
-        val feed = feedResult.getOrNull() ?: return
+        val feed = fetchFromApi().getOrNull()
+            ?: fetchFeedFromMock()
+            ?: return
 
         // Update in-memory detail cache
         val detailMap = feed.tasks.associateBy { it.id }
@@ -189,6 +196,16 @@ class CachingTaskRepository @Inject constructor(
         } catch (e: Exception) {
             Timber.e(e, "GET /home/feed failed")
             Result.failure(e)
+        }
+    }
+
+    private suspend fun fetchFeedFromMock(): TaskFeedData? {
+        Timber.w("Feed API failed — falling back to mock")
+        return try {
+            mockDataSource.getTaskFeed().first().getOrNull()
+        } catch (e: Exception) {
+            Timber.e(e, "Mock feed fallback also failed")
+            null
         }
     }
 }
