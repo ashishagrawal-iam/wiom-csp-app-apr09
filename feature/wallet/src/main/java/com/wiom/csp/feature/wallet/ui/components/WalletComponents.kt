@@ -292,7 +292,7 @@ fun CashStatusPill(status: CashStatus, label: String) {
             modifier = Modifier.size(12.dp),
         )
         Spacer(Modifier.width(WiomSpacing.xxs))
-        Text(text = label, style = WiomTextStyle.chipLabel, color = textColor)
+        Text(text = WiomLabels.get(label), style = WiomTextStyle.chipLabel, color = textColor)
     }
 }
 
