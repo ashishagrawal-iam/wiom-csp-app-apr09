@@ -15,4 +15,7 @@ object AppRoutes {
 
     // Auth routes — handled by feature:auth module's authNavGraph()
     const val AUTH_GRAPH = "auth_graph"
+
+    // Recharge routes
+    const val RECHARGE_GRAPH = "recharge_graph"
 }

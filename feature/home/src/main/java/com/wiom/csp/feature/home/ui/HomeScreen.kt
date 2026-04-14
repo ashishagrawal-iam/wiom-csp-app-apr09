@@ -177,7 +177,16 @@ fun HomeScreen(
                                             Spacer(Modifier.height(WiomElevation.interCardGap))
                                             BatchBlockCard(
                                                 batch = batch,
-                                                onItemCtaClick = { /* Connected in later phases */ },
+                                                onItemCtaClick = { item ->
+                                                    if (item.ctaAction == "COLLECT_RECHARGE") {
+                                                        navController?.navigate(com.wiom.csp.core.common.navigation.AppRoutes.RECHARGE_GRAPH)
+                                                    }
+                                                },
+                                                onCardClick = { clickedBatch ->
+                                                    if (clickedBatch.batchType == "RECHARGE") {
+                                                        navController?.navigate(com.wiom.csp.core.common.navigation.AppRoutes.RECHARGE_GRAPH)
+                                                    }
+                                                },
                                             )
                                         }
                                         // Incident block cards (§5)

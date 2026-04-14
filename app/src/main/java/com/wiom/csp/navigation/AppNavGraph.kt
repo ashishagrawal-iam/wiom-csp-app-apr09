@@ -33,6 +33,7 @@ import com.wiom.csp.feature.policies.navigation.policiesNavGraph
 import com.wiom.csp.feature.settings.navigation.settingsNavGraph
 import com.wiom.csp.feature.sla.navigation.slaNavGraph
 import com.wiom.csp.feature.support.navigation.supportNavGraph
+import com.wiom.csp.feature.recharge.navigation.rechargeNavGraph
 import com.wiom.csp.feature.wallet.navigation.walletNavGraph
 
 @Composable
@@ -203,6 +204,9 @@ fun AppNavGraph(
                 }
             },
         )
+
+        // Recharge module — standard recharge flow
+        rechargeNavGraph(navController)
 
         // Wallet module (8 screens) — drawer entry
         walletNavGraph(navController)

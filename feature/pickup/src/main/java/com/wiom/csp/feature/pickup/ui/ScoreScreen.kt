@@ -54,6 +54,7 @@ fun ScoreScreen(
                     onClick = onComplete,
                     modifier = Modifier
                         .fillMaxWidth()
+                        .navigationBarsPadding()
                         .padding(horizontal = WiomSpacing.xl, vertical = WiomSpacing.md)
                         .height(WiomComponent.ctaHeight),
                     shape = RoundedCornerShape(WiomRadius.cta),
