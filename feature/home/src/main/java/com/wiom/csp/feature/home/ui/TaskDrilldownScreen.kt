@@ -29,6 +29,7 @@ import com.wiom.csp.feature.home.ui.drilldowns.install.ExecutorData
 import com.wiom.csp.feature.home.ui.drilldowns.install.InstallDrilldownContent
 import com.wiom.csp.feature.home.ui.drilldowns.install.SlotProposalSheet
 import com.wiom.csp.feature.home.ui.drilldowns.restore.DiagnoseFaultSheet
+import com.wiom.csp.feature.home.ui.drilldowns.pickup.PickupDrilldownContent
 import com.wiom.csp.feature.home.ui.drilldowns.restore.RestoreDrilldownContent
 import com.wiom.csp.feature.home.ui.drilldowns.restore.RestoreExecutorData
 import com.wiom.csp.feature.home.ui.drilldowns.restore.RestoreExecutorSheet
@@ -47,6 +48,7 @@ fun TaskDrilldownScreen(
     onRestoreProofAction: (String, com.wiom.csp.core.model.ProofStepInfo) -> Unit = { _, _ -> },
     onRestoreResolve: (String) -> Unit = {},
     onRestoreDebugClick: (() -> Unit)? = null,
+    onStartPickup: (taskId: String) -> Unit = {},
 ) {
     val typeLabel = when (task.taskType) {
         "INSTALL" -> WiomLabels.get("drilldown.title.install")
@@ -103,6 +105,14 @@ fun TaskDrilldownScreen(
                         },
                         onCallClick = { toastMessage = WiomLabels.get("toast.call_connecting") },
                         onExitClick = { showExitSheet = true },
+                    )
+                }
+                "NETBOX" -> {
+                    PickupDrilldownContent(
+                        task = task,
+                        onBackClick = onBack,
+                        onStartPickup = { onStartPickup(task.id) },
+                        onCallClick = { toastMessage = WiomLabels.get("toast.call_connecting") },
                     )
                 }
                 "RESTORE" -> {
