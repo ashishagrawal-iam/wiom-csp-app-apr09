@@ -22,6 +22,7 @@ dependencies {
     implementation(project(":core:common"))
     implementation(project(":core:data"))
     implementation(project(":core:model"))
+    implementation(project(":core:logging"))
 
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)

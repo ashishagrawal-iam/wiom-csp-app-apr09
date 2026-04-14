@@ -45,6 +45,8 @@ data class PickupUiState(
     val showScanError: Boolean = false,
     val showTryAgainCta: Boolean = false,
     val showScanFailDialog: Boolean = false,
+    val lastDebugBarcodes: String = "",
+    val lastDebugOcrText: String = "",
 
     // Photo capture
     val frontPhotoUri: Uri? = null,

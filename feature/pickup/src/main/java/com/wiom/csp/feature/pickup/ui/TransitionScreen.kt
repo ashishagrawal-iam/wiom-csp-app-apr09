@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -27,11 +28,11 @@ fun TransitionScreen(
     val state by viewModel.uiState.collectAsState()
     val isSuccess = state.isSuccess
 
-    // 5-second animation
+    // R-S9.1 (v1.1): 5-second animation, then screen waits for explicit user exit.
+    // No auto-navigation — S10 Score has been removed; S9 is now the terminal surface.
     val animProgress = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         animProgress.animateTo(1f, tween(5000, easing = LinearEasing))
-        viewModel.onTransitionComplete()
     }
 
     val progress = animProgress.value
@@ -41,7 +42,7 @@ fun TransitionScreen(
     val circleFadeEnd = 0.3f
     val circleAlpha = if (progress < circleFadeEnd) 1f - (progress / circleFadeEnd) else 0f
 
-    // Content: fade in 30%→100%
+    // Content: fade in 30%→100%  (also drives the bottom CTA opacity in v1.1)
     val contentFadeStart = 0.3f
     val contentAlpha = if (progress > contentFadeStart) (progress - contentFadeStart) / (1f - contentFadeStart) else 0f
 
@@ -49,9 +50,11 @@ fun TransitionScreen(
 
     Scaffold(
         topBar = {
+            // R-S9.2 (v1.1): topBar Row must sit below the Android status bar.
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .statusBarsPadding()
                     .padding(horizontal = WiomSpacing.xs, vertical = WiomSpacing.xs),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
@@ -67,6 +70,32 @@ fun TransitionScreen(
                         .clickable { /* mock help */ }
                         .padding(WiomSpacing.md),
                 )
+            }
+        },
+        bottomBar = {
+            // R-S9.1 (v1.1): "दूसरे काम देखें" CTA — fades in with content.
+            // Disabled until contentAlpha >= 0.5 so users can't tap during the fade.
+            Surface(
+                shadowElevation = 8.dp,
+                color = WiomColors.bgSurface,
+            ) {
+                Button(
+                    onClick = onClose,
+                    enabled = contentAlpha >= 0.5f,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = WiomSpacing.xl, vertical = WiomSpacing.md)
+                        .height(WiomComponent.ctaHeight)
+                        .alpha(contentAlpha),
+                    shape = RoundedCornerShape(WiomRadius.cta),
+                    colors = ButtonDefaults.buttonColors(containerColor = WiomColors.brandPrimary),
+                ) {
+                    Text(
+                        WiomLabels.get("pickup.transition.seeOtherWork"),
+                        style = WiomTextStyle.cta,
+                        color = WiomColors.textOnBrand,
+                    )
+                }
             }
         },
         containerColor = WiomColors.bgSurface,

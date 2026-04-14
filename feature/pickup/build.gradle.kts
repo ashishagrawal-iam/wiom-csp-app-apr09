@@ -37,6 +37,15 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.timber)
 
+    implementation(libs.camerax.core)
+    implementation(libs.camerax.camera2)
+    implementation(libs.camerax.lifecycle)
+    implementation(libs.camerax.view)
+    implementation(libs.mlkit.barcode)
+    implementation(libs.mlkit.text)
+    implementation("com.google.guava:guava:33.4.0-android")
+    implementation("androidx.concurrent:concurrent-futures-ktx:1.2.0")
+
     testImplementation(libs.junit)
     testImplementation(libs.mockk)
     testImplementation(libs.turbine)

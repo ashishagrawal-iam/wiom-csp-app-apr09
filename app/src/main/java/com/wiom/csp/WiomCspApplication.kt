@@ -8,11 +8,16 @@ import android.os.Build
 import com.clevertap.android.sdk.CleverTapAPI
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.wiom.csp.core.common.labels.WiomLabels
+import com.wiom.csp.core.logging.WiomLog
+import com.wiom.csp.core.logging.WiomLogManager
 import dagger.hilt.android.HiltAndroidApp
-import timber.log.Timber
+import javax.inject.Inject
 
 @HiltAndroidApp
 class WiomCspApplication : Application() {
+
+    @Inject
+    lateinit var logManager: WiomLogManager
 
     companion object {
         const val TASK_NOTIFICATION_CHANNEL_ID = "wiom_task_alerts"
@@ -21,8 +26,16 @@ class WiomCspApplication : Application() {
     override fun onCreate() {
         super.onCreate()
 
+        logManager.init(
+            appVersion = BuildConfig.VERSION_NAME,
+            versionCode = BuildConfig.VERSION_CODE,
+            flavor = BuildConfig.FLAVOR,
+            buildType = BuildConfig.BUILD_TYPE,
+        )
+
+        WiomLog.i("App", "WiomCSP starting — ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) ${BuildConfig.FLAVOR}/${BuildConfig.BUILD_TYPE}")
+
         if (BuildConfig.DEBUG) {
-            Timber.plant(Timber.DebugTree())
             CleverTapAPI.setDebugLevel(CleverTapAPI.LogLevel.DEBUG)
         }
 
