@@ -60,6 +60,30 @@ class RechargeViewModel @Inject constructor(
         _uiState.value = current.copy(customers = updated)
     }
 
+    fun toggleSelectAll() {
+        val current = _uiState.value as? RechargeUiState.Loaded ?: return
+        val shouldSelectAll = current.customers.any { !it.isChecked }
+        _uiState.value = current.copy(
+            customers = current.customers.map { it.copy(isChecked = shouldSelectAll) },
+        )
+    }
+
+    val areAllSelected: Boolean
+        get() {
+            val current = _uiState.value
+            return current is RechargeUiState.Loaded &&
+                current.customers.isNotEmpty() &&
+                current.customers.all { it.isChecked }
+        }
+
+    val selectedCount: Int
+        get() {
+            val current = _uiState.value
+            return if (current is RechargeUiState.Loaded) {
+                current.customers.count { it.isChecked }
+            } else 0
+        }
+
     fun onRechargeDoneClicked() {
         val current = _uiState.value as? RechargeUiState.Loaded ?: return
         val selected = current.customers.filter { it.isChecked }

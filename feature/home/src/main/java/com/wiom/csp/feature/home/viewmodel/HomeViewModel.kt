@@ -1,5 +1,6 @@
 package com.wiom.csp.feature.home.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.wiom.csp.core.common.connectivity.ConnectivityObserver
