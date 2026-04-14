@@ -1,0 +1,123 @@
+{
+  "permission.retry": {
+    "hi": "फिर से कोशिश करें",
+    "en": "Try Again"
+  },
+  "permission.open_settings": {
+    "hi": "सेटिंग्स खोलें",
+    "en": "Open Settings"
+  },
+  "permission.education.header": {
+    "hi": "अनुमति आवश्यक है",
+    "en": "Permission Required"
+  },
+  "permission.all_granted": {
+    "hi": "सभी अनुमतियाँ दी गईं",
+    "en": "All permissions granted"
+  },
+
+  "permission.notification.title": {
+    "hi": "सूचना की अनुमति",
+    "en": "Notification Permission"
+  },
+  "permission.notification.desc": {
+    "hi": "नए टास्क और अपडेट की सूचना पाने के लिए नोटिफिकेशन की अनुमति दें। इसके बिना आपको नए टास्क की जानकारी नहीं मिलेगी।",
+    "en": "Allow notifications to receive task assignments and updates. Without this, you won't be notified about new tasks."
+  },
+  "permission.notification.step1": {
+    "hi": "\"सेटिंग्स खोलें\" पर टैप करें",
+    "en": "Tap \"Open Settings\" below"
+  },
+  "permission.notification.step2": {
+    "hi": "\"नोटिफिकेशन\" या \"Notifications\" पर टैप करें",
+    "en": "Tap \"Notifications\""
+  },
+  "permission.notification.step3": {
+    "hi": "\"सूचनाएं दिखाएं\" को चालू करें और वापस आएं",
+    "en": "Turn on \"Show notifications\" and come back"
+  },
+
+  "permission.location.title": {
+    "hi": "लोकेशन की अनुमति",
+    "en": "Location Permission"
+  },
+  "permission.location.desc": {
+    "hi": "इंस्टॉलेशन लोकेशन कैप्चर करने और WiFi स्कैनिंग के लिए लोकेशन की अनुमति ज़रूरी है।",
+    "en": "Location permission is required to capture installation location and for WiFi scanning during router configuration."
+  },
+  "permission.location.step1": {
+    "hi": "\"सेटिंग्स खोलें\" पर टैप करें",
+    "en": "Tap \"Open Settings\" below"
+  },
+  "permission.location.step2": {
+    "hi": "\"Permissions\" या \"अनुमतियाँ\" पर टैप करें",
+    "en": "Tap \"Permissions\""
+  },
+  "permission.location.step3": {
+    "hi": "\"Location\" पर टैप करें और \"Allow all the time\" या \"हमेशा अनुमति दें\" चुनें",
+    "en": "Tap \"Location\" and select \"Allow all the time\" or \"Allow only while using the app\""
+  },
+
+  "permission.battery.title": {
+    "hi": "बैटरी ऑप्टिमाइज़ेशन",
+    "en": "Battery Optimization"
+  },
+  "permission.battery.desc": {
+    "hi": "ऐप को बैकग्राउंड में चलने दें ताकि लोकेशन ट्रैकिंग और नोटिफिकेशन सही से काम करें।",
+    "en": "Allow the app to run in the background so location tracking and notifications work correctly."
+  },
+  "permission.battery.step1": {
+    "hi": "दिखाई गई स्क्रीन पर \"बैटरी ऑप्टिमाइज़ेशन\" खोजें",
+    "en": "Find \"Battery Optimization\" on the screen that opens"
+  },
+  "permission.battery.step2": {
+    "hi": "Wiom CSP ऐप को ढूंढें",
+    "en": "Find the Wiom CSP app"
+  },
+  "permission.battery.step3": {
+    "hi": "\"Don't optimize\" या \"ऑप्टिमाइज़ न करें\" चुनें और वापस आएं",
+    "en": "Select \"Don't optimize\" and come back"
+  },
+
+  "permission.overlay.title": {
+    "hi": "अन्य ऐप्स पर दिखाएं",
+    "en": "Display Over Other Apps"
+  },
+  "permission.overlay.desc": {
+    "hi": "फ़्लोटिंग विजेट और ओवरले दिखाने के लिए इस अनुमति की ज़रूरत है।",
+    "en": "This permission is needed to display floating widgets and overlay UI."
+  },
+  "permission.overlay.step1": {
+    "hi": "\"सेटिंग्स खोलें\" पर टैप करें",
+    "en": "Tap \"Open Settings\" below"
+  },
+  "permission.overlay.step2": {
+    "hi": "Wiom CSP ऐप को ढूंढें",
+    "en": "Find the Wiom CSP app"
+  },
+  "permission.overlay.step3": {
+    "hi": "\"अन्य ऐप्स पर दिखाने दें\" को चालू करें और वापस आएं",
+    "en": "Turn on \"Allow display over other apps\" and come back"
+  },
+
+  "permission.xiaomi.title": {
+    "hi": "Xiaomi अनुमतियाँ",
+    "en": "Xiaomi Permissions"
+  },
+  "permission.xiaomi.desc": {
+    "hi": "Xiaomi फोन पर ऐप को ऑटोस्टार्ट और लॉक स्क्रीन पर दिखाने की अनुमति दें।",
+    "en": "On Xiaomi phones, allow the app to autostart and show on lock screen."
+  },
+  "permission.xiaomi.step1": {
+    "hi": "\"सेटिंग्स खोलें\" पर टैप करें",
+    "en": "Tap \"Open Settings\" below"
+  },
+  "permission.xiaomi.step2": {
+    "hi": "Wiom CSP ऐप को ढूंढें",
+    "en": "Find the Wiom CSP app in the list"
+  },
+  "permission.xiaomi.step3": {
+    "hi": "ऑटोस्टार्ट को चालू करें और वापस आएं",
+    "en": "Turn on Autostart and come back"
+  }
+}
