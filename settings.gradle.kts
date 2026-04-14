@@ -20,6 +20,7 @@ include(
     ":core:data",
     ":core:network",
     ":core:database",
+    ":core:logging",
     ":feature:home",
     ":feature:netbox",
     ":feature:wallet",
