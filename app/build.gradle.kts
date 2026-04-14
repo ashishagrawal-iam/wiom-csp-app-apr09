@@ -85,6 +85,7 @@ dependencies {
     implementation(project(":core:model"))
     implementation(project(":core:data"))
     implementation(project(":core:network"))
+    implementation(project(":core:logging"))
     implementation(libs.clevertap.android.sdk)
     implementation(project(":core:database"))
     implementation(project(":feature:home"))
