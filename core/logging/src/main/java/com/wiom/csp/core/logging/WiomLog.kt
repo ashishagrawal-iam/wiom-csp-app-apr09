@@ -5,33 +5,36 @@ import timber.log.Timber
 /**
  * Central logging API for the Wiom CSP app.
  *
+ * Every tag is prefixed with `Wiom::` so you can filter all app logs in one shot:
+ *   adb logcat | grep "Wiom::"          — all Wiom logs
+ *   adb logcat | grep "Wiom::HomeVM"    — one class
+ *
  * ──────────────────────────────────────────────────────────────────────────────
  * USAGE — class-bound (recommended for ViewModels, Repositories, Services):
  *
  *   private val log = WiomLog.forClass<MyViewModel>()
- *   log.d("Something happened")
- *   log.d("checkout", "Cart updated")  // tag → "MyViewModel::checkout"
+ *   log.d("Something happened")                    // tag → "Wiom::MyViewModel"
+ *   log.d("checkout", "Cart updated")              // tag → "Wiom::MyViewModel::checkout"
  *   log.e("Payment failed", throwable)
  *
  * USAGE — explicit tag (for Composables where `this` is a lambda scope):
  *
- *   val log = WiomLog.logger("HomeScreen")
+ *   val log = WiomLog.logger("HomeScreen")         // tag → "Wiom::HomeScreen"
  *   log.i("Rendered with ${items.size} items")
  *
  * USAGE — static, tag auto-detected from call-site class name:
  *
- *   WiomLog.d("Quick one-liner")
+ *   WiomLog.d("Quick one-liner")                   // tag → "Wiom::CallerClass"
  *   WiomLog.e("Oops", throwable)
  *
  * USAGE — static, explicit tag:
  *
- *   WiomLog.d("SomeTag", "Explicit message")
+ *   WiomLog.d("SomeTag", "Explicit message")       // tag → "Wiom::SomeTag"
  * ──────────────────────────────────────────────────────────────────────────────
- *
- * Tag format: `"ClassName"` or `"ClassName::subTag"` (double-colon separator).
- * The tag column in log files is fixed at 30 chars so entries always align.
  */
 object WiomLog {
+
+    internal const val PREFIX = "Wiom::"
 
     /** Create a logger bound to [T]'s simple class name. */
     inline fun <reified T : Any> forClass(): BoundWiomLog =
@@ -51,26 +54,27 @@ object WiomLog {
         if (t != null) Timber.tag(tag).e(t, message) else Timber.tag(tag).e(message)
     }
 
-    // ── Static helpers — explicit tag ────────────────────────────────────────
+    // ── Static helpers — explicit tag (prefix applied automatically) ─────────
 
-    fun v(tag: String, message: String) = Timber.tag(tag).v(message)
-    fun d(tag: String, message: String) = Timber.tag(tag).d(message)
-    fun i(tag: String, message: String) = Timber.tag(tag).i(message)
-    fun w(tag: String, message: String) = Timber.tag(tag).w(message)
+    fun v(tag: String, message: String) = Timber.tag("$PREFIX$tag").v(message)
+    fun d(tag: String, message: String) = Timber.tag("$PREFIX$tag").d(message)
+    fun i(tag: String, message: String) = Timber.tag("$PREFIX$tag").i(message)
+    fun w(tag: String, message: String) = Timber.tag("$PREFIX$tag").w(message)
     fun e(tag: String, message: String, t: Throwable? = null) {
-        if (t != null) Timber.tag(tag).e(t, message) else Timber.tag(tag).e(message)
+        val prefixed = "$PREFIX$tag"
+        if (t != null) Timber.tag(prefixed).e(t, message) else Timber.tag(prefixed).e(message)
     }
 
     /**
      * Walks the current thread's stacktrace to find the first frame that isn't
      * inside [WiomLog], [BoundWiomLog], [Timber], or [Thread] itself.
-     * Returns the simple class name of that frame (inner class `$` stripped).
-     * Falls back to `"WiomApp"` if the stack is unexpectedly shallow.
+     * Returns `"Wiom::ClassName"` (inner class `$` stripped).
+     * Falls back to `"Wiom::WiomApp"` if the stack is unexpectedly shallow.
      */
     fun autoTag(): String {
         val self = WiomLog::class.java.name
         val bound = BoundWiomLog::class.java.name
-        return Thread.currentThread().stackTrace
+        val name = Thread.currentThread().stackTrace
             .firstOrNull { frame ->
                 !frame.className.startsWith(self) &&
                 !frame.className.startsWith(bound) &&
@@ -81,16 +85,20 @@ object WiomLog {
             ?.substringAfterLast('.')
             ?.substringBefore('$')
             ?: "WiomApp"
+        return "$PREFIX$name"
     }
 }
 
 /**
- * A logger pre-bound to [baseTag].
+ * A logger pre-bound to `Wiom::[rawTag]`.
  *
- * Calling `log.d("subTag", "msg")` emits tag `"baseTag::subTag"` so log-file
- * searches can narrow to a specific flow without losing the owning class context.
+ * Calling `log.d("subTag", "msg")` emits tag `"Wiom::ClassName::subTag"` so
+ * log-file searches can narrow to a specific flow without losing the owning
+ * class context.
  */
-class BoundWiomLog(private val baseTag: String) {
+class BoundWiomLog(rawTag: String) {
+
+    private val baseTag = "${WiomLog.PREFIX}$rawTag"
 
     // ── Verbose ───────────────────────────────────────────────────────────────
     fun v(message: String) = Timber.tag(baseTag).v(message)

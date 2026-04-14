@@ -32,10 +32,15 @@ internal class WiomFileTree(
 
     override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
         val level = WiomLogLevel.fromAndroidPriority(priority) ?: return
+        // Ensure every file entry carries the prefix — even bare Timber.e() calls
+        // that didn't go through WiomLog still land here with their raw tag.
+        val effectiveTag = tag?.let {
+            if (it.startsWith(WiomLog.PREFIX)) it else "${WiomLog.PREFIX}$it"
+        } ?: "${WiomLog.PREFIX}???"
         val entry = WiomLogEntry(
             timestampMs = System.currentTimeMillis(),
             level = level,
-            tag = tag ?: "???",
+            tag = effectiveTag,
             message = message,
             throwable = t,
             cspId = cspId,
