@@ -26,7 +26,7 @@ import java.util.Locale
  */
 internal object WiomLogFormatter {
 
-    private val timeFormat = SimpleDateFormat("HH:mm:ss.SSS", Locale.US)
+    private val timeFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US)
     private val sessionDateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss z", Locale.US)
     private const val TAG_COLUMN_WIDTH = 30
     private const val DIVIDER = "════════════════════════════════════════════════════════════════════════════════"

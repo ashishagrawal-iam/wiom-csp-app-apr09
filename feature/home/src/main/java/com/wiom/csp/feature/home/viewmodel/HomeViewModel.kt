@@ -12,6 +12,7 @@ import com.wiom.csp.core.model.BannerData
 import com.wiom.csp.core.model.BannerSeverity
 import com.wiom.csp.core.model.TaskDetail
 import com.wiom.csp.feature.home.ui.HomeUiState
+import com.wiom.csp.core.logging.WiomLog
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,7 +22,6 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import android.util.Log
 import javax.inject.Inject
 
 @HiltViewModel
@@ -30,6 +30,8 @@ class HomeViewModel @Inject constructor(
     private val connectivity: ConnectivityObserver,
     private val offlineGuard: OfflineGuard,
 ) : ViewModel() {
+
+    private val log = WiomLog.forClass<HomeViewModel>()
 
     private val _uiState = MutableStateFlow<HomeUiState>(HomeUiState.Loading)
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
@@ -49,6 +51,7 @@ class HomeViewModel @Inject constructor(
     }
 
     init {
+        log.d("init", "HomeViewModel created")
         loadAssuranceData()
         observeCache()
         observeConnectivity()
@@ -63,6 +66,7 @@ class HomeViewModel @Inject constructor(
      */
     private fun observeConnectivity() {
         connectivity.isOnline.onEach { online ->
+            log.i("connectivity", if (online) "online" else "offline — injecting banner")
             updateSuccess { state ->
                 if (!online) {
                     state.copy(
@@ -101,6 +105,7 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             repository.getAssuranceData().collect { result ->
                 result.onSuccess { data ->
+                    log.d("assurance", "loaded — chips=${data.chips.size}")
                     cachedAssurance = data
                     // Apply immediately if state is already Success
                     updateSuccess { state ->
@@ -112,7 +117,7 @@ class HomeViewModel @Inject constructor(
                             exposureData = data.exposureData,
                         )
                     }
-                }
+                }.onFailure { log.e("assurance", "load failed", it) }
             }
         }
     }
@@ -126,6 +131,7 @@ class HomeViewModel @Inject constructor(
             repository.getTaskFeed().collect { result ->
                 result.fold(
                     onSuccess = { feed ->
+                        log.d("feed", "cache emit — tasks=${feed.tasks.size} batches=${feed.batches.size} incidents=${feed.incidents.size}")
                         val existing = _uiState.value as? HomeUiState.Success
                         val assurance = cachedAssurance
                         _uiState.value = HomeUiState.Success(
@@ -171,12 +177,14 @@ class HomeViewModel @Inject constructor(
     private fun refreshOnOpen() {
         if (initialLoadDone) return // Don't overwrite local morphs with mock data
         viewModelScope.launch {
+            log.d("refresh", "starting cold-start refresh")
             _isRefreshing.value = true
             try {
                 cachingRepo.refreshFromSource()
                 initialLoadDone = true
+                log.d("refresh", "cold-start refresh complete")
             } catch (e: Exception) {
-                Log.e("HomeViewModel", "Background refresh failed — showing cached data", e)
+                log.e("refresh", "background refresh failed — showing cached data", e)
             } finally {
                 _isRefreshing.value = false
             }
@@ -295,6 +303,7 @@ class HomeViewModel @Inject constructor(
     val selectedTask: StateFlow<TaskDetail?> = _selectedTask.asStateFlow()
 
     fun onCardBodyClick(card: TaskDetail) {
+        log.d("drilldown", "opened task=${card.id} state=${card.currentState}")
         _selectedTask.value = card
         // No updateCount reset here — CSP needs to see timeline highlights inside.
         // Acknowledgement happens on exit (onDismissTaskDrilldown).
@@ -311,6 +320,7 @@ class HomeViewModel @Inject constructor(
             val currentState = (_uiState.value as? HomeUiState.Success)
                 ?.tasks?.find { it.id == task.id }?.currentState
             if (currentState in listOf("RESOLVED", "RECLASSIFIED")) {
+                log.d("drilldown", "removing terminal task=${task.id} state=$currentState")
                 removeCard(task.id)
             }
         }

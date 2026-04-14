@@ -8,6 +8,7 @@ import android.os.Build
 import com.clevertap.android.sdk.CleverTapAPI
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.wiom.csp.core.common.labels.WiomLabels
+import com.wiom.csp.core.logging.WiomLog
 import com.wiom.csp.core.logging.WiomLogManager
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
@@ -31,6 +32,8 @@ class WiomCspApplication : Application() {
             flavor = BuildConfig.FLAVOR,
             buildType = BuildConfig.BUILD_TYPE,
         )
+
+        WiomLog.i("App", "WiomCSP starting — ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) ${BuildConfig.FLAVOR}/${BuildConfig.BUILD_TYPE}")
 
         if (BuildConfig.DEBUG) {
             CleverTapAPI.setDebugLevel(CleverTapAPI.LogLevel.DEBUG)
