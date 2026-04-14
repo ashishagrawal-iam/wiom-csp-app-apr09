@@ -52,6 +52,7 @@ fun PhotoCaptureScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .statusBarsPadding()
+                    .navigationBarsPadding()
                     .padding(WiomSpacing.md),
             ) {
                 Spacer(Modifier.height(WiomSpacing.xl))
