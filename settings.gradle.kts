@@ -30,4 +30,5 @@ include(
     ":feature:settings",
     ":feature:policies",
     ":feature:support",
+    ":feature:pickup",
 )

@@ -114,6 +114,7 @@ dependencies {
     implementation(project(":feature:policies"))
     implementation(project(":feature:support"))
     implementation(project(":feature:installation"))
+    implementation(project(":feature:pickup"))
 
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)

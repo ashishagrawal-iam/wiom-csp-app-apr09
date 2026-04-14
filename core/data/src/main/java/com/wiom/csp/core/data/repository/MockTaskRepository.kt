@@ -659,7 +659,7 @@ class MockTaskRepository @Inject constructor() : TaskRepository {
                 TimelineEventInfo("10 Apr, 2:10 PM", "\u0928\u092F\u093E restore task \u092E\u093F\u0932\u093E"),
             ),
         ),
-        // 3) NetBox — passive card (no CTA, drilldown available)
+        // 3) NetBox Pickup — PICKUP_OVERDUE → DRILLDOWN_REQUIRED CTA
         TaskDetail(
             id = "NBX-301",
             taskType = "NETBOX",
@@ -672,8 +672,16 @@ class MockTaskRepository @Inject constructor() : TaskRepository {
             accent = "negative",
             updateCount = 1,
             lastUpdateTime = "12:00 PM",
-            isPassive = true,
+            executionMode = ExecutionMode.DRILLDOWN_REQUIRED,
+            ctaLabelKey = "pickup.cta.resolve",
+            ctaLabelDisplay = "Resolve",
+            ctaAction = "START_PICKUP",
+            isPassive = false,
             drilldownAvailable = true,
+            customerPhone = "99XX XXX 789",
+            maskedCallAvailable = true,
+            serviceAddress = "H.No. 45, Sector 7, Gurugram",
+            deadlineDisplay = "\u0915\u0932",
             timeline = listOf(
                 TimelineEventInfo("10 Apr, 12:00 PM", "\u0928\u0947\u091F\u092C\u0949\u0915\u094D\u0938 \u092A\u093F\u0915\u0905\u092A \u0938\u092E\u092F \u092C\u0940\u0924\u093E"),
             ),
