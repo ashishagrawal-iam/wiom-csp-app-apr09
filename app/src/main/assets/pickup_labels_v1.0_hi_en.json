@@ -12,15 +12,15 @@
     "en": "Start Pickup"
   },
   "pickup.cta.resolve": {
-    "hi": "Resolve",
-    "en": "Resolve"
+    "hi": "टिकट रिज़ॉल्व करें",
+    "en": "Resolve Ticket"
   },
   "pickup.cta.sendToTeam": {
     "hi": "टीम को भेजें",
     "en": "Send to Team"
   },
   "pickup.cta.customerRecharge": {
-    "hi": "Customer wants to recharge",
+    "hi": "कस्टमर को रिचार्ज करना है",
     "en": "Customer wants to recharge"
   },
   "pickup.confirm.title": {
@@ -226,6 +226,10 @@
   "pickup.transition.failure": {
     "hi": "डिवाइस पिकअप असफल",
     "en": "Device pickup failed"
+  },
+  "pickup.transition.seeOtherWork": {
+    "hi": "दूसरे काम देखें",
+    "en": "See other work"
   },
   "pickup.score.successTitle": {
     "hi": "डिवाइस पिकअप सफल",
