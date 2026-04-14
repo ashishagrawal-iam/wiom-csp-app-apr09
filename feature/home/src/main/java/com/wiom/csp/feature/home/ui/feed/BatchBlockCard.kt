@@ -47,6 +47,7 @@ import com.wiom.csp.core.model.BatchItemData
 fun BatchBlockCard(
     batch: BatchBlockData,
     onItemCtaClick: (BatchItemData) -> Unit,
+    onCardClick: (BatchBlockData) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -54,7 +55,8 @@ fun BatchBlockCard(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = WiomSpacing.lg),
+            .padding(horizontal = WiomSpacing.lg)
+            .clickable { onCardClick(batch) },
         color = WiomColors.bgSurface,
         shape = RoundedCornerShape(WiomRadius.card),
         border = BorderStroke(1.dp, WiomColors.strokePrimary),

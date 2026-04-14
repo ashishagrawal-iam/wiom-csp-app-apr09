@@ -32,4 +32,5 @@ include(
     ":feature:policies",
     ":feature:support",
     ":feature:pickup",
+    ":feature:recharge",
 )
