@@ -1,0 +1,286 @@
+{
+  "pickup.title": {
+    "hi": "डिवाइस पिकअप",
+    "en": "Device Pickup"
+  },
+  "pickup.drilldown.title": {
+    "hi": "राउटर पिकअप",
+    "en": "Router Pickup"
+  },
+  "pickup.cta.startPickup": {
+    "hi": "पिकअप शुरू करें",
+    "en": "Start Pickup"
+  },
+  "pickup.cta.resolve": {
+    "hi": "Resolve",
+    "en": "Resolve"
+  },
+  "pickup.cta.sendToTeam": {
+    "hi": "टीम को भेजें",
+    "en": "Send to Team"
+  },
+  "pickup.cta.customerRecharge": {
+    "hi": "Customer wants to recharge",
+    "en": "Customer wants to recharge"
+  },
+  "pickup.confirm.title": {
+    "hi": "क्या आपने डिवाइस पिकअप किया?",
+    "en": "Did you pick up the device?"
+  },
+  "pickup.confirm.yes": {
+    "hi": "हाँ",
+    "en": "Yes"
+  },
+  "pickup.confirm.no": {
+    "hi": "नहीं",
+    "en": "No"
+  },
+  "pickup.whatHappened.title": {
+    "hi": "क्या हुआ?",
+    "en": "What happened?"
+  },
+  "pickup.whatHappened.stillWorking": {
+    "hi": "अभी भी टिकट पर काम कर रहे हैं",
+    "en": "Still working on the ticket"
+  },
+  "pickup.whatHappened.couldNotPick": {
+    "hi": "डिवाइस पिकअप नहीं हो सका",
+    "en": "Could not pick the device"
+  },
+  "pickup.whatHappened.whyNotPicked": {
+    "hi": "डिवाइस पिकअप क्यों नहीं हो सका?",
+    "en": "Why couldn't you pick up the device?"
+  },
+  "pickup.whatHappened.reasonRequired": {
+    "hi": "कृपया कारण बताएं",
+    "en": "Please fill this field"
+  },
+  "pickup.whatHappened.reasonLabel": {
+    "hi": "कारण",
+    "en": "Reason"
+  },
+  "pickup.scan.placeDevice": {
+    "hi": "डिवाइस ID को स्कैनर में रखें",
+    "en": "Place device ID in scanner"
+  },
+  "pickup.scan.verifying": {
+    "hi": "डिवाइस ID सत्यापित कर रहे हैं...",
+    "en": "Verifying device ID..."
+  },
+  "pickup.scan.startScanning": {
+    "hi": "स्कैनिंग शुरू करें",
+    "en": "Start Scanning"
+  },
+  "pickup.scan.tryAgain": {
+    "hi": "फिर से कोशिश करें",
+    "en": "Try Again"
+  },
+  "pickup.scan.incorrectId": {
+    "hi": "गलत डिवाइस ID",
+    "en": "Incorrect device ID"
+  },
+  "pickup.scan.failTitle": {
+    "hi": "डिवाइस ID स्कैन नहीं हो सका",
+    "en": "Device ID couldn't be scanned"
+  },
+  "pickup.scan.scanAgain": {
+    "hi": "फिर से स्कैन करें",
+    "en": "Scan Again"
+  },
+  "pickup.scan.needMoreHelp": {
+    "hi": "और मदद चाहिए",
+    "en": "Need More Help"
+  },
+  "pickup.scan.ensureDevice": {
+    "hi": "सुनिश्चित करें कि डिवाइस {deviceId} स्कैन हो रहा है",
+    "en": "Make sure device {deviceId} is being scanned"
+  },
+  "pickup.photo.frontTitle": {
+    "hi": "डिवाइस ID और QR की फ़ोटो लें ताकि सत्यापन में मदद मिले",
+    "en": "Take photo of Device ID and QR to help with verification"
+  },
+  "pickup.photo.backTitle": {
+    "hi": "अब डिवाइस के पीछे से MAC ID फ़ोटो लें",
+    "en": "Now take MAC ID photo from the back of the device"
+  },
+  "pickup.photo.takeFrontPhoto": {
+    "hi": "डिवाइस की साफ़ फ़ोटो लें",
+    "en": "Take clear photo of device"
+  },
+  "pickup.photo.takeMacPhoto": {
+    "hi": "MAC ID फ़ोटो लें",
+    "en": "Take MAC ID photo"
+  },
+  "pickup.photo.correctFront": {
+    "hi": "पूरा डिवाइस ID और QR साफ़ दिखाएं",
+    "en": "Show full device ID and QR clearly"
+  },
+  "pickup.photo.wrongFront": {
+    "hi": "लेबल को धुंधला या काटें नहीं",
+    "en": "Do not blur or cut the label"
+  },
+  "pickup.photo.correctBack": {
+    "hi": "MAC ID पूरी तरह दिखनी चाहिए",
+    "en": "MAC ID must be fully visible"
+  },
+  "pickup.photo.wrongBack": {
+    "hi": "धुंधली या अधूरी MAC काम नहीं करेगी",
+    "en": "Blurry or incomplete MAC will not work"
+  },
+  "pickup.camera.frontInstruction": {
+    "hi": "डिवाइस को फ्रेम में रखें और पूरा डिवाइस ID दिखाएं",
+    "en": "Keep the device in frame and show the full device ID"
+  },
+  "pickup.camera.backInstruction": {
+    "hi": "पूरा MAC ID दिखना चाहिए",
+    "en": "Ensure full MAC ID is visible"
+  },
+  "pickup.camera.isPhotoOk": {
+    "hi": "क्या फ़ोटो ठीक है?",
+    "en": "Is the photo okay?"
+  },
+  "pickup.camera.frontCheck": {
+    "hi": "सुनिश्चित करें कि डिवाइस ID और QR साफ़ दिखाई दे रहे हैं",
+    "en": "Make sure the device ID and QR are clearly visible"
+  },
+  "pickup.camera.backCheck": {
+    "hi": "जांचें कि MAC ID पढ़ने योग्य और पूरी तरह से कैप्चर हुई है",
+    "en": "Check if the MAC ID is readable and fully captured"
+  },
+  "pickup.camera.submitPhoto": {
+    "hi": "फ़ोटो सबमिट करें",
+    "en": "Submit photo"
+  },
+  "pickup.camera.closeConfirm": {
+    "hi": "बिना सबमिट किए बंद करें?",
+    "en": "Close without submitting?"
+  },
+  "pickup.camera.workAgain": {
+    "hi": "आपको फिर से काम करना होगा",
+    "en": "You'll have to work again"
+  },
+  "pickup.camera.continueWorking": {
+    "hi": "काम जारी रखें",
+    "en": "Continue Working"
+  },
+  "pickup.verification.pendingTitle": {
+    "hi": "सत्यापन में कुछ समय लग सकता है",
+    "en": "Verification can take some time"
+  },
+  "pickup.verification.beMindful": {
+    "hi": "ध्यान दें",
+    "en": "Be mindful"
+  },
+  "pickup.verification.bonusWarning": {
+    "hi": "सही डिवाइस पिकअप न करने पर डिवाइस बोनस में कमी हो सकती है",
+    "en": "Inability to pickup the correct device can result in loss of device bonus"
+  },
+  "pickup.verification.checkOtherWork": {
+    "hi": "दूसरे काम देखें",
+    "en": "Check other work"
+  },
+  "pickup.verification.help": {
+    "hi": "Help",
+    "en": "Help"
+  },
+  "pickup.verification.rejectedTitle1": {
+    "hi": "हम फ़ोटो से डिवाइस की पहचान नहीं कर सके",
+    "en": "We couldn't identify device from photo"
+  },
+  "pickup.verification.rejectedTitle2": {
+    "hi": "डिवाइस फिर से सत्यापित नहीं हो सका",
+    "en": "Device couldn't be verified again"
+  },
+  "pickup.verification.attentionRequired": {
+    "hi": "ध्यान दें",
+    "en": "Attention Required"
+  },
+  "pickup.verification.pickupUnsuccessful": {
+    "hi": "पिकअप असफल",
+    "en": "Pickup Unsuccessful"
+  },
+  "pickup.verification.followInstructions": {
+    "hi": "अगली स्क्रीन पर सही फ़ोटो का उदाहरण है, निर्देशों का सही ढंग से पालन करें",
+    "en": "Next screen has correct photo example. Follow instructions properly"
+  },
+  "pickup.verification.cantUpload": {
+    "hi": "नई फ़ोटो अपलोड नहीं कर सकते",
+    "en": "Can't upload new photo"
+  },
+  "pickup.verification.viewRetake": {
+    "hi": "देखें और फिर से फ़ोटो लें",
+    "en": "View & Retake Photo"
+  },
+  "pickup.verification.changeMember": {
+    "hi": "टीम सदस्य बदलें",
+    "en": "Change team member"
+  },
+  "pickup.verification.talkToWiom": {
+    "hi": "Wiom से बात करें",
+    "en": "Talk to Wiom"
+  },
+  "pickup.transition.success": {
+    "hi": "डिवाइस पिकअप हो गया!",
+    "en": "Device pickup done!"
+  },
+  "pickup.transition.failure": {
+    "hi": "डिवाइस पिकअप असफल",
+    "en": "Device pickup failed"
+  },
+  "pickup.score.successTitle": {
+    "hi": "डिवाइस पिकअप सफल",
+    "en": "Device pickup success"
+  },
+  "pickup.score.failureTitle": {
+    "hi": "डिवाइस पिकअप असफल",
+    "en": "Device pickup failure"
+  },
+  "pickup.score.totalBalls": {
+    "hi": "Total Balls",
+    "en": "Total Balls"
+  },
+  "pickup.score.totalRuns": {
+    "hi": "Total Runs",
+    "en": "Total Runs"
+  },
+  "pickup.score.strikeRate": {
+    "hi": "Strike Rate",
+    "en": "Strike Rate"
+  },
+  "pickup.score.catchRateInfo": {
+    "hi": "डिवाइस कैच रेट 90 से ज्यादा होना चाहिए",
+    "en": "To get the device, catch rate should be more than 90"
+  },
+  "pickup.score.seeOtherWork": {
+    "hi": "दूसरे काम देखें",
+    "en": "See other work"
+  },
+  "pickup.comments": {
+    "hi": "Comments",
+    "en": "Comments"
+  },
+  "pickup.comments.placeholder": {
+    "hi": "अपना संदेश लिखें...",
+    "en": "Type your message..."
+  },
+  "pickup.details.moreInfo": {
+    "hi": "और देखें",
+    "en": "View more"
+  },
+  "pickup.details.lessInfo": {
+    "hi": "कम देखें",
+    "en": "View less"
+  },
+  "pickup.timer.pickupBefore": {
+    "hi": "इस समय तक डिवाइस पिकअप करें",
+    "en": "Pick up device before this time"
+  },
+  "pickup.submit": {
+    "hi": "सबमिट",
+    "en": "Submit"
+  },
+  "drilldown.title.pickup": {
+    "hi": "राउटर पिकअप",
+    "en": "Router Pickup"
+  }
+}

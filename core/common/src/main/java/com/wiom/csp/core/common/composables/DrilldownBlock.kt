@@ -23,6 +23,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import com.wiom.csp.core.common.theme.WiomColors
 import com.wiom.csp.core.common.theme.WiomSpacing
@@ -46,6 +48,8 @@ fun DrilldownBlock(
     stateIcon: (@Composable () -> Unit)? = null,
     expanded: Boolean,
     onToggle: () -> Unit,
+    titleStyle: TextStyle = WiomTextStyle.batchCount,
+    titleColor: Color = WiomColors.textPrimary,
     content: @Composable () -> Unit,
 ) {
     // 180° rotation animation when toggling expand/collapse
@@ -70,8 +74,8 @@ fun DrilldownBlock(
         ) {
             Text(
                 text = title,
-                style = WiomTextStyle.batchCount,
-                color = WiomColors.textPrimary,
+                style = titleStyle,
+                color = titleColor,
                 modifier = Modifier.weight(1f),
             )
             if (stateIcon != null) {

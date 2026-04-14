@@ -17,14 +17,20 @@ data class TaskDetail(
     val locality: String = "",
     val reasonTimerDisplay: String,
     val timerState: TimerState = TimerState.NORMAL,
+    val accent: String = "default",   // Server-sent: default/warning/negative → accent border [SC INV-HF-08]
     val updateCount: Int = 0,         // Badge — state transitions since last opened
     val lastUpdateTime: String = "",   // Timestamp of last state change (e.g. "2:30 PM")
     val executorName: String? = null,  // For delegation context in Line 2
 
-    // === Drilldown-level fields (rendered by drilldown screen) ===
-    // Note: executionMode + ctaLabelKey are drilldown-internal only. NOT rendered on card.
+    // === CTA fields (card-level, from server) ===
     val executionMode: ExecutionMode = ExecutionMode.DRILLDOWN_REQUIRED,
     val ctaLabelKey: String? = null,
+    val ctaLabelDisplay: String? = null,  // Pre-resolved CTA label text (server-sent)
+    val ctaAction: String? = null,        // Action name: START_WORK, PROPOSE_SLOT, etc.
+    val isPassive: Boolean = false,       // true → no CTA button; body tap → drilldown [SC INV-HF-13]
+    val autoDismiss: Boolean = false,     // true → card fades out after dismissAfterSeconds [SC INV-HF-14]
+    val dismissAfterSeconds: Int = 0,     // Countdown for auto-dismiss
+    val drilldownAvailable: Boolean = true, // true → show "देखें ›" affordance [SC INV-HF-09]
     val serviceAddress: String = "",
     val nearestConnection: String = "",
     val issueType: String = "",
@@ -41,6 +47,7 @@ data class TaskDetail(
     val canReassign: Boolean = false,
 
     // Contact
+    val customerPhone: String = "",   // Masked phone for display (e.g. "98XX XXX 432")
     val maskedCallAvailable: Boolean = false,
     val isSlotDay: Boolean = false,
 
@@ -56,6 +63,10 @@ data class TaskDetail(
 
     // Exit (Install only)
     val exitAvailable: Boolean = false,
+
+    // Installation flow launch data (Install only)
+    val customerMobile: String = "",
+    val bookingPaid: Boolean = false,
 
     // Timeline
     val timeline: List<TimelineEventInfo> = emptyList(),

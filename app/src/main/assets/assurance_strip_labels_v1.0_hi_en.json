@@ -123,6 +123,206 @@
     "hi": "Month end पर final quality से evaluate होगा",
     "en": "Evaluated at month end based on final quality"
   },
+  "earnings.cycleSummary.kamai": {
+    "hi": "कमाई",
+    "en": "Earnings"
+  },
+  "earnings.cycleSummary.rechargeDetail": {
+    "hi": "({count} recharge)",
+    "en": "({count} recharge)"
+  },
+  "earnings.cycleSummary.bonusConfirmed": {
+    "hi": "bonus ✓",
+    "en": "bonus ✓"
+  },
+  "earnings.cycleSummary.pickupSe": {
+    "hi": "pickup से",
+    "en": "from pickup"
+  },
+  "earnings.cycleSummary.carryFee": {
+    "hi": "carry fee",
+    "en": "carry fee"
+  },
+  "earnings.cycleSummary.pakkiKamai": {
+    "hi": "पक्की कमाई",
+    "en": "Confirmed net"
+  },
+  "earnings.cycleSummary.bonusPendingLabel": {
+    "hi": "+ Bonus (अगर मिला)",
+    "en": "+ Bonus (if earned)"
+  },
+  "earnings.cycleSummary.bonusPendingValue": {
+    "hi": "अभी तय नहीं",
+    "en": "Not yet decided"
+  },
+  "earnings.base.title": {
+    "hi": "कमाई (पक्की)",
+    "en": "Earnings (confirmed)"
+  },
+  "earnings.base.rechargeDetail": {
+    "hi": "{count} recharge × {rate}",
+    "en": "{count} recharges × {rate}"
+  },
+  "earnings.base.lastRecharge": {
+    "hi": "आखिरी recharge {time} · {ref}",
+    "en": "Last recharge {time} · {ref}"
+  },
+  "earnings.bonus.title": {
+    "hi": "Bonus",
+    "en": "Bonus"
+  },
+  "earnings.bonus.abhiTayNahi": {
+    "hi": "अभी तय नहीं",
+    "en": "Not yet decided"
+  },
+  "earnings.bonus.nahiMilega": {
+    "hi": "नहीं मिलेगा",
+    "en": "Not available"
+  },
+  "earnings.bonus.abhiNahi": {
+    "hi": "अभी नहीं मिल रहा",
+    "en": "Not available now"
+  },
+  "earnings.bonus.tier.base": {
+    "hi": "एक अच्छा",
+    "en": "One Good"
+  },
+  "earnings.bonus.tier.good": {
+    "hi": "दोनों अच्छे",
+    "en": "Both Good"
+  },
+  "earnings.bonus.tier.excellent": {
+    "hi": "एक बेहतरीन",
+    "en": "One Excellent"
+  },
+  "earnings.bonus.windowConfirmedFormula": {
+    "hi": "{tier} · {count} × {rate} = {total}",
+    "en": "{tier} · {count} × {rate} = {total}"
+  },
+  "earnings.bonus.windowPending": {
+    "hi": "अभी तय नहीं",
+    "en": "Not yet decided"
+  },
+  "earnings.bonus.atRisk.speed": {
+    "hi": "⚠ speed ध्यान चाहती है",
+    "en": "⚠ Speed needs attention"
+  },
+  "earnings.bonus.atRisk.latency": {
+    "hi": "⚠ latency ध्यान चाहती है",
+    "en": "⚠ Latency needs attention"
+  },
+  "earnings.bonus.atRisk.both": {
+    "hi": "⚠ speed और latency ध्यान चाहती हैं",
+    "en": "⚠ Speed and latency need attention"
+  },
+  "earnings.bonus.atRisk.action": {
+    "hi": "अभी सुधारो तो bonus बन सकता है",
+    "en": "Improve now and bonus can still be earned"
+  },
+  "earnings.bonus.notEligible.primary": {
+    "hi": "सभी काम ठीक नहीं हैं",
+    "en": "Not all work is good"
+  },
+  "earnings.bonus.notEligible.link": {
+    "hi": "Quality ठीक करो → देखें",
+    "en": "Fix Quality → view"
+  },
+  "earnings.bonus.belowFloor.primary": {
+    "hi": "Bonus के लिए eligible हो",
+    "en": "You are eligible for bonus"
+  },
+  "earnings.bonus.belowFloor.action": {
+    "hi": "Speed और latency और अच्छी करो तो bonus मिलेगा",
+    "en": "Improve speed and latency to earn bonus"
+  },
+  "earnings.bonus.howItWorks.title": {
+    "hi": "Bonus कब कितना मिलता है?",
+    "en": "How does bonus work?"
+  },
+  "earnings.bonus.howItWorks.intro": {
+    "hi": "Customers को speed और latency जितनी अच्छी मिले, उतना ज़्यादा bonus:",
+    "en": "Better speed and latency for customers means more bonus:"
+  },
+  "earnings.bonus.howItWorks.tierLine": {
+    "hi": "{tier} → {rate}",
+    "en": "{tier} → {rate}"
+  },
+  "earnings.bonus.howItWorks.requirementsTitle": {
+    "hi": "Bonus के लिए ज़रूरी:",
+    "en": "Required for bonus:"
+  },
+  "earnings.bonus.howItWorks.req1": {
+    "hi": "सभी काम ठीक हों",
+    "en": "All work must be good"
+  },
+  "earnings.bonus.howItWorks.req2": {
+    "hi": "customers को अच्छी speed और latency मिले",
+    "en": "Customers must get good speed and latency"
+  },
+  "earnings.bonus.howItWorks.qualityLink": {
+    "hi": "सभी काम ठीक हों → देखें",
+    "en": "Check all work → view"
+  },
+  "earnings.pickup.title": {
+    "hi": "pickup से",
+    "en": "From pickup"
+  },
+  "earnings.pickup.detail": {
+    "hi": "{count} pickups × {rate}",
+    "en": "{count} pickups × {rate}"
+  },
+  "earnings.pickup.lastPickup": {
+    "hi": "आखिरी pickup {date}",
+    "en": "Last pickup {date}"
+  },
+  "earnings.carryFee.title": {
+    "hi": "carry fee (idle devices)",
+    "en": "Carry fee (idle devices)"
+  },
+  "earnings.carryFee.lineItem": {
+    "hi": "{count} devices × {rate} × {days} days = {total}",
+    "en": "{count} devices × {rate} × {days} days = {total}"
+  },
+  "earnings.carryFee.deviceLink": {
+    "hi": "कौन से devices? → देखें",
+    "en": "Which devices? → view"
+  },
+  "earnings.cumulative.title": {
+    "hi": "अब तक की कमाई",
+    "en": "Total earnings"
+  },
+  "earnings.cumulative.monthsActive": {
+    "hi": "Wiom से जुड़े: {months} महीने",
+    "en": "With Wiom: {months} months"
+  },
+  "earnings.compState.bonusSuspended": {
+    "hi": "Bonus रुका है — base कमाई जारी है",
+    "en": "Bonus paused — base earnings continue"
+  },
+  "earnings.compState.financialHold": {
+    "hi": "Balance hold पर है — base कमाई जारी है",
+    "en": "Balance on hold — base earnings continue"
+  },
+  "earnings.compState.payoutFrozen": {
+    "hi": "Payout रुका है — कमाई record हो रही है",
+    "en": "Payout frozen — earnings being recorded"
+  },
+  "earnings.banner.speedDegrading": {
+    "hi": "Speed {days} दिनों से कम है",
+    "en": "Speed below threshold for {days} days"
+  },
+  "earnings.banner.latencyDegrading": {
+    "hi": "Latency {days} दिनों से खराब है",
+    "en": "Latency degraded for {days} days"
+  },
+  "earnings.banner.bothDegrading": {
+    "hi": "Speed और latency {days} दिनों से कम हैं",
+    "en": "Speed and latency below threshold for {days} days"
+  },
+  "earnings.banner.action": {
+    "hi": "अभी सुधारो तो bonus बन सकता है",
+    "en": "Improve now and bonus can still be earned"
+  },
   "earnings.tier_may_change": {
     "hi": "Tier और rate final evaluation पर ही लागू",
     "en": "Tier and rate apply only if eligible at final evaluation"
@@ -188,16 +388,20 @@
     "en": "X of Y compliant windows completed"
   },
   "recovery.resets": {
-    "hi": "कोई domain गिरा तो recovery reset",
-    "en": "Recovery resets if any domain degrades"
+    "hi": "कोई metric गिरा तो recovery reset",
+    "en": "Recovery resets if any metric fails"
   },
   "p15.state_changed": {
     "hi": "State बदला",
     "en": "State changed"
   },
-  "p15.consequences_in": {
-    "hi": "इस window के बाद system behavior बदल सकता",
-    "en": "State may affect system behavior after this window"
+  "p15.correction_active": {
+    "hi": "15 दिन में सुधार की ज़रूरत है",
+    "en": "15 days to correct"
+  },
+  "p15.banner.title": {
+    "hi": "सुधार का समय",
+    "en": "Self-Correction Window"
   },
   "p15.self_correct": {
     "hi": "अभी सुधारें",
@@ -228,15 +432,15 @@
     "en": "At cap — no new allocations"
   },
   "elig.authorized": {
-    "hi": "✓ Eligible",
+    "hi": "Eligible",
     "en": "Eligible"
   },
   "elig.suspended": {
-    "hi": "⚠ Suspended",
+    "hi": "Suspended",
     "en": "Suspended"
   },
   "elig.revoked": {
-    "hi": "✗ Revoked",
+    "hi": "Revoked",
     "en": "Revoked"
   },
   "cap.expanded": {
@@ -271,6 +475,110 @@
     "hi": "काम की स्थिति",
     "en": "Work Status"
   },
+  "exposure.header.label": {
+    "hi": "नया काम",
+    "en": "New work"
+  },
+  "exposure.eligibility.available": {
+    "hi": "मिल सकता है",
+    "en": "Available"
+  },
+  "exposure.eligibility.atCap.primary": {
+    "hi": "अभी नहीं मिलेगा",
+    "en": "Not right now"
+  },
+  "exposure.eligibility.atCap.count": {
+    "hi": "{max} में से {max} connections ले चुके हैं",
+    "en": "{max} of {max} connections taken"
+  },
+  "exposure.eligibility.suspended.primary": {
+    "hi": "रुका है",
+    "en": "Paused"
+  },
+  "exposure.eligibility.suspended.reason": {
+    "hi": "quality की वजह से नया काम नहीं मिल रहा",
+    "en": "New work paused due to quality"
+  },
+  "exposure.eligibility.revoked.primary": {
+    "hi": "बंद है",
+    "en": "Stopped"
+  },
+  "exposure.eligibility.revoked.support": {
+    "hi": "Wiom team से बात करें",
+    "en": "Contact Wiom team"
+  },
+  "exposure.crossLink.quality": {
+    "hi": "देखें क्या सुधारना है →",
+    "en": "See what to improve →"
+  },
+  "exposure.utilization.count": {
+    "hi": "{active} / {max}",
+    "en": "{active} / {max}"
+  },
+  "exposure.utilization.headroom": {
+    "hi": "अभी {count} connections और ले सकते हैं",
+    "en": "You can take {count} more connections right now"
+  },
+  "exposure.utilization.headroomZero": {
+    "hi": "अभी और connections नहीं ले सकते",
+    "en": "No more connections can be taken right now"
+  },
+  "exposure.utilization.activePending": {
+    "hi": "Active: {active} · Install pending: {pending}",
+    "en": "Active: {active} · Install pending: {pending}"
+  },
+  "exposure.utilization.floor": {
+    "hi": "कम से कम {floor} connections हमेशा मिलेंगे",
+    "en": "At least {floor} connections always available"
+  },
+  "exposure.utilization.calibrated": {
+    "hi": "{date} को update हुआ",
+    "en": "Updated on {date}"
+  },
+  "exposure.utilization.pendingNote": {
+    "hi": "Install pending भी count होते हैं",
+    "en": "Install pending also counts"
+  },
+  "exposure.reason.demand_low": {
+    "hi": "अभी नए connections नहीं हैं",
+    "en": "No new connections right now"
+  },
+  "exposure.reason.infrastructure_limit": {
+    "hi": "आपका network overload है — Wiom team को बताएं",
+    "en": "Your network is overloaded — contact Wiom team"
+  },
+  "exposure.reason.wiom_hold": {
+    "hi": "Wiom team काम कर रही है — जल्द update मिलेगा",
+    "en": "Wiom team working on this — update coming soon"
+  },
+  "exposure.change.expanded": {
+    "hi": "Limit +{count} बढ़ी — अच्छी quality से",
+    "en": "Limit grew by +{count} — due to good quality"
+  },
+  "exposure.change.contracted": {
+    "hi": "Limit -{count} कम हुई — quality सुधारने पर वापस मिलेगी",
+    "en": "Limit reduced by -{count} — improve quality to regain"
+  },
+  "exposure.howItWorks.title": {
+    "hi": "और connections कैसे मिलते हैं?",
+    "en": "How do I get more connections?"
+  },
+  "exposure.howItWorks.body": {
+    "hi": "Wiom आपको connections तब भेजता है जब:\n· आपकी quality अच्छी हो\n· customers की demand हो\n· network में जगह हो\n\nतीनों सही हों तो connections अपने आप बढ़ते हैं।\nकोई request नहीं करनी।",
+    "en": "Wiom sends you connections when:\n· your quality is good\n· customer demand exists\n· network has capacity\n\nAll three aligned means connections grow automatically.\nNo request needed."
+  },
+  "exposure.howItWorks.qualityLink": {
+    "hi": "Quality कैसी है → देखें",
+    "en": "Check your quality →"
+  },
+  "exposure.edge.newCsp": {
+    "hi": "अभी connections set हो रहे हैं — जल्द update मिलेगा",
+    "en": "Connections being set up — update coming soon"
+  },
+  "exposure.edge.noData": {
+    "hi": "अभी data नहीं है — जल्द update मिलेगा",
+    "en": "No data yet — update coming soon"
+  },
   "chip.connections.total": {
     "hi": "total",
     "en": "total"
@@ -302,5 +610,137 @@
   "header.quality.recovering": {
     "hi": "सुधर रही",
     "en": "Recovering"
+  },
+  "quality.metric.ontime_install": {
+    "hi": "समय पर इंस्टॉल",
+    "en": "On-time Installation"
+  },
+  "quality.metric.first7day_complaint": {
+    "hi": "पहले 7 दिन शिकायत",
+    "en": "First 7-Day Complaint"
+  },
+  "quality.metric.tat_resolution": {
+    "hi": "समय पर समाधान",
+    "en": "Resolution TAT"
+  },
+  "quality.metric.unresolved_complaints": {
+    "hi": "अनसुलझी शिकायतें",
+    "en": "Unresolved Complaints"
+  },
+  "quality.metric.uptime": {
+    "hi": "अपटाइम",
+    "en": "Uptime"
+  },
+  "quality.metric.speed_latency": {
+    "hi": "स्पीड और लेटेंसी",
+    "en": "Speed & Latency"
+  },
+  "quality.metric.service_rating": {
+    "hi": "सर्विस रेटिंग",
+    "en": "Service Rating"
+  },
+  "quality.metric.complaint_ratio": {
+    "hi": "शिकायत अनुपात",
+    "en": "Complaint Ratio"
+  },
+  "quality.primary_section.header": {
+    "hi": "ध्यान देने वाली चीज़ें",
+    "en": "Attention needed"
+  },
+  "quality.count_line": {
+    "hi": "चीज़ें सुधारनी हैं",
+    "en": "things to improve"
+  },
+  "quality.primary.sectionHeader": {
+    "hi": "ध्यान देने वाली चीज़ें",
+    "en": "Attention needed"
+  },
+  "quality.metric.thresholdPrefix": {
+    "hi": "लक्ष्य",
+    "en": "target"
+  },
+  "quality.domains.sectionHeader": {
+    "hi": "पूरी जानकारी",
+    "en": "Full breakdown"
+  },
+  "quality.recovery.sectionHeader": {
+    "hi": "वापसी जारी है",
+    "en": "Recovery in progress"
+  },
+  "quality.recovery.title": {
+    "hi": "वापसी जारी है",
+    "en": "Recovery in progress"
+  },
+  "quality.recovery.metricsOk": {
+    "hi": "{count} metrics अभी खराब नहीं हैं",
+    "en": "{count} metrics currently not failing"
+  },
+  "quality.recovery.windowProgress": {
+    "hi": "{total} में से {completed} अच्छे windows पूरे हुए",
+    "en": "{completed} of {total} compliant windows completed"
+  },
+  "quality.recovery.resetWarning": {
+    "hi": "किसी metric के खराब होने पर reset होगा",
+    "en": "Recovery resets if any metric fails"
+  },
+  "quality.chip.issues": {
+    "hi": "समस्याएं",
+    "en": "issues"
+  },
+  "quality.overflow": {
+    "hi": "और समस्याएं — नीचे देखें",
+    "en": "more issues — see below"
+  },
+  "quality.recovered.header": {
+    "hi": "अभी ठीक हुआ",
+    "en": "Recently recovered"
+  },
+  "quality.recovered.status": {
+    "hi": "✓ ठीक हो गया",
+    "en": "✓ Recovered"
+  },
+  "quality.pattern_signal": {
+    "hi": "यह समस्या लंबे समय से चल रही है",
+    "en": "This issue has persisted for a long time"
+  },
+  "quality.duration.sustained": {
+    "hi": "लंबे समय से खराब",
+    "en": "Sustained failure"
+  },
+  "quality.duration.recent": {
+    "hi": "अभी गिरा है (अभी गिना नहीं गया)",
+    "en": "Recent drop (not yet counted)"
+  },
+  "quality.how_it_works": {
+    "hi": "Quality 8 metrics से तय होती है, जो 4 domains में grouped हैं। हर metric का threshold है। System evaluate करता है — अगर metrics fail होते हैं तो composite state बदलता है।",
+    "en": "Quality is determined by 8 metrics grouped into 4 domains. Each metric has a threshold. The system evaluates — if metrics fail, composite state changes."
+  },
+  "quality.eligible_below_floor": {
+    "hi": "Bonus के लिए eligible हो — Earnings देखें",
+    "en": "Eligible for bonus — see Earnings"
+  },
+  "quality.insufficient.metric": {
+    "hi": "डेटा उपलब्ध नहीं — evaluate नहीं हुआ",
+    "en": "Data not available — not evaluated"
+  },
+  "quality.insufficient.no_impact": {
+    "hi": "Bonus/SLA पर कोई असर नहीं",
+    "en": "No impact on Bonus/SLA"
+  },
+  "quality.domain.footnote_asterisk": {
+    "hi": "* डेटा उपलब्ध नहीं — 1 metric evaluate नहीं हुआ",
+    "en": "* Data not available — 1 metric not evaluated"
+  },
+  "quality.how_it_works.title": {
+    "hi": "Quality कैसे तय होती है?",
+    "en": "How is Quality determined?"
+  },
+  "quality.domain.no_data": {
+    "hi": "Data कम — evaluate नहीं हुआ",
+    "en": "Insufficient data — not evaluated"
+  },
+  "quality.domain.no_impact": {
+    "hi": "Bonus/SLA पर कोई असर नहीं",
+    "en": "No impact on Bonus/SLA"
   }
 }

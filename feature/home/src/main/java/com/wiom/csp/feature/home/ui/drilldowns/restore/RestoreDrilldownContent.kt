@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.wiom.csp.core.common.composables.DrilldownBlock
+import com.wiom.csp.core.common.composables.SectionHeader
 import com.wiom.csp.core.common.labels.WiomLabels
 import com.wiom.csp.core.common.theme.WiomColors
 import com.wiom.csp.core.common.theme.WiomComponent
@@ -79,10 +80,13 @@ fun RestoreDrilldownContent(
                 RestoreState.RESPOND_NOW -> RespondNowContent(
                     task = task,
                     onCtaClick = onCtaClick,
+                    onCallClick = onCallClick,
                 )
                 RestoreState.WORKING,
                 RestoreState.ESCALATED_CSP_ACTIVE,
-                RestoreState.CUSTOMER_DENIED -> WorkingDrilldownContent(
+                RestoreState.CUSTOMER_DENIED,
+                RestoreState.VERIFICATION_PENDING,
+                RestoreState.RESOLVED -> WorkingDrilldownContent(
                     task = task,
                     onCtaClick = onCtaClick,
                     onCallClick = onCallClick,
@@ -103,20 +107,179 @@ fun RestoreDrilldownContent(
 }
 
 /**
- * RESPOND_NOW drilldown — minimal.
+ * RESPOND_NOW drilldown — full info + assign CTA.
+ * Shows: status, issue type, address, contact, deadline → then assign CTA.
  */
 @Composable
 private fun RespondNowContent(
     task: TaskDetail,
     onCtaClick: () -> Unit,
+    onCallClick: () -> Unit,
 ) {
+    // Status + deadline
     StatusSection(task)
     Spacer(Modifier.height(WiomSpacing.lg))
+
+    // Location + issue type
     LocationSection(task)
     Spacer(Modifier.height(WiomSpacing.lg))
 
-    val ctaKey = task.ctaLabelKey
-    if (ctaKey != null) {
+    // Contact info
+    SectionHeader(WiomLabels.get("drilldown.contact_section"))
+    if (task.customerPhone.isNotEmpty()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = task.customerPhone,
+                style = WiomTextStyle.body,
+                color = WiomColors.textPrimary,
+            )
+            if (task.maskedCallAvailable) {
+                Spacer(Modifier.width(WiomSpacing.sm))
+                Text(
+                    text = WiomLabels.get("contact.call_label"),
+                    style = WiomTextStyle.bodySmall,
+                    color = WiomColors.brandPrimary,
+                    modifier = Modifier.clickable(onClick = onCallClick),
+                )
+            }
+        }
+    } else {
+        Text(
+            text = WiomLabels.get("contact.not_available"),
+            style = WiomTextStyle.body,
+            color = WiomColors.textSecondary,
+        )
+    }
+
+    Spacer(Modifier.height(WiomSpacing.lg))
+
+    // Assign CTA
+    Button(
+        onClick = onCtaClick,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = WiomColors.brandPrimary,
+            contentColor = WiomColors.textOnBrand,
+        ),
+        shape = RoundedCornerShape(WiomRadius.cta),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(WiomComponent.ctaHeight),
+    ) {
+        Text(
+            text = WiomLabels.get("cta.assign_and_start"),
+            style = WiomTextStyle.cta,
+        )
+    }
+}
+
+/**
+ * WORKING / ESCALATED / CUSTOMER_DENIED drilldown — resolve-focused.
+ * Shows status, info, executor, then resolve CTA.
+ * Tapping resolve triggers auto-verification (no manual proof steps).
+ */
+@Composable
+private fun WorkingDrilldownContent(
+    task: TaskDetail,
+    onCtaClick: () -> Unit,
+    onCallClick: () -> Unit,
+    onDiagnoseClick: () -> Unit,
+    onProofStepAction: (ProofStepInfo) -> Unit,
+    onAssignClick: () -> Unit,
+) {
+    val isVerifying = task.currentState == "VERIFICATION_PENDING"
+    val isResolved = task.currentState == "RESOLVED"
+
+    // Status + deadline
+    StatusSection(task)
+    Spacer(Modifier.height(WiomSpacing.lg))
+
+    if (isVerifying || isResolved) {
+        // ── VERIFICATION SCREEN ──
+        // Proof section (guided — ONE step at a time)
+        SectionHeader(WiomLabels.get("drilldown.proof_section"))
+
+        val proofSteps = task.proofSteps.map { it.toProofStep() }
+        GuidedProofFlow(
+            proofSteps = proofSteps,
+            onStepAction = { step ->
+                val original = task.proofSteps.firstOrNull { it.id == step.id }
+                if (original != null) onProofStepAction(original)
+            },
+        )
+
+        if (isResolved) {
+            Spacer(Modifier.height(WiomSpacing.lg))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(WiomColors.bgPositive, RoundedCornerShape(WiomRadius.chip))
+                    .padding(WiomSpacing.md),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "\u2713 ",
+                    style = WiomTextStyle.batchCount,
+                    color = WiomColors.statePositive,
+                )
+                Text(
+                    text = WiomLabels.get("restore.resolved"),
+                    style = WiomTextStyle.body,
+                    color = WiomColors.statePositive,
+                )
+            }
+        }
+    } else {
+        // ── WORKING SCREEN — info + resolve CTA ──
+
+        // Location + issue type
+        LocationSection(task)
+        Spacer(Modifier.height(WiomSpacing.lg))
+
+        // Contact info
+        SectionHeader(WiomLabels.get("drilldown.contact_section"))
+        if (task.customerPhone.isNotEmpty()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = task.customerPhone,
+                    style = WiomTextStyle.body,
+                    color = WiomColors.textPrimary,
+                )
+                if (task.maskedCallAvailable) {
+                    Spacer(Modifier.width(WiomSpacing.sm))
+                    Text(
+                        text = WiomLabels.get("contact.call_label"),
+                        style = WiomTextStyle.bodySmall,
+                        color = WiomColors.brandPrimary,
+                        modifier = Modifier.clickable(onClick = onCallClick),
+                    )
+                }
+            }
+        }
+
+        Spacer(Modifier.height(WiomSpacing.lg))
+
+        // Executor
+        SectionHeader(WiomLabels.get("drilldown.executor_section"))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = task.executor?.name ?: WiomLabels.get("executor.not_assigned"),
+                style = WiomTextStyle.body,
+                color = WiomColors.textPrimary,
+            )
+            if (task.canReassign) {
+                Spacer(Modifier.width(WiomSpacing.sm))
+                Text(
+                    text = WiomLabels.get("executor.change"),
+                    style = WiomTextStyle.bodySmall,
+                    color = WiomColors.brandPrimary,
+                    modifier = Modifier.clickable(onClick = onAssignClick),
+                )
+            }
+        }
+
+        Spacer(Modifier.height(WiomSpacing.lg))
+
+        // Resolve CTA
         Button(
             onClick = onCtaClick,
             colors = ButtonDefaults.buttonColors(
@@ -129,187 +292,11 @@ private fun RespondNowContent(
                 .height(WiomComponent.ctaHeight),
         ) {
             Text(
-                text = WiomLabels.get(ctaKey),
+                text = WiomLabels.get("cta.resolve"),
                 style = WiomTextStyle.cta,
             )
         }
     }
-}
-
-/**
- * WORKING / ESCALATED / CUSTOMER_DENIED drilldown — resolve-focused.
- */
-@Composable
-private fun WorkingDrilldownContent(
-    task: TaskDetail,
-    onCtaClick: () -> Unit,
-    onCallClick: () -> Unit,
-    onDiagnoseClick: () -> Unit,
-    onProofStepAction: (ProofStepInfo) -> Unit,
-    onAssignClick: () -> Unit,
-) {
-    // --- ABOVE FOLD (expanded) ---
-
-    StatusSection(task)
-
-    // Escalation tier badge
-    if (task.escalationTier > 0) {
-        Spacer(Modifier.height(WiomSpacing.xs))
-        Text(
-            text = WiomLabels.format("drilldown.escalation_tier", mapOf("tier" to task.escalationTier)),
-            style = WiomTextStyle.bodySmall,
-            color = WiomColors.stateWarning,
-        )
-    }
-
-    Spacer(Modifier.height(WiomSpacing.lg))
-
-    // Proof section (guided — ONE step at a time)
-    SectionHeader(WiomLabels.get("drilldown.proof_section"))
-
-    // Convert ProofStepInfo -> ProofStep for UI rendering
-    val proofSteps = task.proofSteps.map { it.toProofStep() }
-    GuidedProofFlow(
-        proofSteps = proofSteps,
-        onStepAction = { step ->
-            // Find original ProofStepInfo by id and pass it back
-            val original = task.proofSteps.firstOrNull { it.id == step.id }
-            if (original != null) onProofStepAction(original)
-        },
-    )
-
-    Spacer(Modifier.height(WiomSpacing.lg))
-
-    // Resolve CTA — disabled until >=1 proof passes
-    Button(
-        onClick = onCtaClick,
-        enabled = task.resolveEnabled,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = WiomColors.brandPrimary,
-            contentColor = WiomColors.textOnBrand,
-            disabledContainerColor = WiomColors.bgDisabled,
-            disabledContentColor = WiomColors.textHint,
-        ),
-        shape = RoundedCornerShape(WiomRadius.cta),
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(WiomComponent.ctaHeight),
-    ) {
-        Text(
-            text = WiomLabels.get("cta.resolve"),
-            style = WiomTextStyle.cta,
-        )
-    }
-
-    Spacer(Modifier.height(WiomSpacing.lg))
-
-    // --- BELOW FOLD (collapsed sections) ---
-
-    // Location (collapsed)
-    var locationExpanded by remember { mutableStateOf(false) }
-    DrilldownBlock(
-        title = WiomLabels.get("drilldown.location_section"),
-        expanded = locationExpanded,
-        onToggle = { locationExpanded = !locationExpanded },
-    ) {
-        Text(
-            text = task.serviceAddress,
-            style = WiomTextStyle.body,
-            color = WiomColors.textPrimary,
-        )
-        if (task.issueType.isNotEmpty()) {
-            Spacer(Modifier.height(WiomSpacing.xs))
-            Text(
-                text = WiomLabels.format(
-                    "drilldown.issue_type",
-                    mapOf("type" to resolveIssueTypeLabel(task.issueType)),
-                ),
-                style = WiomTextStyle.bodySmall,
-                color = WiomColors.textSecondary,
-            )
-        }
-    }
-
-    // Executor (collapsed)
-    var executorExpanded by remember { mutableStateOf(false) }
-    DrilldownBlock(
-        title = WiomLabels.get("drilldown.executor_section"),
-        expanded = executorExpanded,
-        onToggle = { executorExpanded = !executorExpanded },
-    ) {
-        Text(
-            text = task.executor?.name ?: WiomLabels.get("executor.not_assigned"),
-            style = WiomTextStyle.body,
-            color = WiomColors.textPrimary,
-        )
-        if (task.canReassign) {
-            Spacer(Modifier.height(WiomSpacing.xs))
-            Text(
-                text = WiomLabels.get("executor.change"),
-                style = WiomTextStyle.bodySmall,
-                color = WiomColors.brandPrimary,
-                modifier = Modifier.clickable(onClick = onAssignClick),
-            )
-        }
-    }
-
-    // Contact (collapsed)
-    var contactExpanded by remember { mutableStateOf(false) }
-    DrilldownBlock(
-        title = WiomLabels.get("drilldown.contact_section"),
-        expanded = contactExpanded,
-        onToggle = { contactExpanded = !contactExpanded },
-    ) {
-        if (task.maskedCallAvailable) {
-            Button(
-                onClick = onCallClick,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = WiomColors.brandPrimary,
-                    contentColor = WiomColors.textOnBrand,
-                ),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Filled.Call,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(Modifier.width(WiomSpacing.xs))
-                    Text(
-                        text = WiomLabels.get("contact.call_label"),
-                        style = WiomTextStyle.cta,
-                    )
-                }
-            }
-        } else {
-            Text(
-                text = WiomLabels.get("contact.not_available"),
-                style = WiomTextStyle.body,
-                color = WiomColors.textSecondary,
-            )
-        }
-    }
-
-    // Diagnose link
-    if (task.diagnoseAvailable) {
-        HorizontalDivider(color = WiomColors.strokePrimary, thickness = 1.dp)
-        Spacer(Modifier.height(WiomSpacing.sm))
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .clickable(onClick = onDiagnoseClick),
-            contentAlignment = Alignment.CenterStart,
-        ) {
-            Text(
-                text = WiomLabels.get("diagnose.title"),
-                style = WiomTextStyle.bodySmall,
-                color = WiomColors.brandPrimary,
-            )
-        }
-    }
-
-    // Timeline is always at top now (see main RestoreDrilldownContent). No bottom section.
 }
 
 // -- Shared sections --
@@ -322,6 +309,15 @@ private fun StatusSection(task: TaskDetail) {
         style = WiomTextStyle.body,
         color = WiomColors.textPrimary,
     )
+    // Issue type — shown prominently under status
+    if (task.issueType.isNotEmpty()) {
+        Spacer(Modifier.height(WiomSpacing.xs))
+        Text(
+            text = resolveIssueTypeLabel(task.issueType),
+            style = WiomTextStyle.body,
+            color = WiomColors.stateWarning,
+        )
+    }
     if (task.deadlineDisplay.isNotEmpty()) {
         Spacer(Modifier.height(WiomSpacing.xs))
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -367,28 +363,6 @@ private fun LocationSection(task: TaskDetail) {
     }
 }
 
-@Composable
-private fun SectionHeader(title: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        HorizontalDivider(
-            modifier = Modifier.width(12.dp),
-            color = WiomColors.strokePrimary,
-        )
-        Text(
-            text = " $title ",
-            style = WiomTextStyle.batchCount,
-            color = WiomColors.textPrimary,
-        )
-        HorizontalDivider(
-            modifier = Modifier.weight(1f),
-            color = WiomColors.strokePrimary,
-        )
-    }
-    Spacer(Modifier.height(WiomSpacing.sm))
-}
 
 /**
  * ENG-05/06 fix: Resolve raw server enum (SERVICE_ISSUE, INSTALLATION_DEFECT, etc.)

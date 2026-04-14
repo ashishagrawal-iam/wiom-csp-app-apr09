@@ -26,8 +26,11 @@ import com.wiom.csp.core.network.service.TransferRequest
 import com.wiom.csp.core.network.service.WalletApiService
 import com.wiom.csp.core.network.service.WalletHomeApiResponse
 import com.wiom.csp.core.network.service.WithdrawRequest
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.util.UUID
 import javax.inject.Inject
@@ -50,7 +53,7 @@ class RealWalletRepository @Inject constructor(
             Timber.e(e, "Failed to fetch wallet home")
             emit(Result.failure(e))
         }
-    }
+    }.flowOn(Dispatchers.IO)
 
     override fun getLedger(filter: String, cursor: String?): Flow<Result<LedgerResponse>> = flow {
         try {
@@ -67,7 +70,7 @@ class RealWalletRepository @Inject constructor(
             Timber.e(e, "Failed to fetch ledger")
             emit(Result.failure(e))
         }
-    }
+    }.flowOn(Dispatchers.IO)
 
     override fun getDeposit(): Flow<Result<DepositResponse>> = flow {
         try {
@@ -84,7 +87,7 @@ class RealWalletRepository @Inject constructor(
             Timber.e(e, "Failed to fetch deposit")
             emit(Result.failure(e))
         }
-    }
+    }.flowOn(Dispatchers.IO)
 
     override fun getBankAccount(): Flow<Result<BankAccountResponse>> = flow {
         try {
@@ -110,10 +113,10 @@ class RealWalletRepository @Inject constructor(
             Timber.e(e, "Failed to fetch bank account")
             emit(Result.failure(e))
         }
-    }
+    }.flowOn(Dispatchers.IO)
 
-    override suspend fun withdraw(amountPaise: Long): Result<WithdrawResponse> {
-        return try {
+    override suspend fun withdraw(amountPaise: Long): Result<WithdrawResponse> = withContext(Dispatchers.IO) {
+        try {
             val apiResponse = api.withdraw(WithdrawRequest(amountPaise = amountPaise, idempotencyKey = UUID.randomUUID().toString()))
             val w = apiResponse.withdrawal
             Result.success(
@@ -133,8 +136,8 @@ class RealWalletRepository @Inject constructor(
         }
     }
 
-    override suspend fun addBankAccount(request: BankAddRequest): Result<BankAddResponse> {
-        return try {
+    override suspend fun addBankAccount(request: BankAddRequest): Result<BankAddResponse> = withContext(Dispatchers.IO) {
+        try {
             val apiResponse = api.addBankAccount(request)
             val ba = apiResponse.bankAccount
             val pa = apiResponse.previousAccountAction
@@ -155,8 +158,8 @@ class RealWalletRepository @Inject constructor(
         }
     }
 
-    override suspend fun deactivateBankAccount(): Result<Unit> {
-        return try {
+    override suspend fun deactivateBankAccount(): Result<Unit> = withContext(Dispatchers.IO) {
+        try {
             api.deactivateBankAccount()
             Result.success(Unit)
         } catch (e: Exception) {
@@ -165,8 +168,8 @@ class RealWalletRepository @Inject constructor(
         }
     }
 
-    override suspend fun transferToDeposit(amountPaise: Long): Result<TransferResponse> {
-        return try {
+    override suspend fun transferToDeposit(amountPaise: Long): Result<TransferResponse> = withContext(Dispatchers.IO) {
+        try {
             val apiResponse = api.transferToDeposit(TransferRequest(amountPaise = amountPaise, idempotencyKey = UUID.randomUUID().toString()))
             val t = apiResponse.transfer
             Result.success(
@@ -215,11 +218,12 @@ class RealWalletRepository @Inject constructor(
             depositSummary = DepositSummary(
                 balanceDisplay = depositSummary.balanceDisplay,
                 devicesIssued = depositSummary.devicesUnderCustody,
+                explainerKey = "deposit.explainer.collateralOnly",
             ),
             recentActivity = listOfNotNull(lastCreditEntry),
             currentCycleSummary = w.currentCycleSummary?.let { cs ->
                 CycleSummary(
-                    cycleLabelHindi = cs.cycleLabelHindi,
+                    cycleLabelHindi = cs.cycleLabelHindi.ifEmpty { cs.cycleLabelKey },
                     basePayoutDisplay = cs.basePayoutTotalDisplay,
                     basePayoutCredits = cs.basePayoutCount,
                     bonusDisplay = cs.bonusTotalDisplay,
@@ -261,7 +265,11 @@ class RealWalletRepository @Inject constructor(
         occurredAtDisplay = occurredAt ?: "",
         netboxId = netboxId,
         cashStatus = parseCashStatus(cashStatus),
-        cashStatusLabel = cashStatusLabelKey ?: "",
+        cashStatusLabel = cashStatusLabelKey ?: when (cashStatus) {
+            "PENDING_SETTLEMENT" -> "deposit.cashStatus.pendingSettlement"
+            "SETTLED" -> "deposit.cashStatus.settled"
+            else -> "deposit.cashStatus.pendingSettlement"
+        },
     )
 
     private fun parseWalletEntryType(raw: String): WalletEntryType = try {

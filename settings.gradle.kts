@@ -25,9 +25,11 @@ include(
     ":feature:netbox",
     ":feature:wallet",
     ":feature:auth",
+    ":feature:installation",
     ":feature:my-team",
     ":feature:sla",
     ":feature:settings",
     ":feature:policies",
     ":feature:support",
+    ":feature:pickup",
 )

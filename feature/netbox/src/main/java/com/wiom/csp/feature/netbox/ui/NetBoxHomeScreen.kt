@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.CircularProgressIndicator
@@ -66,19 +67,24 @@ fun NetBoxHomeScreen(
 ) {
     val uiState by viewModel.homeState.collectAsStateWithLifecycle()
 
-    // ENG-12 fix (retry): system back must always return to Home, not close the app.
-    // The drawer navigates into a nested graph ("netbox_graph"), and back-stack bubbling
-    // through the graph entry is unreliable across Compose Navigation versions.
-    BackHandler {
-        navController.popBackStack(
-            route = com.wiom.csp.core.common.navigation.AppRoutes.HOME,
-            inclusive = false,
-        )
+    // Navigate back to HOME using the same drawer-style pattern.
+    // Plain popBackStack fails because the drawer's popUpTo(saveState=true) removed HOME
+    // from the active back stack. We must navigate forward to HOME with restoreState.
+    val navigateHome: () -> Unit = {
+        navController.navigate(com.wiom.csp.core.common.navigation.AppRoutes.HOME) {
+            popUpTo(navController.graph.startDestinationId) {
+                saveState = true
+            }
+            launchSingleTop = true
+            restoreState = true
+        }
     }
+
+    BackHandler { navigateHome() }
 
     NetBoxHomeContent(
         uiState = uiState,
-        onBackClick = { navController.popBackStack() },
+        onBackClick = navigateHome,
         onMenuClick = { viewModel.toggleBottomSheet() },
         onCarryFeeClick = { navController.navigate(NetBoxRoutes.CARRY_FEE_DETAIL) },
         onCardClick = { deviceId -> navController.navigate(NetBoxRoutes.deviceDetail(deviceId)) },
@@ -91,6 +97,7 @@ fun NetBoxHomeScreen(
         onBatchSelect = { navController.navigate(NetBoxRoutes.BATCH_SELECT) },
         onViewInventory = { navController.navigate(NetBoxRoutes.INVENTORY) },
         onDismissToast = { viewModel.dismissToast() },
+        onDebugClick = { navController.navigate(NetBoxRoutes.DEBUG) },
     )
 }
 
@@ -111,6 +118,7 @@ fun NetBoxHomeContent(
     onBatchSelect: () -> Unit,
     onViewInventory: () -> Unit,
     onDismissToast: () -> Unit,
+    onDebugClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -129,6 +137,16 @@ fun NetBoxHomeContent(
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = WiomColors.brandSecondary),
                 actions = {
+                    // Debug entry — staging/debug builds
+                    if (onDebugClick != null) {
+                        IconButton(onClick = onDebugClick) {
+                            Icon(
+                                imageVector = Icons.Filled.BugReport,
+                                contentDescription = "Debug",
+                                tint = WiomColors.textInverse.copy(alpha = 0.7f),
+                            )
+                        }
+                    }
                     // Header action entry: icon + label (§1.6)
                     HeaderActionEntry(onClick = onMenuClick)
                 },

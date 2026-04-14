@@ -1,9 +1,5 @@
 package com.wiom.csp.feature.auth.ui
 
-import android.Manifest
-import android.os.Build
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -28,7 +23,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -48,10 +42,12 @@ import com.wiom.csp.core.common.theme.WiomSpacing
 import com.wiom.csp.core.common.theme.WiomTextStyle
 import com.wiom.csp.feature.auth.viewmodel.AuthUiState
 import com.wiom.csp.feature.auth.viewmodel.AuthViewModel
+import com.wiom.csp.feature.auth.viewmodel.PermissionViewModel
 
 @Composable
 fun LoginScreen(
     viewModel: AuthViewModel,
+    permissionViewModel: PermissionViewModel,
     onOtpSent: (phoneNumber: String) -> Unit,
     onLoginWithId: () -> Unit,
 ) {
@@ -59,17 +55,9 @@ fun LoginScreen(
     var phone by remember { mutableStateOf("") }
     val isLoading = uiState is AuthUiState.Loading
 
-    // Request POST_NOTIFICATIONS on Android 13+ when screen first appears.
-    // CSPs need push alerts for task assignments — ask early so FCM works from first login.
-    val notificationPermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission(),
-    ) { /* granted or denied — either way, proceed normally */ }
-
-    LaunchedEffect(Unit) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-        }
-    }
+    // Sequential permission flow — replaces the old single POST_NOTIFICATIONS request.
+    // Checks: Notification → Location → Battery → Overlay → Xiaomi (if applicable).
+    PermissionFlowHost(viewModel = permissionViewModel)
 
     LaunchedEffect(uiState) {
         if (uiState is AuthUiState.OtpSent) {

@@ -6,13 +6,17 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import androidx.navigation.navigation
+import androidx.compose.runtime.remember
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.wiom.csp.feature.netbox.ui.AcceptReturnScreen
 import com.wiom.csp.feature.netbox.ui.BatchSelectScreen
 import com.wiom.csp.feature.netbox.ui.CarryFeeDetailScreen
 import com.wiom.csp.feature.netbox.ui.ConditionReportScreen
 import com.wiom.csp.feature.netbox.ui.DeviceDetailScreen
 import com.wiom.csp.feature.netbox.ui.InventoryScreen
+import com.wiom.csp.feature.netbox.ui.NetBoxDebugScreen
 import com.wiom.csp.feature.netbox.ui.NetBoxHomeScreen
+import com.wiom.csp.feature.netbox.viewmodel.NetBoxViewModel
 import com.wiom.csp.feature.netbox.ui.OrderDetailScreen
 import com.wiom.csp.feature.netbox.ui.RequestNewScreen
 import com.wiom.csp.feature.netbox.ui.ReturnFlowScreen
@@ -97,6 +101,18 @@ fun NavGraphBuilder.netBoxNavGraph(navController: NavController) {
         // Surface 8: Order Detail
         composable(route = NetBoxRoutes.ORDER_DETAIL) {
             OrderDetailScreen(navController = navController)
+        }
+
+        // Debug panel — shares ViewModel with NetBox Home via parentEntry
+        composable(route = NetBoxRoutes.DEBUG) { backStackEntry ->
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(NETBOX_GRAPH_ROUTE)
+            }
+            val netBoxViewModel: NetBoxViewModel = hiltViewModel(parentEntry)
+            NetBoxDebugScreen(
+                viewModel = netBoxViewModel,
+                onBack = { navController.popBackStack() },
+            )
         }
     }
 }

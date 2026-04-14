@@ -123,12 +123,12 @@ fun TransferFlowScreen(
                 TransferStep.SUCCESS -> {
                     SuccessScreen(
                         amountDisplay = state.resultAmountDisplay,
-                        subtitle = "Deposit me aa gaya",
+                        subtitle = WiomLabels.get("transfer.success.subtitle"),
                         details = listOf(
-                            "Deposit balance" to state.resultDepositAfterDisplay,
-                            "Wallet balance" to state.resultWalletAfterDisplay,
+                            WiomLabels.get("deposit.label.title") to state.resultDepositAfterDisplay,
+                            WiomLabels.get("wallet.label.withdrawable") to state.resultWalletAfterDisplay,
                         ),
-                        ctaText = "Deposit pe wapas",
+                        ctaText = WiomLabels.get("transfer.success.cta"),
                         onCtaClick = {
                             viewModel.loadWalletHome()
                             viewModel.loadDeposit()
@@ -278,7 +278,7 @@ private fun TransferConfirmContent(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            text = "Confirm top-up",
+            text = WiomLabels.get("transfer.confirm.title"),
             style = WiomTextStyle.cta,
             color = WiomColors.textPrimary,
             textAlign = TextAlign.Center,
@@ -296,7 +296,7 @@ private fun TransferConfirmContent(
         Spacer(Modifier.height(WiomSpacing.sm))
 
         Text(
-            text = "Wallet \u2192 Deposit",
+            text = WiomLabels.get("transfer.confirm.direction"),
             style = WiomTextStyle.body,
             color = WiomColors.textSecondary,
             textAlign = TextAlign.Center,
@@ -305,13 +305,13 @@ private fun TransferConfirmContent(
         Spacer(Modifier.height(WiomSpacing.md))
 
         Text(
-            text = "Wallet after: $walletAfterDisplay",
+            text = WiomLabels.format("transfer.confirm.walletAfter", mapOf("amount" to walletAfterDisplay)),
             style = WiomTextStyle.bodySmall,
             color = WiomColors.textHint,
             textAlign = TextAlign.Center,
         )
         Text(
-            text = "Deposit after: $depositAfterDisplay",
+            text = WiomLabels.format("transfer.confirm.depositAfter", mapOf("amount" to depositAfterDisplay)),
             style = WiomTextStyle.bodySmall,
             color = WiomColors.textHint,
             textAlign = TextAlign.Center,
@@ -320,7 +320,7 @@ private fun TransferConfirmContent(
         Spacer(Modifier.height(WiomSpacing.sm))
 
         Text(
-            text = "Deposit exit pe milega",
+            text = WiomLabels.get("transfer.confirm.exitNote"),
             style = WiomTextStyle.bodySmall,
             color = WiomColors.textSecondary,
             textAlign = TextAlign.Center,

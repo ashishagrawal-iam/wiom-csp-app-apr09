@@ -25,6 +25,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,28 +38,48 @@ import com.wiom.csp.core.common.theme.WiomElevation
 import com.wiom.csp.core.common.theme.WiomRadius
 import com.wiom.csp.core.common.theme.WiomSpacing
 import com.wiom.csp.core.common.theme.WiomTextStyle
-
 import com.wiom.csp.core.model.TaskDetail
 import com.wiom.csp.core.model.TimerState
+import kotlinx.coroutines.delay
 
 /**
- * Task card — 2 lines only. No CTA. No "देखें ›". Tap → drilldown.
+ * Task card — 2 lines only. No CTA. No "देखें ›". Body tap → drilldown.
  *
  * Line 1: [icon] Type · #ID · Locality              2:30 PM
- * Line 2: context · urgency                              ●3
+ * Line 2: reason_timer_display                            ●3
  *
+ * All actions live in the drilldown — the card is a signal, not a surface for action.
  * Badge = brand-colored circle (WhatsApp pattern). Timestamp + badge only when updateCount > 0.
+ * Auto-dismiss: auto_dismiss=true → fades out after dismiss_after_seconds [SC INV-HF-14].
+ * Accent border driven by server-sent `accent` field, NOT derived from timer_state [SC INV-HF-08].
  */
 @Composable
 fun TaskCard(
     card: TaskDetail,
-    onCardClick: (TaskDetail) -> Unit,
+    onCardBodyClick: (TaskDetail) -> Unit,
+    onAutoDismiss: (TaskDetail) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    val accentColor = when (card.timerState) {
-        TimerState.OVERDUE -> WiomColors.stateNegative
-        TimerState.URGENT -> WiomColors.stateWarning
-        TimerState.NORMAL -> WiomColors.accentDefault
+    // Auto-dismiss: start countdown when card is first composed [SC INV-HF-14]
+    if (card.autoDismiss && card.dismissAfterSeconds > 0) {
+        LaunchedEffect(card.id) {
+            delay(card.dismissAfterSeconds * 1000L)
+            onAutoDismiss(card)
+        }
+    }
+
+    // Accent border color is server-sent, not derived from timer_state [SC INV-HF-08]
+    val accentColor = when (card.accent) {
+        "negative" -> WiomColors.stateNegative
+        "warning" -> WiomColors.stateWarning
+        else -> WiomColors.accentDefault
+    }
+
+    // Restore-specific: tinted background when overdue
+    val cardBgColor = if (card.taskType == "RESTORE" && card.timerState == TimerState.OVERDUE) {
+        WiomColors.bgNegative // light red tint #FFEBEE
+    } else {
+        WiomColors.bgSurface
     }
 
     Surface(
@@ -66,12 +87,12 @@ fun TaskCard(
             .fillMaxWidth()
             .padding(horizontal = WiomSpacing.lg)
             .clip(RoundedCornerShape(WiomRadius.card)),
-        color = WiomColors.bgSurface,
+        color = cardBgColor,
         shape = RoundedCornerShape(WiomRadius.card),
         border = androidx.compose.foundation.BorderStroke(1.dp, WiomColors.strokePrimary),
     ) {
         Row(modifier = Modifier.height(IntrinsicSize.Min)) {
-            // Left accent border
+            // Left accent border [SC INV-HF-08]
             Box(
                 modifier = Modifier
                     .width(WiomElevation.accentBorderWidth)
@@ -82,10 +103,10 @@ fun TaskCard(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .clickable { onCardClick(card) }
+                    .clickable(enabled = card.drilldownAvailable) { onCardBodyClick(card) }
                     .padding(WiomSpacing.md),
             ) {
-                // Line 1: [icon] TYPE · #ID · Locality              2:30 PM
+                // Line 1: [icon] TYPE · #ID · Locality              timestamp
                 val typeIcon = when (card.typeIconName) {
                     "home" -> Icons.Filled.Home
                     "build" -> Icons.Filled.Build
@@ -131,7 +152,7 @@ fun TaskCard(
 
                 Spacer(Modifier.height(WiomSpacing.sm))
 
-                // Line 2: context · urgency                              ●3
+                // Line 2: reason_timer_display (server-composed, never split) [SC INV-HF-06]
                 val (timerStyle, timerColor, timerBg) = when (card.timerState) {
                     TimerState.NORMAL -> Triple(WiomTextStyle.reasonTimer, WiomColors.textPrimary, null)
                     TimerState.URGENT -> Triple(WiomTextStyle.reasonTimer, WiomColors.stateWarning, WiomColors.bgUrgent)
@@ -142,7 +163,6 @@ fun TaskCard(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    // Context text with optional urgency background
                     val timerModifier = if (timerBg != null) {
                         Modifier
                             .weight(1f)
@@ -159,7 +179,7 @@ fun TaskCard(
                         modifier = timerModifier,
                     )
 
-                    // Badge circle — right-aligned, brand color, WhatsApp style
+                    // Badge circle — brand color, right-aligned [SC Component Registry §2.1]
                     if (card.updateCount > 0) {
                         Spacer(Modifier.width(WiomSpacing.sm))
                         val badgeText = if (card.updateCount > 9) "9+" else card.updateCount.toString()
@@ -182,6 +202,7 @@ fun TaskCard(
                         }
                     }
                 }
+
             }
         }
     }

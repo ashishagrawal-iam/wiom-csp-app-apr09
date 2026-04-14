@@ -5,11 +5,19 @@ import androidx.lifecycle.viewModelScope
 import com.wiom.csp.core.common.connectivity.ConnectivityObserver
 import com.wiom.csp.core.common.connectivity.OfflineGuard
 import com.wiom.csp.core.common.labels.WiomLabels
+import com.wiom.csp.core.data.repository.AssuranceDebugConfig
+import com.wiom.csp.core.data.repository.AssuranceDebugEvent
 import com.wiom.csp.core.data.repository.CachingTaskRepository
+import com.wiom.csp.core.data.repository.HomeDebugConfig
+import com.wiom.csp.core.data.repository.HomeDebugEvent
+import com.wiom.csp.core.data.repository.MockTaskRepository
+import com.wiom.csp.core.data.repository.RestoreDebugConfig
+import com.wiom.csp.core.data.repository.RestoreDebugEvent
 import com.wiom.csp.core.data.repository.TaskRepository
 import com.wiom.csp.core.model.AssuranceChipData
 import com.wiom.csp.core.model.BannerData
 import com.wiom.csp.core.model.BannerSeverity
+import com.wiom.csp.core.model.ExecutionMode
 import com.wiom.csp.core.model.TaskDetail
 import com.wiom.csp.feature.home.ui.HomeUiState
 import com.wiom.csp.core.logging.WiomLog
@@ -29,6 +37,7 @@ class HomeViewModel @Inject constructor(
     private val repository: TaskRepository,
     private val connectivity: ConnectivityObserver,
     private val offlineGuard: OfflineGuard,
+    private val mockTaskRepository: MockTaskRepository,
 ) : ViewModel() {
 
     private val log = WiomLog.forClass<HomeViewModel>()
@@ -200,9 +209,9 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             _isRefreshing.value = true
             try {
-                // With real API, this would fetch fresh data from server.
-                // With mock, we just simulate the delay — don't overwrite local morphs.
-                delay(500)
+                cachingRepo.refreshFromSource()
+            } catch (e: Exception) {
+                Log.e("HomeViewModel", "Pull-to-refresh failed", e)
             } finally {
                 _isRefreshing.value = false
             }
@@ -255,19 +264,19 @@ class HomeViewModel @Inject constructor(
 
         morphCard(cardId) { it.copy(
             currentState = "AWAITING_CUSTOMER_SELECTION",
-            reasonTimerDisplay = "\u0917\u094D\u0930\u093E\u0939\u0915 \u091A\u0941\u0928 \u0930\u0939\u093E \u0939\u0948",
+            reasonTimerDisplay = WiomLabels.get("morph.awaiting_customer"),
             ctaLabelKey = null,  // No action — waiting on customer
         )}
-        updateSuccess { it.copy(toastMessage = "\u0938\u092E\u092F \u092D\u0947\u091C \u0926\u093F\u092F\u093E \u0917\u092F\u093E") }
+        updateSuccess { it.copy(toastMessage = WiomLabels.get("toast.slot_submitted")) }
 
         viewModelScope.launch {
             delay(3000)
             morphCard(cardId) { it.copy(
                 currentState = "SLOT_CONFIRMED",
-                reasonTimerDisplay = "\u0935\u094D\u092F\u0915\u094D\u0924\u093F \u091A\u0941\u0928\u0947\u0902 \u00B7 \u0915\u0932 3-5 PM",
+                reasonTimerDisplay = WiomLabels.get("morph.slot_confirmed"),
                 ctaLabelKey = "cta.assign_executor",  // Next action
             )}
-            updateSuccess { it.copy(toastMessage = "\u0917\u094D\u0930\u093E\u0939\u0915 \u0928\u0947 \u0938\u092E\u092F \u091A\u0941\u0928 \u0932\u093F\u092F\u093E") }
+            updateSuccess { it.copy(toastMessage = WiomLabels.get("toast.slot_confirmed")) }
         }
     }
 
@@ -275,7 +284,7 @@ class HomeViewModel @Inject constructor(
         if (!offlineGuard.checkOrToast()) return
         _actionSheetTask.value = null
 
-        val displayName = if (isSelf) "\u0906\u091C \u0932\u0917\u093E\u0928\u093E \u0939\u0948 \u00B7 3-5 PM" else "$executorName \u0915\u094B \u0926\u093F\u092F\u093E \u00B7 \u0906\u091C 3-5 PM"
+        val displayName = if (isSelf) WiomLabels.get("morph.executor_self") else WiomLabels.format("morph.executor_delegated", mapOf("name" to executorName))
         val state = if (isSelf) "SCHEDULED" else "DELEGATED_NOT_STARTED"
         morphCard(cardId) { it.copy(
             currentState = state,
@@ -288,22 +297,131 @@ class HomeViewModel @Inject constructor(
             ),
             ctaLabelKey = if (isSelf) "cta.start_work" else null,
         )}
-        updateSuccess { it.copy(toastMessage = "\u0935\u094D\u092F\u0915\u094D\u0924\u093F \u0924\u092F \u0939\u094B \u0917\u092F\u093E \u2014 $executorName") }
+        updateSuccess { it.copy(toastMessage = WiomLabels.format("toast.executor_assigned", mapOf("name" to executorName))) }
     }
 
     fun onExitConfirmed(cardId: String) {
         if (!offlineGuard.checkOrToast()) return
         removeCard(cardId)
-        updateSuccess { it.copy(toastMessage = "\u0915\u093E\u092E \u0935\u093E\u092A\u0938 \u0915\u0930 \u0926\u093F\u092F\u093E") }
+        updateSuccess { it.copy(toastMessage = WiomLabels.get("toast.exit_confirmed")) }
     }
 
-    // --- Card body tap -> drilldown (full screen) ---
+    // --- CTA tap → routing based on execution_mode [SC INV-HF-10] ---
+
+    fun onCtaTapped(task: TaskDetail) {
+        when (task.executionMode) {
+            ExecutionMode.DIRECT -> {
+                if (!offlineGuard.checkOrToast()) return
+                // Fire action immediately. With real API: POST fires here, server pushes morph.
+                // With mock: optimistic morph simulates server response [SC INV-HF-11].
+                morphCard(task.id) { it.copy(
+                    currentState = "IN_PROGRESS",
+                    reasonTimerDisplay = WiomLabels.get("morph.in_progress"),
+                    ctaLabelKey = null,
+                    ctaLabelDisplay = null,
+                    ctaAction = null,
+                    isPassive = true,
+                )}
+                updateSuccess { it.copy(toastMessage = WiomLabels.get("toast.work_started")) }
+            }
+            ExecutionMode.ACTION_SHEET -> _actionSheetTask.value = task
+            ExecutionMode.DRILLDOWN_REQUIRED -> _selectedTask.value = task
+        }
+    }
+
+    // --- Card auto-dismiss [SC INV-HF-14] ---
+
+    fun onCardAutoDismiss(cardId: String) {
+        removeCard(cardId)
+    }
+
+    // --- Restore flow callbacks ---
+
+    fun onRestoreExecutorAssigned(cardId: String, executorName: String, isSelf: Boolean) {
+        if (!offlineGuard.checkOrToast()) return
+
+        val executor = com.wiom.csp.core.model.ExecutorInfo(
+            id = executorName.lowercase().replace(" ", "_"),
+            name = executorName,
+            isSelf = isSelf,
+        )
+
+        if (isSelf) {
+            // Self → transition to WORKING with resolve CTA
+            morphCard(cardId) { it.copy(
+                currentState = "WORKING",
+                statusLabel = "\u0915\u093E\u092E \u091A\u0932 \u0930\u0939\u093E \u0939\u0948",
+                reasonTimerDisplay = "\u0915\u093E\u092E \u0936\u0941\u0930\u0942 \u00B7 \u0906\u092A",
+                executor = executor,
+                canReassign = true,
+                ctaLabelKey = "cta.resolve",
+            )}
+            updateSuccess { it.copy(toastMessage = "\u0915\u093E\u092E \u0936\u0941\u0930\u0942") }
+        } else {
+            // Team member → DELEGATED_NOT_STARTED
+            morphCard(cardId) { it.copy(
+                currentState = "DELEGATED_NOT_STARTED",
+                reasonTimerDisplay = "$executorName \u0915\u094B \u0926\u093F\u092F\u093E",
+                executor = executor,
+                ctaLabelKey = null,
+            )}
+            updateSuccess { it.copy(toastMessage = "$executorName \u0915\u094B \u0926\u093F\u092F\u093E \u0917\u092F\u093E") }
+        }
+    }
+
+    fun onRestoreProofAction(cardId: String, proofStep: com.wiom.csp.core.model.ProofStepInfo) {
+        viewModelScope.launch {
+            delay(1500)
+            // Mark this step as PASS and check if all done
+            var allPass = false
+            morphCard(cardId) { task ->
+                val updatedSteps = task.proofSteps.map { step ->
+                    if (step.id == proofStep.id) step.copy(result = "PASS") else step
+                }
+                allPass = updatedSteps.all { it.result == "PASS" }
+                task.copy(proofSteps = updatedSteps)
+            }
+            updateSuccess { it.copy(toastMessage = "\u2713 \u091C\u093E\u0901\u091A \u092A\u0942\u0930\u0940") }
+
+            // All steps passed → auto-resolve → auto-back
+            if (allPass) {
+                delay(1000)
+                morphCard(cardId) { it.copy(
+                    currentState = "RESOLVED",
+                    statusLabel = "\u2713 \u0939\u0932 \u0939\u094B \u0917\u092F\u093E",
+                    reasonTimerDisplay = "\u2713 \u0939\u0932 \u0939\u094B \u0917\u092F\u093E",
+                    ctaLabelKey = null,
+                )}
+                updateSuccess { it.copy(toastMessage = "\u2713 \u0939\u0932 \u0939\u094B \u0917\u092F\u093E") }
+                delay(2000)
+                // Remove resolved card from feed before navigating back
+                removeCard(cardId)
+                _selectedTask.value = null
+            }
+        }
+    }
+
+    fun onRestoreResolve(cardId: String) {
+        if (!offlineGuard.checkOrToast()) return
+        // Inject proof steps (all non-automatic so user can tap each)
+        morphCard(cardId) { it.copy(
+            currentState = "VERIFICATION_PENDING",
+            statusLabel = "\u091C\u093E\u0901\u091A \u0915\u0930\u0947\u0902",
+            ctaLabelKey = null,
+            proofSteps = listOf(
+                com.wiom.csp.core.model.ProofStepInfo(id = "system_check", labelKey = "proof.system_check", isAutomatic = false, actionLabelKey = "proof.run_check"),
+                com.wiom.csp.core.model.ProofStepInfo(id = "customer_confirm", labelKey = "proof.customer_confirm", isAutomatic = false, actionLabelKey = "proof.request_confirm"),
+            ),
+        )}
+    }
+
+    // --- Card body tap → drilldown (full screen) ---
 
     private val _selectedTask = MutableStateFlow<TaskDetail?>(null)
     val selectedTask: StateFlow<TaskDetail?> = _selectedTask.asStateFlow()
 
     fun onCardBodyClick(card: TaskDetail) {
-        log.d("drilldown", "opened task=${card.id} state=${card.currentState}")
+        if (!card.drilldownAvailable) return  // passive resolved cards have no drilldown [SC INV-HF-13]
         _selectedTask.value = card
         // No updateCount reset here — CSP needs to see timeline highlights inside.
         // Acknowledgement happens on exit (onDismissTaskDrilldown).
@@ -340,6 +458,17 @@ class HomeViewModel @Inject constructor(
     }
 
     /**
+     * Cross-link from one drilldown to another (e.g. Exposure → Quality).
+     * Finds the target chip by id in the current chip list and selects it.
+     * No-op if the target chip isn't in the current assurance strip.
+     */
+    fun onCrossLinkToChip(targetChipId: String) {
+        val chips = (_uiState.value as? HomeUiState.Success)?.chips ?: return
+        val target = chips.find { it.id == targetChipId } ?: return
+        _selectedChip.value = target
+    }
+
+    /**
      * ENG-07 fix: handle cross-link click from ConnectionRowItem.
      * When CSP taps a connection row that has an active task, navigate to that task card.
      * Close the chip drilldown sheet and open the task drilldown.
@@ -373,6 +502,48 @@ class HomeViewModel @Inject constructor(
     private fun updateSuccess(transform: (HomeUiState.Success) -> HomeUiState.Success) {
         _uiState.update { current ->
             if (current is HomeUiState.Success) transform(current) else current
+        }
+    }
+
+    // --- Debug panel support ---
+
+    fun applyHomeDebugConfig(config: HomeDebugConfig) {
+        viewModelScope.launch {
+            mockTaskRepository.debugOverrideHome(config)
+            cachingRepo.refreshFromSource()
+        }
+    }
+
+    fun applyAssuranceDebugConfig(config: AssuranceDebugConfig) {
+        viewModelScope.launch {
+            mockTaskRepository.debugOverrideAssurance(config)
+        }
+    }
+
+    fun applyRestoreDebugConfig(config: RestoreDebugConfig) {
+        viewModelScope.launch {
+            mockTaskRepository.debugOverrideRestore(config)
+            cachingRepo.refreshFromSource()
+        }
+    }
+
+    fun triggerHomeDebugEvent(event: HomeDebugEvent) {
+        viewModelScope.launch {
+            mockTaskRepository.triggerHomeEvent(event)
+            cachingRepo.refreshFromSource()
+        }
+    }
+
+    fun triggerAssuranceDebugEvent(event: AssuranceDebugEvent) {
+        viewModelScope.launch {
+            mockTaskRepository.triggerAssuranceEvent(event)
+        }
+    }
+
+    fun triggerRestoreDebugEvent(event: RestoreDebugEvent) {
+        viewModelScope.launch {
+            mockTaskRepository.triggerRestoreEvent(event)
+            cachingRepo.refreshFromSource()
         }
     }
 }

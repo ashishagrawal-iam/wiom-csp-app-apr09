@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.wiom.csp.core.common.composables.DrilldownBlock
+import com.wiom.csp.core.common.composables.SectionHeader
 import com.wiom.csp.core.common.labels.WiomLabels
 import com.wiom.csp.core.common.theme.WiomColors
 import com.wiom.csp.core.common.theme.WiomComponent
@@ -277,31 +278,6 @@ fun InstallDrilldownContent(
         }
 }
 
-/**
- * Section header — divider-like row with section label.
- */
-@Composable
-private fun SectionHeader(title: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        HorizontalDivider(
-            modifier = Modifier.width(12.dp),
-            color = WiomColors.strokePrimary,
-        )
-        Text(
-            text = " $title ",
-            style = WiomTextStyle.batchCount,
-            color = WiomColors.textPrimary,
-        )
-        HorizontalDivider(
-            modifier = Modifier.weight(1f),
-            color = WiomColors.strokePrimary,
-        )
-    }
-    Spacer(Modifier.height(WiomSpacing.sm))
-}
 
 /**
  * Timeline section — position and state depend on updateCount.

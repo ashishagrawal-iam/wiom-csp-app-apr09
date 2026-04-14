@@ -304,8 +304,8 @@
     "en": "View details"
   },
   "cta.collect": {
-    "hi": "वसूल करें",
-    "en": "Collect"
+    "hi": "Recharge करें",
+    "en": "Recharge"
   },
   "cta.confirm_return": {
     "hi": "वापसी पक्की करें",
@@ -466,5 +466,45 @@
   "task.queueFailed": {
     "hi": "नहीं भेजा गया — दोबारा दबाएं",
     "en": "Failed — tap to retry"
+  },
+  "toast.slot_submitted": {
+    "hi": "समय भेज दिया गया",
+    "en": "Slot submitted"
+  },
+  "toast.slot_confirmed": {
+    "hi": "ग्राहक ने समय चुन लिया",
+    "en": "Customer confirmed slot"
+  },
+  "toast.executor_assigned": {
+    "hi": "व्यक्ति तय हो गया",
+    "en": "Executor assigned"
+  },
+  "toast.exit_confirmed": {
+    "hi": "काम वापस कर दिया",
+    "en": "Exit confirmed"
+  },
+  "toast.work_started": {
+    "hi": "काम शुरू कर दिया",
+    "en": "Work started"
+  },
+  "morph.awaiting_customer": {
+    "hi": "ग्राहक चुन रहा है",
+    "en": "Customer choosing"
+  },
+  "morph.slot_confirmed": {
+    "hi": "व्यक्ति चुनें",
+    "en": "Choose executor"
+  },
+  "morph.in_progress": {
+    "hi": "काम शुरू हो गया",
+    "en": "Work in progress"
+  },
+  "morph.executor_self": {
+    "hi": "आज लगाना है",
+    "en": "Scheduled today"
+  },
+  "morph.executor_delegated": {
+    "hi": "{name} को दिया",
+    "en": "Assigned to {name}"
   }
 }

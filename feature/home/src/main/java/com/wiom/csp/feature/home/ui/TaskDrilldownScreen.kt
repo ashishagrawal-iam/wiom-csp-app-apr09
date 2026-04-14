@@ -3,6 +3,10 @@ package com.wiom.csp.feature.home.ui
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BugReport
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,16 +29,26 @@ import com.wiom.csp.feature.home.ui.drilldowns.install.ExecutorData
 import com.wiom.csp.feature.home.ui.drilldowns.install.InstallDrilldownContent
 import com.wiom.csp.feature.home.ui.drilldowns.install.SlotProposalSheet
 import com.wiom.csp.feature.home.ui.drilldowns.restore.DiagnoseFaultSheet
+import com.wiom.csp.feature.home.ui.drilldowns.pickup.PickupDrilldownContent
 import com.wiom.csp.feature.home.ui.drilldowns.restore.RestoreDrilldownContent
+import com.wiom.csp.feature.home.ui.drilldowns.restore.RestoreExecutorData
+import com.wiom.csp.feature.home.ui.drilldowns.restore.RestoreExecutorSheet
 
 @Composable
 fun TaskDrilldownScreen(
     task: TaskDetail,
     installExecutors: List<ExecutorInfo> = emptyList(),
+    restoreExecutors: List<ExecutorInfo> = emptyList(),
     onBack: () -> Unit,
     onSlotSubmitted: (String) -> Unit = {},
     onExecutorAssigned: (String, String, Boolean) -> Unit = { _, _, _ -> },  // taskId, executorName, isSelf
     onExitConfirmed: (String) -> Unit = {},
+    onStartInstallation: (taskId: String, customerMobile: String, bookingPaid: Boolean) -> Unit = { _, _, _ -> },
+    onRestoreExecutorAssigned: (String, String, Boolean) -> Unit = { _, _, _ -> },
+    onRestoreProofAction: (String, com.wiom.csp.core.model.ProofStepInfo) -> Unit = { _, _ -> },
+    onRestoreResolve: (String) -> Unit = {},
+    onRestoreDebugClick: (() -> Unit)? = null,
+    onStartPickup: (taskId: String) -> Unit = {},
 ) {
     val typeLabel = when (task.taskType) {
         "INSTALL" -> WiomLabels.get("drilldown.title.install")
@@ -48,10 +62,27 @@ fun TaskDrilldownScreen(
     var showExecutorSheet by remember { mutableStateOf(false) }
     var showExitSheet by remember { mutableStateOf(false) }
     var showDiagnoseSheet by remember { mutableStateOf(false) }
+    var showRestoreExecutorSheet by remember { mutableStateOf(false) }
     var toastMessage by remember { mutableStateOf<String?>(null) }
 
     Scaffold(
-        topBar = { ModuleHeader(title = title, onBackClick = onBack) },
+        topBar = {
+            ModuleHeader(
+                title = title,
+                onBackClick = onBack,
+                actions = {
+                    if (task.taskType == "RESTORE" && onRestoreDebugClick != null) {
+                        IconButton(onClick = onRestoreDebugClick) {
+                            Icon(
+                                imageVector = Icons.Filled.BugReport,
+                                contentDescription = "Debug",
+                                tint = WiomColors.textInverse.copy(alpha = 0.7f),
+                            )
+                        }
+                    }
+                },
+            )
+        },
         containerColor = WiomColors.bgScreen,
     ) { paddingValues ->
         Column(
@@ -68,7 +99,7 @@ fun TaskDrilldownScreen(
                             when (task.currentState) {
                                 "AWAITING_SLOT_PROPOSAL", "NEEDS_RESCHEDULING" -> showSlotSheet = true
                                 "SLOT_CONFIRMED" -> showExecutorSheet = true
-                                "SCHEDULED" -> toastMessage = WiomLabels.get("toast.dispatching")
+                                "SCHEDULED" -> onStartInstallation(task.id, task.customerMobile, task.bookingPaid)
                                 else -> showSlotSheet = true
                             }
                         },
@@ -76,15 +107,29 @@ fun TaskDrilldownScreen(
                         onExitClick = { showExitSheet = true },
                     )
                 }
+                "NETBOX" -> {
+                    PickupDrilldownContent(
+                        task = task,
+                        onBackClick = onBack,
+                        onStartPickup = { onStartPickup(task.id) },
+                        onCallClick = { toastMessage = WiomLabels.get("toast.call_connecting") },
+                    )
+                }
                 "RESTORE" -> {
                     RestoreDrilldownContent(
                         task = task,
                         onBackClick = onBack,
-                        onCtaClick = { toastMessage = WiomLabels.get("toast.dispatching") },
+                        onCtaClick = {
+                            when (task.currentState) {
+                                "RESPOND_NOW" -> showRestoreExecutorSheet = true
+                                "WORKING", "ESCALATED_CSP_ACTIVE", "CUSTOMER_DENIED" -> onRestoreResolve(task.id)
+                                else -> {}
+                            }
+                        },
                         onCallClick = { toastMessage = WiomLabels.get("toast.call_connecting") },
                         onDiagnoseClick = { showDiagnoseSheet = true },
-                        onProofStepAction = { toastMessage = WiomLabels.get("toast.dispatching") },
-                        onAssignClick = { showExecutorSheet = true },
+                        onProofStepAction = { proofStep -> onRestoreProofAction(task.id, proofStep) },
+                        onAssignClick = { showRestoreExecutorSheet = true },
                     )
                 }
                 else -> {
@@ -124,6 +169,16 @@ fun TaskDrilldownScreen(
         DiagnoseFaultSheet(
             onDismiss = { showDiagnoseSheet = false },
             onSubmit = { _, _ -> showDiagnoseSheet = false },
+        )
+    }
+    if (showRestoreExecutorSheet) {
+        RestoreExecutorSheet(
+            executors = restoreExecutors.map { RestoreExecutorData(it.id, it.name, it.isSelf) },
+            onDismiss = { showRestoreExecutorSheet = false },
+            onAssign = { executor ->
+                showRestoreExecutorSheet = false
+                onRestoreExecutorAssigned(task.id, executor.name, executor.isSelf)
+            },
         )
     }
 }

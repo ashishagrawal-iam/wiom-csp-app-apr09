@@ -114,12 +114,18 @@ fun HomeScreen(
                                 onMenuClick = {
                                     scope.launch { drawerState.open() }
                                 },
+                                onDebugClick = {
+                                    navController?.navigate(com.wiom.csp.core.common.navigation.AppRoutes.HOME_DEBUG)
+                                },
                             )
 
                             // Fixed: Assurance Strip — sticky above feed (§1)
                             AssuranceStrip(
                                 chips = state.chips,
                                 onChipClick = { chip -> viewModel.onChipClick(chip) },
+                                onDebugClick = {
+                                    navController?.navigate(com.wiom.csp.core.common.navigation.AppRoutes.ASSURANCE_DEBUG)
+                                },
                             )
 
                             // Scrollable: Banner + Task feed with pull-to-refresh
@@ -150,7 +156,7 @@ fun HomeScreen(
                                     if (!hasFeedContent) {
                                         item { EmptyNoTasks() }
                                     } else {
-                                        // Individual task cards (§3)
+                                        // Individual task cards — server-ordered, generic renderer [SC INV-HF-03, INV-HF-04]
                                         items(
                                             items = state.tasks,
                                             key = { it.id },
@@ -158,7 +164,8 @@ fun HomeScreen(
                                             Spacer(Modifier.height(WiomElevation.interCardGap))
                                             TaskCard(
                                                 card = card,
-                                                onCardClick = viewModel::onCardBodyClick,
+                                                onCardBodyClick = viewModel::onCardBodyClick,
+                                                onAutoDismiss = { task -> viewModel.onCardAutoDismiss(task.id) },
                                             )
                                         }
 
@@ -173,7 +180,6 @@ fun HomeScreen(
                                                 onItemCtaClick = { /* Connected in later phases */ },
                                             )
                                         }
-
                                         // Incident block cards (§5)
                                         items(
                                             items = state.incidents,
@@ -219,6 +225,7 @@ fun HomeScreen(
                     "earnings" -> if (state.earningsData != null) EarningsDrilldown(
                         data = state.earningsData!!,
                         onDismiss = viewModel::onDismissDrilldown,
+                        onCrossLinkToQuality = { viewModel.onCrossLinkToChip("quality") },
                     )
                     "quality" -> if (state.qualityData != null) QualityDrilldown(
                         data = state.qualityData!!,
@@ -227,6 +234,7 @@ fun HomeScreen(
                     "exposure" -> if (state.exposureData != null) ExposureDrilldown(
                         data = state.exposureData!!,
                         onDismiss = viewModel::onDismissDrilldown,
+                        onCrossLinkToQuality = { viewModel.onCrossLinkToChip("quality") },
                     )
                 }
             }
