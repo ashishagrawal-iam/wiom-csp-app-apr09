@@ -12,7 +12,6 @@ import com.wiom.csp.feature.pickup.ui.BackPhotoDemoScreen
 import com.wiom.csp.feature.pickup.ui.PhotoCaptureScreen
 import com.wiom.csp.feature.pickup.ui.PickupEvent
 import com.wiom.csp.feature.pickup.ui.ScanDeviceIdScreen
-import com.wiom.csp.feature.pickup.ui.ScoreScreen
 import com.wiom.csp.feature.pickup.ui.TicketDetailsScreen
 import com.wiom.csp.feature.pickup.ui.TransitionScreen
 import com.wiom.csp.feature.pickup.ui.VerificationPendingScreen
@@ -33,7 +32,7 @@ internal object PickupRoutes {
     const val BACK_PHOTO_DEMO       = "pickup_back_photo_demo"
     const val BACK_PHOTO_CAPTURE    = "pickup_back_photo_capture"
     const val TRANSITION            = "pickup_transition"
-    const val SCORE                 = "pickup_score"
+    // SCORE removed v1.1 (#8) — S9 is now the terminal surface.
 }
 
 fun NavGraphBuilder.pickupNavGraph(
@@ -240,7 +239,8 @@ fun NavGraphBuilder.pickupNavGraph(
         }
 
         // -----------------------------------------------------------------
-        // Screen 9 — Transition (success/failure animation)
+        // Screen 9 — Transition (success/failure animation, terminal — v1.1)
+        // R-S9.1: no auto-progression; user taps the bottom CTA to exit.
         // -----------------------------------------------------------------
         composable(route = PickupRoutes.TRANSITION) { backStackEntry ->
             val parentEntry = remember(backStackEntry) {
@@ -248,29 +248,9 @@ fun NavGraphBuilder.pickupNavGraph(
             }
             val viewModel: PickupViewModel = hiltViewModel(parentEntry)
 
-            LaunchedEffect(viewModel) {
-                viewModel.events.collect { event ->
-                    when (event) {
-                        is PickupEvent.NavigateToScore ->
-                            navController.navigate(PickupRoutes.SCORE)
-                        else -> { }
-                    }
-                }
-            }
-
             TransitionScreen(viewModel = viewModel, onClose = onPickupComplete)
         }
 
-        // -----------------------------------------------------------------
-        // Screen 10 — Score
-        // -----------------------------------------------------------------
-        composable(route = PickupRoutes.SCORE) {
-            val parentEntry = remember(it) {
-                navController.getBackStackEntry(PICKUP_GRAPH_ROUTE)
-            }
-            val viewModel: PickupViewModel = hiltViewModel(parentEntry)
-
-            ScoreScreen(viewModel = viewModel, onComplete = onPickupComplete)
-        }
+        // Screen 10 (Score) — REMOVED v1.1 (#8). S9 is now the terminal surface.
     }
 }

@@ -36,8 +36,6 @@ fun TicketDetailsScreen(
     var showConfirmSheet by remember { mutableStateOf(false) }
     var showWhatHappenedSheet by remember { mutableStateOf(false) }
     var showReasonSheet by remember { mutableStateOf(false) }
-    var isExpanded by remember { mutableStateOf(false) }
-    var commentText by remember { mutableStateOf("") }
 
     // Check verification status on entry
     LaunchedEffect(state.verificationStatus) {
@@ -48,6 +46,15 @@ fun TicketDetailsScreen(
         topBar = {
             // Dark app bar matching Partner app
             Column {
+                // R-S1.1 (v1.1): brandSecondary fill extends behind the system status bar
+                // so the dark header looks visually continuous with the status-bar area,
+                // while all real header content below sits inside the safe-area inset.
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .windowInsetsTopHeight(WindowInsets.statusBars)
+                        .background(WiomColors.brandSecondary),
+                )
                 Surface(
                     color = WiomColors.brandSecondary,
                     modifier = Modifier.fillMaxWidth(),
@@ -65,14 +72,7 @@ fun TicketDetailsScreen(
                                 tint = WiomColors.textInverse,
                             )
                         }
-                        // Warning dot
-                        Box(
-                            modifier = Modifier
-                                .size(8.dp)
-                                .clip(CircleShape)
-                                .background(WiomColors.stateWarning),
-                        )
-                        Spacer(Modifier.width(WiomSpacing.md))
+                        // R-S1.5 (v1.1): warning dot removed
                         Text(
                             text = WiomLabels.get("pickup.title"),
                             style = WiomTextStyle.headerTitle,
@@ -95,43 +95,7 @@ fun TicketDetailsScreen(
                     }
                 }
 
-                // Time slider bar
-                Surface(
-                    color = WiomColors.bgSecondary,
-                    shadowElevation = 3.dp,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Column(modifier = Modifier.padding(horizontal = WiomSpacing.xl, vertical = WiomSpacing.sm)) {
-                        // Progress bar
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(6.dp)
-                                .clip(RoundedCornerShape(WiomRadius.card))
-                                .background(WiomColors.bgDisabled),
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth(0.65f)
-                                    .fillMaxHeight()
-                                    .clip(RoundedCornerShape(WiomRadius.card))
-                                    .background(WiomColors.statePositive),
-                            )
-                        }
-                        Spacer(Modifier.height(WiomSpacing.xs))
-                        Row(
-                            Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            Text(state.createdAt, style = WiomTextStyle.bodySmall, color = WiomColors.textSecondary)
-                            Text(
-                                WiomLabels.get("pickup.timer.pickupBefore"),
-                                style = WiomTextStyle.bodySmall,
-                                color = WiomColors.textSecondary,
-                            )
-                        }
-                    }
-                }
+                // R-S1.2 (v1.1): time-progress strip removed.
             }
         },
         containerColor = WiomColors.bgSurface,
@@ -151,7 +115,7 @@ fun TicketDetailsScreen(
                     modifier = Modifier.weight(1f),
                     contentPadding = PaddingValues(horizontal = WiomSpacing.xl, vertical = WiomSpacing.md),
                 ) {
-                    // Customer info card (expandable)
+                    // Customer info card — R-S1.4 (v1.1): always expanded, no toggle
                     item {
                         Card(
                             modifier = Modifier.fillMaxWidth(),
@@ -176,50 +140,26 @@ fun TicketDetailsScreen(
                                     }
                                 }
 
-                                if (isExpanded) {
-                                    HorizontalDivider(color = WiomColors.strokePrimary, modifier = Modifier.padding(vertical = WiomSpacing.sm))
-                                    // Address
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(Icons.Filled.LocationOn, contentDescription = null, tint = WiomColors.textSecondary, modifier = Modifier.size(20.dp))
-                                        Spacer(Modifier.width(WiomSpacing.sm))
-                                        Text(state.customerAddress, style = WiomTextStyle.body, color = WiomColors.textSecondary)
-                                    }
-                                    Spacer(Modifier.height(WiomSpacing.sm))
-                                    // Ticket ID
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(Icons.Filled.ConfirmationNumber, contentDescription = null, tint = WiomColors.textSecondary, modifier = Modifier.size(20.dp))
-                                        Spacer(Modifier.width(WiomSpacing.sm))
-                                        Text(state.ticketId, style = WiomTextStyle.body, color = WiomColors.textSecondary)
-                                    }
-                                    Spacer(Modifier.height(WiomSpacing.sm))
-                                    // Device ID
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(Icons.Filled.Router, contentDescription = null, tint = WiomColors.statePositive, modifier = Modifier.size(20.dp))
-                                        Spacer(Modifier.width(WiomSpacing.sm))
-                                        Text(state.deviceId, style = WiomTextStyle.body, color = WiomColors.textSecondary)
-                                    }
+                                HorizontalDivider(color = WiomColors.strokePrimary, modifier = Modifier.padding(vertical = WiomSpacing.sm))
+                                // Address
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Filled.LocationOn, contentDescription = null, tint = WiomColors.textSecondary, modifier = Modifier.size(20.dp))
+                                    Spacer(Modifier.width(WiomSpacing.sm))
+                                    Text(state.customerAddress, style = WiomTextStyle.body, color = WiomColors.textSecondary)
                                 }
-
-                                // Expand/Collapse toggle
                                 Spacer(Modifier.height(WiomSpacing.sm))
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clickable { isExpanded = !isExpanded },
-                                    horizontalArrangement = Arrangement.Center,
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Text(
-                                        text = WiomLabels.get(if (isExpanded) "pickup.details.lessInfo" else "pickup.details.moreInfo"),
-                                        style = WiomTextStyle.bodySmall,
-                                        color = WiomColors.brandPrimary,
-                                    )
-                                    Icon(
-                                        imageVector = if (isExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                                        contentDescription = null,
-                                        tint = WiomColors.brandPrimary,
-                                        modifier = Modifier.size(20.dp),
-                                    )
+                                // Ticket ID
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Filled.ConfirmationNumber, contentDescription = null, tint = WiomColors.textSecondary, modifier = Modifier.size(20.dp))
+                                    Spacer(Modifier.width(WiomSpacing.sm))
+                                    Text(state.ticketId, style = WiomTextStyle.body, color = WiomColors.textSecondary)
+                                }
+                                Spacer(Modifier.height(WiomSpacing.sm))
+                                // Device ID
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Filled.Router, contentDescription = null, tint = WiomColors.statePositive, modifier = Modifier.size(20.dp))
+                                    Spacer(Modifier.width(WiomSpacing.sm))
+                                    Text(state.deviceId, style = WiomTextStyle.body, color = WiomColors.textSecondary)
                                 }
                             }
                         }
@@ -238,81 +178,9 @@ fun TicketDetailsScreen(
                         }
                     }
 
-                    // Comments section
+                    // R-S1.3 (v1.1): Comments section + comment input REMOVED.
+                    // Comments will live on a dedicated comments surface (TBD).
                     item {
-                        Spacer(Modifier.height(WiomSpacing.lg))
-                        Text(WiomLabels.get("pickup.comments"), style = WiomTextStyle.batchCount, color = WiomColors.textPrimary)
-                        HorizontalDivider(color = WiomColors.strokePrimary, modifier = Modifier.padding(vertical = WiomSpacing.sm))
-                    }
-
-                    items(state.comments) { comment ->
-                        Row(modifier = Modifier.padding(vertical = WiomSpacing.xs)) {
-                            // Avatar
-                            Box(
-                                modifier = Modifier
-                                    .size(36.dp)
-                                    .clip(CircleShape)
-                                    .background(if (comment.isMe) WiomColors.bgSurface else WiomColors.brandPrimary)
-                                    .border(1.dp, WiomColors.strokePrimary, CircleShape),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    Icons.Filled.Person,
-                                    contentDescription = null,
-                                    tint = if (comment.isMe) WiomColors.textSecondary else WiomColors.textInverse,
-                                    modifier = Modifier.size(20.dp),
-                                )
-                            }
-                            Spacer(Modifier.width(WiomSpacing.md))
-                            Column {
-                                Text(comment.author, style = WiomTextStyle.cardIdentity, color = WiomColors.brandPrimary)
-                                Spacer(Modifier.height(2.dp))
-                                Text(comment.text, style = WiomTextStyle.body, color = WiomColors.textPrimary)
-                                Text(comment.timestamp, style = WiomTextStyle.bodySmall, color = WiomColors.textHint)
-                            }
-                        }
-                    }
-
-                    // Comment input
-                    item {
-                        Spacer(Modifier.height(WiomSpacing.sm))
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(45.dp)
-                                .border(WiomElevation.cardBorderWidth, WiomColors.strokeSecondary, RoundedCornerShape(WiomRadius.card))
-                                .padding(horizontal = WiomSpacing.md, vertical = WiomSpacing.xxs),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            TextField(
-                                value = commentText,
-                                onValueChange = { commentText = it },
-                                placeholder = { Text(WiomLabels.get("pickup.comments.placeholder"), style = WiomTextStyle.body, color = WiomColors.textHint) },
-                                modifier = Modifier.weight(1f),
-                                colors = TextFieldDefaults.colors(
-                                    focusedContainerColor = WiomColors.bgSurface,
-                                    unfocusedContainerColor = WiomColors.bgSurface,
-                                    focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
-                                    unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
-                                ),
-                                textStyle = WiomTextStyle.body,
-                                singleLine = true,
-                            )
-                            IconButton(
-                                onClick = {
-                                    if (commentText.isNotBlank()) {
-                                        viewModel.addComment(commentText)
-                                        commentText = ""
-                                    }
-                                },
-                            ) {
-                                Icon(
-                                    Icons.AutoMirrored.Filled.Send,
-                                    contentDescription = "Send",
-                                    tint = if (commentText.isNotBlank()) WiomColors.brandPrimary else WiomColors.strokePrimary,
-                                )
-                            }
-                        }
                         Spacer(Modifier.height(WiomSpacing.lg))
                     }
                 }
