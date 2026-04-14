@@ -55,6 +55,7 @@ fun TicketDetailsScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .statusBarsPadding()
                             .padding(horizontal = WiomSpacing.sm, vertical = WiomSpacing.md),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -321,6 +322,7 @@ fun TicketDetailsScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .navigationBarsPadding()
                         .padding(horizontal = WiomSpacing.xl, vertical = WiomSpacing.sm),
                 ) {
                     if (state.isInProgress) {

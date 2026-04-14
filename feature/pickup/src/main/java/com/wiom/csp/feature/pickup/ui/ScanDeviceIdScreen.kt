@@ -70,6 +70,7 @@ fun ScanDeviceIdScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
+                .navigationBarsPadding()
                 .padding(WiomSpacing.md),
         ) {
             // Close button
