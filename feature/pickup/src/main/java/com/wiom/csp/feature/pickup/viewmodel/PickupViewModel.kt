@@ -14,7 +14,6 @@ import com.wiom.csp.feature.pickup.ui.CommentUi
 import com.wiom.csp.feature.pickup.ui.PickupEvent
 import com.wiom.csp.feature.pickup.ui.PickupUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -109,30 +108,60 @@ class PickupViewModel @Inject constructor(
 
     // ── Scan methods ──
 
+    /** Enables camera scanning — analyzer runs on frames automatically. */
     fun startScan() {
-        val attempts = _uiState.value.scanAttempts + 1
         _uiState.value = _uiState.value.copy(
-            scanAttempts = attempts,
             isScanning = true,
             showScanError = false,
             showTryAgainCta = false,
             showScanFailDialog = false,
         )
-        viewModelScope.launch {
-            delay(3000) // Simulate scan time
-            // Mock: always fail (to demonstrate the full photo flow)
-            if (attempts >= 3) {
-                _uiState.value = _uiState.value.copy(
-                    isScanning = false,
-                    showScanFailDialog = true,
-                )
-            } else {
-                _uiState.value = _uiState.value.copy(
-                    isScanning = false,
-                    showScanError = true,
-                    showTryAgainCta = true,
-                )
-            }
+    }
+
+    /**
+     * Called by DeviceIdAnalyzer when a barcode/OCR match is found.
+     * Navigates directly to the transition screen.
+     */
+    fun onScanResult(scannedText: String) {
+        if (_uiState.value.foundDeviceId != null) return // already matched
+        _uiState.value = _uiState.value.copy(
+            isScanning = false,
+            foundDeviceId = scannedText,
+            showScanError = false,
+            showTryAgainCta = false,
+            showScanFailDialog = false,
+        )
+        Timber.d("Scan matched: $scannedText")
+        _events.tryEmit(PickupEvent.NavigateToTransition)
+    }
+
+    /** Called by DeviceIdAnalyzer with whatever text it read (for debug toasts). */
+    fun onDebugText(barcodes: String, ocrText: String) {
+        _uiState.value = _uiState.value.copy(
+            lastDebugBarcodes = barcodes,
+            lastDebugOcrText = ocrText,
+        )
+    }
+
+    /**
+     * Called when scan times out (no match found within time limit).
+     * Increments attempt count and shows error or fail dialog.
+     */
+    fun onScanTimeout() {
+        val attempts = _uiState.value.scanAttempts + 1
+        if (attempts >= 3) {
+            _uiState.value = _uiState.value.copy(
+                scanAttempts = attempts,
+                isScanning = false,
+                showScanFailDialog = true,
+            )
+        } else {
+            _uiState.value = _uiState.value.copy(
+                scanAttempts = attempts,
+                isScanning = false,
+                showScanError = true,
+                showTryAgainCta = true,
+            )
         }
     }
 
