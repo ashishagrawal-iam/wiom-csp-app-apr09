@@ -18,6 +18,8 @@ import com.wiom.csp.feature.auth.navigation.AUTH_GRAPH_ROUTE
 import com.wiom.csp.feature.auth.navigation.authNavGraph
 import com.wiom.csp.feature.installation.navigation.installationGraphRoute
 import com.wiom.csp.feature.installation.navigation.installationNavGraph
+import com.wiom.csp.feature.pickup.navigation.pickupGraphRoute
+import com.wiom.csp.feature.pickup.navigation.pickupNavGraph
 import com.wiom.csp.feature.home.ui.HomeScreen
 import com.wiom.csp.feature.home.ui.HomeUiState
 import com.wiom.csp.feature.home.ui.TaskDrilldownScreen
@@ -130,31 +132,11 @@ fun AppNavGraph(
                         onStartInstallation = { taskId, customerMobile, bookingPaid ->
                             navController.navigate(installationGraphRoute(taskId, customerMobile, bookingPaid))
                         },
+                        onStartPickup = { ticketId ->
+                            navController.navigate(pickupGraphRoute(ticketId))
+                        },
                     )
                 }
-            }
-
-            // Debug panels — share HomeViewModel via parentEntry
-            composable(AppRoutes.HOME_DEBUG) { backStackEntry ->
-                val parentEntry = remember(backStackEntry) {
-                    navController.getBackStackEntry(AppRoutes.HOME_GRAPH)
-                }
-                val homeViewModel: HomeViewModel = hiltViewModel(parentEntry)
-                HomeDebugScreen(
-                    viewModel = homeViewModel,
-                    onBack = { navController.popBackStack() },
-                )
-            }
-
-            composable(AppRoutes.ASSURANCE_DEBUG) { backStackEntry ->
-                val parentEntry = remember(backStackEntry) {
-                    navController.getBackStackEntry(AppRoutes.HOME_GRAPH)
-                }
-                val homeViewModel: HomeViewModel = hiltViewModel(parentEntry)
-                AssuranceDebugScreen(
-                    viewModel = homeViewModel,
-                    onBack = { navController.popBackStack() },
-                )
             }
 
             // Debug panels — share HomeViewModel via parentEntry
@@ -199,6 +181,23 @@ fun AppNavGraph(
             onPayment = { navController.popBackStack() }, // TODO: replace with payment route
             onInstallationComplete = {
                 // Pop the entire installation graph back to home when Step 5 is done.
+                navController.navigate(AppRoutes.HOME) {
+                    popUpTo(AppRoutes.HOME_GRAPH) { inclusive = false }
+                }
+            },
+        )
+
+        // Pickup flow — launched from NETBOX task drilldown CTA
+        pickupNavGraph(
+            navController = navController,
+            onBack = { navController.popBackStack() },
+            onPickupComplete = {
+                // Clear selectedTask so HomeScreen's LaunchedEffect doesn't re-navigate to drilldown
+                try {
+                    val homeEntry = navController.getBackStackEntry(AppRoutes.HOME_GRAPH)
+                    androidx.lifecycle.ViewModelProvider(homeEntry)[HomeViewModel::class.java]
+                        .onDismissTaskDrilldown()
+                } catch (_: Exception) { }
                 navController.navigate(AppRoutes.HOME) {
                     popUpTo(AppRoutes.HOME_GRAPH) { inclusive = false }
                 }
