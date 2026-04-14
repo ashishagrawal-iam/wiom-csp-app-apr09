@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.wiom.csp.core.common.composables.ModuleHeader
+import com.wiom.csp.core.common.labels.WiomLabels
 import com.wiom.csp.core.common.navigation.AppRoutes
 import com.wiom.csp.core.common.theme.WiomColors
 import com.wiom.csp.core.common.theme.WiomRadius
@@ -71,13 +72,13 @@ fun RechargeCustomerListScreen(
     Scaffold(
         topBar = {
             ModuleHeader(
-                title = "Recharge ISP",
+                title = WiomLabels.get("recharge.screen.title"),
                 onBackClick = navigateBack,
                 actions = {
                     IconButton(onClick = { viewModel.loadCustomers() }) {
                         Icon(
                             imageVector = Icons.Default.Refresh,
-                            contentDescription = "Refresh",
+                            contentDescription = WiomLabels.get("recharge.icon.refresh"),
                             tint = WiomColors.textInverse,
                         )
                     }
@@ -99,7 +100,7 @@ fun RechargeCustomerListScreen(
                     shape = RoundedCornerShape(WiomRadius.cta),
                 ) {
                     Text(
-                        text = "Recharge Done",
+                        text = WiomLabels.get("recharge.cta.done"),
                         style = WiomTextStyle.cta,
                     )
                 }
@@ -201,7 +202,7 @@ private fun ConfirmationDialog(
         containerColor = WiomColors.bgSurface,
         title = {
             Text(
-                text = "Are you sure?",
+                text = WiomLabels.get("recharge.confirm.title"),
                 style = WiomTextStyle.headerTitle,
                 color = WiomColors.textPrimary,
             )
@@ -209,13 +210,13 @@ private fun ConfirmationDialog(
         text = {
             Column {
                 Text(
-                    text = "You are confirming recharge for $selectedCount customer(s).",
+                    text = WiomLabels.format("recharge.confirm.body", mapOf("count" to selectedCount)),
                     style = WiomTextStyle.body,
                     color = WiomColors.textPrimary,
                 )
                 Spacer(modifier = Modifier.height(WiomSpacing.sm))
                 Text(
-                    text = "Wrong confirmation will lead to penalty.",
+                    text = WiomLabels.get("recharge.confirm.warning"),
                     style = WiomTextStyle.body,
                     color = WiomColors.stateNegative,
                 )
@@ -230,13 +231,13 @@ private fun ConfirmationDialog(
                 ),
                 shape = RoundedCornerShape(WiomRadius.cta),
             ) {
-                Text(text = "Yes, Confirm", style = WiomTextStyle.cta)
+                Text(text = WiomLabels.get("recharge.confirm.yes"), style = WiomTextStyle.cta)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
                 Text(
-                    text = "Cancel",
+                    text = WiomLabels.get("recharge.confirm.cancel"),
                     color = WiomColors.textSecondary,
                     style = WiomTextStyle.ctaSecondary,
                 )
@@ -261,7 +262,7 @@ private fun ProcessingDialog() {
                 )
                 Spacer(modifier = Modifier.width(WiomSpacing.lg))
                 Text(
-                    text = "Processing...",
+                    text = WiomLabels.get("recharge.processing"),
                     style = WiomTextStyle.body,
                     color = WiomColors.textPrimary,
                 )
@@ -293,7 +294,7 @@ private fun CommissionSuccessDialog(
         },
         title = {
             Text(
-                text = "Great!",
+                text = WiomLabels.get("recharge.commission.title"),
                 style = WiomTextStyle.headerTitle,
                 color = WiomColors.textPrimary,
             )
@@ -301,7 +302,7 @@ private fun CommissionSuccessDialog(
         text = {
             Column {
                 Text(
-                    text = "₹ ${"%.0f".format(commissionAmount)} commission will be transferred within hours.",
+                    text = WiomLabels.format("recharge.commission.body", mapOf("amount" to "%.0f".format(commissionAmount))),
                     style = WiomTextStyle.body,
                     color = WiomColors.textPrimary,
                 )
@@ -316,7 +317,7 @@ private fun CommissionSuccessDialog(
                         )
                         Spacer(modifier = Modifier.width(WiomSpacing.xs))
                         Text(
-                            text = "$pendingCount recharges are still pending",
+                            text = WiomLabels.format("recharge.commission.pending", mapOf("count" to pendingCount)),
                             style = WiomTextStyle.body,
                             color = WiomColors.stateWarning,
                             fontWeight = FontWeight.SemiBold,
@@ -335,7 +336,7 @@ private fun CommissionSuccessDialog(
                 shape = RoundedCornerShape(WiomRadius.cta),
             ) {
                 Text(
-                    text = if (pendingCount > 0) "Recharge Now" else "Check Other Tasks",
+                    text = if (pendingCount > 0) WiomLabels.get("recharge.commission.cta.rechargeNow") else WiomLabels.get("recharge.commission.cta.otherTasks"),
                     style = WiomTextStyle.cta,
                 )
             }
@@ -364,14 +365,14 @@ private fun CommissionReleasedDialog(
         },
         title = {
             Text(
-                text = "Commission Released!",
+                text = WiomLabels.get("recharge.released.title"),
                 style = WiomTextStyle.headerTitle,
                 color = WiomColors.textPrimary,
             )
         },
         text = {
             Text(
-                text = "₹ ${"%.0f".format(amount)} has been credited to your account.",
+                text = WiomLabels.format("recharge.released.body", mapOf("amount" to "%.0f".format(amount))),
                 style = WiomTextStyle.body,
                 color = WiomColors.textPrimary,
             )
@@ -386,7 +387,7 @@ private fun CommissionReleasedDialog(
                 shape = RoundedCornerShape(WiomRadius.cta),
             ) {
                 Text(
-                    text = if (pendingCount > 0) "Recharge More" else "See Other Tasks",
+                    text = if (pendingCount > 0) WiomLabels.get("recharge.released.cta.more") else WiomLabels.get("recharge.released.cta.otherTasks"),
                     style = WiomTextStyle.cta,
                 )
             }

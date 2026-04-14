@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.wiom.csp.core.common.labels.WiomLabels
 import com.wiom.csp.core.common.theme.WiomColors
 import com.wiom.csp.core.common.theme.WiomRadius
 import com.wiom.csp.core.common.theme.WiomSpacing
@@ -167,7 +168,7 @@ fun SpeedBadge(speedLimit: Int, modifier: Modifier = Modifier) {
             )
             Spacer(modifier = Modifier.width(4.dp))
             Text(
-                text = "$speedLimit Mbps",
+                text = WiomLabels.format("recharge.speed.mbps", mapOf("speed" to speedLimit)),
                 style = WiomTextStyle.bodySmall,
                 color = textColor,
                 fontWeight = FontWeight.Medium,
@@ -185,7 +186,7 @@ fun MigrationChip(newSpeed: Int, modifier: Modifier = Modifier) {
             .padding(horizontal = 8.dp, vertical = 2.dp),
     ) {
         Text(
-            text = "Migrated → $newSpeed Mbps",
+            text = WiomLabels.format("recharge.migration.label", mapOf("speed" to newSpeed)),
             style = WiomTextStyle.bodySmall,
             color = WiomColors.brandPrimary,
             fontWeight = FontWeight.Medium,
@@ -219,7 +220,7 @@ fun PendingSinceLabel(addedTime: String, modifier: Modifier = Modifier) {
             Spacer(modifier = Modifier.width(4.dp))
         }
         Text(
-            text = "Pending since ${hoursAgo}h ago",
+            text = WiomLabels.format("recharge.pending.since", mapOf("hours" to hoursAgo)),
             style = WiomTextStyle.bodySmall,
             color = textColor,
         )
@@ -254,13 +255,13 @@ fun ErrorScreen(
             )
             Spacer(modifier = Modifier.height(WiomSpacing.md))
             Text(
-                text = "Something went wrong",
+                text = WiomLabels.get("recharge.error.title"),
                 style = WiomTextStyle.body,
                 color = WiomColors.textPrimary,
             )
             Spacer(modifier = Modifier.height(WiomSpacing.sm))
             Text(
-                text = "Tap to retry",
+                text = WiomLabels.get("recharge.error.retry"),
                 style = WiomTextStyle.bodySmall,
                 color = WiomColors.brandPrimary,
                 modifier = Modifier.clickable { onRetry() },
@@ -276,7 +277,7 @@ fun EmptyState(modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = "No pending recharges",
+            text = WiomLabels.get("recharge.empty"),
             style = WiomTextStyle.body,
             color = WiomColors.textSecondary,
         )
