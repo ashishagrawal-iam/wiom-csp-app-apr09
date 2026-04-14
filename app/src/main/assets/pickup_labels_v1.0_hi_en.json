@@ -283,6 +283,14 @@
     "hi": "सबमिट",
     "en": "Submit"
   },
+  "pickup.scan.cameraPermissionNeeded": {
+    "hi": "स्कैन करने के लिए कैमरा अनुमति आवश्यक है",
+    "en": "Camera permission is required to scan"
+  },
+  "pickup.scan.grantPermission": {
+    "hi": "अनुमति दें",
+    "en": "Grant Permission"
+  },
   "drilldown.title.pickup": {
     "hi": "राउटर पिकअप",
     "en": "Router Pickup"
