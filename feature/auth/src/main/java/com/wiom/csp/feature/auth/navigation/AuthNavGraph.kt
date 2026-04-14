@@ -12,6 +12,7 @@ import com.wiom.csp.feature.auth.ui.IdLoginScreen
 import com.wiom.csp.feature.auth.ui.LoginScreen
 import com.wiom.csp.feature.auth.ui.OtpScreen
 import com.wiom.csp.feature.auth.viewmodel.AuthViewModel
+import com.wiom.csp.feature.auth.viewmodel.PermissionViewModel
 
 const val AUTH_GRAPH_ROUTE = "auth_graph"
 
@@ -34,8 +35,10 @@ fun NavGraphBuilder.authNavGraph(
                 navController.getBackStackEntry(AUTH_GRAPH_ROUTE)
             }
             val viewModel: AuthViewModel = hiltViewModel(parentEntry)
+            val permissionViewModel: PermissionViewModel = hiltViewModel(parentEntry)
             LoginScreen(
                 viewModel = viewModel,
+                permissionViewModel = permissionViewModel,
                 onOtpSent = {
                     navController.navigate(AuthRoutes.OTP) {
                         launchSingleTop = true
